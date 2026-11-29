@@ -21,9 +21,6 @@ from qtpy.QtWidgets import QPushButton
 
 from extapps import DOCS_BASE_URL
 
-#: The panel's page (its engine is pythontk's ``MapCompositor``).
-_DOCS_URL = DOCS_BASE_URL + "docs/map_compositor.md"
-
 
 class _CompositorSlotsInternal:
     """Tooltip/intro copy builders for :class:`CompositorSlots`.
@@ -33,31 +30,6 @@ class _CompositorSlotsInternal:
     evaluation time to fill the ``msg_*``/``tip_*`` attributes, so this base must
     be defined before ``CompositorSlots``.
     """
-
-    @staticmethod
-    def _build_intro() -> str:
-        """One-time intro panel: minimal quickstart + link to full docs.
-
-        The full filename-suffix table used to live here but dwarfed the
-        actual instructions — readers had to scroll past ~30 rows of alias
-        lists to find the basic export settings. Moved to the GitHub README;
-        this panel now stays a single screen.
-        """
-        return (
-            "<u>Quickstart</u><br>"
-            "&nbsp;&nbsp;1. Set the <b>source</b> (a directory of maps, or specific "
-            "image files) and the <b>destination</b> directory.<br>"
-            "&nbsp;&nbsp;2. (Optional) Set a <b>map name</b> prefix.<br>"
-            "&nbsp;&nbsp;3. Click <b>Combine Maps</b>.<br><br>"
-            "<u>Required Substance Painter Export Settings</u><br>"
-            "&nbsp;&nbsp;Output Template: <b>Document channels</b><br>"
-            "&nbsp;&nbsp;Padding: <b>Dilation + transparent</b> or "
-            "<b>Dilation + default background color</b><br><br>"
-            f'<span style="color:#888888">'
-            f"Full filename-suffix table and detailed docs: "
-            f'<a href="{_DOCS_URL}" style="color:#88AACC">{_DOCS_URL}</a>'
-            "</span>"
-        )
 
     @staticmethod
     def _build_source_tooltip() -> str:
@@ -108,7 +80,21 @@ class _CompositorSlotsInternal:
 class CompositorSlots(_CompositorSlotsInternal):
     """UI slot handler. Composes a :class:`MapCompositor` via ``self.engine``."""
 
-    msg_intro = _CompositorSlotsInternal._build_intro()
+    #: The header's help card, and its guide's shared block (``sync_tool_help.py``); the log's intro shows it too.
+    HELP_SPEC = {
+        "title": "Map Compositor",
+        "body": "Merge several texture sets that share one UV layout into one set, map type by map type.",
+        "steps": [
+            "Set the <b>source</b>: a directory of maps, or the image files.",
+            "Set the <b>destination</b> directory and, if you like, a <b>map name</b>.",
+            "Press <b>Combine Maps</b>.",
+        ],
+        "notes": [
+            "From Substance Painter: export with the <b>Document channels</b> template and <b>Dilation + "
+            "transparent</b> padding (or Dilation + default background color).",
+        ],
+    }
+    DOCS_URL = DOCS_BASE_URL + "docs/map_compositor.md"
     tip_source = _CompositorSlotsInternal._build_source_tooltip()
     tip_dest = _CompositorSlotsInternal._build_dest_tooltip()
     tip_mapname = _CompositorSlotsInternal._build_mapname_tooltip()
@@ -164,7 +150,10 @@ class CompositorSlots(_CompositorSlotsInternal):
         if hasattr(self.ui.txt003, "anchorClicked"):
             self.ui.txt003.anchorClicked.connect(self._on_log_link_clicked)
 
-        self.ui.txt003.setText(self.msg_intro)
+        self.ui.txt003.setText(
+            ptk.TooltipFormat.fmt(**self.HELP_SPEC)
+            + f'<p style="color:#888888">The guide: <a href="{self.DOCS_URL}" style="color:#88AACC">{self.DOCS_URL}</a></p>'
+        )
         self.ui.footer.setDefaultStatusText("Ready.")
 
         # The primary action ("Combine Maps") lives in the footer with a
@@ -504,7 +493,8 @@ class CompositorSlots(_CompositorSlotsInternal):
 
     # --- widget init handlers ---
     def header_init(self, widget):
-        """Populate the header menu with global options."""
+        """Populate the header menu with global options; the help card links the guide."""
+        widget.set_help_text(self.HELP_SPEC, url=self.DOCS_URL)
         widget.menu.add(
             "QCheckBox",
             setText="Optimize output",

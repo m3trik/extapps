@@ -1,28 +1,34 @@
-### Map Compositor
+# Map Compositor
 
-Part of [extapps](../README.md): `extapps compositor`. The engine is
-`pythontk.MapCompositor`.
+![Two texture sets on one UV layout merged into one set, map type by map type](images/map_compositor.gif)
 
-<!-- short_description_start -->
-*Merges several texture sets into one, map type by map type.*
-<!-- short_description_end -->
+<!-- help:compositor -->
+<!-- Generated from the panel's HELP_SPEC by m3trik/scripts/sync_tool_help.py: change the panel, never this block. -->
 
-Give it the texture maps of several sets that share one UV layout, each set
-painted only on its own islands, and it stacks the maps of each type (all the
-Base Color maps into one Base Color, all the Roughness maps into one Roughness)
-into a single set.
+Merge several texture sets that share one UV layout into one set, map type by map type.
 
-- **A map that shows no edges is still cut correctly.** A flat normal map or a
-  mid-grey height map has the same colour inside its islands as outside them.
-  The compositor finds each set's islands from the maps that do show them, and
-  cuts every map of that set with the same mask. Sources painted edge to edge,
-  with no background anywhere, cannot be separated, and the log says so.
-- **Normal maps in both conventions.** When a set has only a DirectX normal map
-  or only an OpenGL one, the other is written from it.
-- **No dark rims.** Before a layer is blended, its partly transparent edge
-  pixels take the map's background colour, so the dark outline many exporters
-  leave around masked content does not reach the result. On a colour map whose
-  soft edges are meant (feathered foliage), blend those upstream: the edge
-  colour is flattened.
+1. Set the **source**: a directory of maps, or the image files.
+2. Set the **destination** directory and, if you like, a **map name**.
+3. Press **Combine Maps**.
 
-![Map Compositor Demo](map_compositor_demo.png)
+> From Substance Painter: export with the **Document channels** template and **Dilation + transparent** padding (or Dilation + default background color).
+<!-- /help:compositor -->
+
+Part of [extapps](../README.md): `extapps compositor`.
+
+## What sets it apart
+
+- **A map that shows no edges is still cut correctly.** A flat normal map or a mid-gray height map has the same
+  color inside its islands as outside them. The compositor finds each set's islands from the maps that do show
+  them, and cuts every map of that set with the same mask. Sources painted edge to edge, with no background
+  anywhere, cannot be separated, and the log says so.
+- **Normal maps in both conventions.** When a set has only a DirectX normal map or only an OpenGL one, the other
+  is written from it.
+- **No dark rims.** Before a layer is blended, its partly transparent edge pixels take the map's background color,
+  so the dark outline many exporters leave around masked content does not reach the result. On a color map whose
+  soft edges are meant (feathered foliage), blend those upstream: the edge color is flattened.
+
+## Reference
+
+- The engine: pythontk's `MapCompositor` (`api.describe`, or `help()`); the map types it sorts by filename suffix
+  are its `MapFactory` types (`ptk.MapFactory`).

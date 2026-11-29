@@ -1,7 +1,7 @@
 # extapps
 
 <!-- packs (generated: edit the packs, then sync) -->
-Shared rules (packs; Claude Code loads them, other agents read them first): [principles](.agents/packs/principles.md) · [python](.agents/packs/python.md)
+Shared rules (packs; Claude Code loads them, other agents read them first): [docs](.claude/rules/docs.md) · [principles](.agents/packs/principles.md) · [python](.agents/packs/python.md)
 <!-- /packs -->
 
 **Role**: The standalone product: the host-free content-pipeline apps, each app's engine, panel (`.ui`) and Slots class together, on pythontk and uitk alone. Each is a uitk external app (`uitk.external_apps.in_process` entry points); tentacle's DCC menus open one BY NAME through uitk's `ExternalAppHandler`. Nothing imports extapps.
@@ -42,7 +42,7 @@ extapps/<app>/
 ```
 
 Apps sharing a domain layer group under an umbrella (docstring-only
-`__init__.py`): `texture_maps/` (compositor / converter / packer) and
+`__init__.py`): `texture_maps/` (compositor / converter / packer / color_swap) and
 `photogrammetry/` (metashape / realityscan / gaussian_splat + the CLI-only sugar_mesh,
 sharing `Profile` / `WorkflowEngine` / `PrepStagesMixin` / `_panel_slots` /
 `_process_runner` / `_shared_params` and `presets/`; app discovery is one chain,

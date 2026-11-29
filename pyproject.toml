@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=77.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,11 +8,11 @@ dynamic = ["version", "readme"]
 description = "Standalone Qt tools for content pipelines: texture map compositing and conversion, photogrammetry, Substance Painter and Marmoset Toolbag automation, Unity and WebXR hand-off, and mesh conversion."
 keywords = ["m3trik", "photogrammetry", "pbr", "substance-painter", "gltf", "technical-art", "pyside6"]
 authors = [{name = "Ryan Simpson", email = "m3trik@outlook.com"}]
-license = {text = "LGPL-3.0-or-later"}
+license = "LGPL-3.0-or-later"
+license-files = ["COPYING", "COPYING.LESSER"]
 requires-python = ">=3.9"
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: GNU Lesser General Public License v3 or later (LGPLv3+)",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Intended Audience :: End Users/Desktop",
@@ -113,9 +113,13 @@ classifiers = [
 # former name launches it (`ExternalAppHandler.RENAMED_GROUP`).
 # pythontk 0.23.0: the photogrammetry LOD stage calls `ptk.MeshOps.lods`, and
 # the refine stage reads the session's `last_decimation`; neither is in 0.22.0.
+# pythontk 0.27.0 / uitk 1.12.1: Color Swap recolors through
+# `ptk.ImgUtils.swap_colors` / `swap_bands` and opens a map dropped on its view
+# (`ImageView.set_file_drops`); neither is in pythontk 0.26.0 or uitk 1.12.0
+# (AttributeError on the first swap, on the panel's build).
 # No host and no tentacle: extapps is a product nothing imports, and it imports
 # neither (tests/test_imports.py).
-dependencies = ["pythontk>=0.23.0", "uitk>=1.11.0", "qtpy"]
+dependencies = ["pythontk>=0.27.0", "uitk>=1.12.1", "qtpy"]
 
 # mesh pulls pythontk's PyMeshLab extra: it backs only the photogrammetry
 # mesh stages (measure / refine / bake via pythontk.MeshOps). Without it the
@@ -154,6 +158,7 @@ extapps = "extapps.__main__:HUB.run"
 compositor = "extapps.texture_maps.compositor:CompositorUI"
 converter = "extapps.texture_maps.converter:ConverterUI"
 packer = "extapps.texture_maps.packer:PackerUI"
+color_swap = "extapps.texture_maps.color_swap:ColorSwapUI"
 mesh_convert = "extapps.mesh_convert:MeshConvertUI"
 metashape_workflow = "extapps.photogrammetry.metashape_workflow:MetashapeWorkflowUI"
 realityscan_workflow = "extapps.photogrammetry.realityscan_workflow:RealityScanWorkflowUI"

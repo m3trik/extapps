@@ -22,6 +22,7 @@ TOOLS = [
     "extapps.texture_maps.compositor",
     "extapps.texture_maps.converter",
     "extapps.texture_maps.packer",
+    "extapps.texture_maps.color_swap",
     "extapps.mesh_convert",
     "extapps.photogrammetry.metashape_workflow",
     "extapps.photogrammetry.realityscan_workflow",

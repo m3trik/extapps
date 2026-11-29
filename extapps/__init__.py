@@ -15,7 +15,7 @@ Hosts (tentacle's menus in Maya and Blender) open an app BY NAME through uitk's
 from pythontk.core_utils.module_resolver import bootstrap_package
 
 __package__ = "extapps"
-__version__ = "0.10.2"
+__version__ = "0.11.0"
 
 # Base of every panel's "detailed docs" link (``ParamPanelSlots.DOCS_URL`` on
 # the bridge panels, the compositor's intro, Substance's startup line): the
@@ -50,6 +50,8 @@ DEFAULT_INCLUDE = {
     "texture_maps.converter._converter": ["MapConverter"],
     "texture_maps.packer.launcher": ["PackerUI"],
     "texture_maps.packer.slots": ["PackerSlots"],
+    "texture_maps.color_swap.launcher": ["ColorSwapUI"],
+    "texture_maps.color_swap.slots": ["ColorSwapSlots"],
     "mesh_convert.launcher": ["MeshConvertUI"],
     "mesh_convert.slots": ["MeshConvertSlots"],
     "marmoset_scripts.launcher": ["MarmosetScriptsUI"],

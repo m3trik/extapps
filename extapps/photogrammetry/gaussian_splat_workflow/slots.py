@@ -44,21 +44,16 @@ class GaussianSplatWorkflowSlots(PhotogrammetryPanelSlots):
             "formats (Unity .spz / web viewer)."
         ),
         "steps": [
-            "Set a <b>Project Name</b> and pick a <b>COLMAP Dir</b> (images/ + sparse/0/, e.g. from "
-            "Metashape's --export-colmap).",
-            "Optionally set an <b>Output Root</b> (else the profile's local scratch root).",
-            "Pick a <b>Run Mode</b> (Train only / Train + Publish).",
-            "Choose a tuning <b>preset</b> and/or tweak the parameters.",
-            "Press <b>Run Workflow</b> and watch the log stream.",
+            "Set a <b>Project Name</b> and a <b>COLMAP Dir</b> (images/ and sparse/0/, as Metashape's "
+            "--export-colmap writes them); an <b>Output Root</b> is optional.",
+            "Pick a <b>Run Mode</b> and a tuning <b>preset</b>, then press <b>Run Workflow</b>.",
         ],
         "notes": [
-            "More training steps is a VRAM-free quality lever on an 8-10 GB card; raising the gaussian growth "
-            "aggressiveness instead tends to OOM. See TUNING.md.",
-            "Needs Brush installed (auto-discovered, or set $BRUSH_EXE). If it's missing, the header menu's "
-            "<b>Download Brush</b> fetches the prebuilt binary into the per-user tools dir. Train + Publish "
+            "More training steps is the quality lever that costs no VRAM on an 8-10 GB card; more gaussian growth "
+            "tends to run out of memory (TUNING.md).",
+            "Needs Brush (found, or $BRUSH_EXE; the header menu's <b>Download Brush</b> fetches it). Train + Publish "
             "also needs splat-transform (npm i -g @playcanvas/splat-transform).",
-            "Brush is also a viewer: the header menu's <b>Open Brush Viewer</b> launches it empty, and <b>View "
-            "Result in Brush</b> opens the latest trained .ply from the output folder.",
+            "Brush is a viewer too: the header menu opens it empty, or on the latest trained .ply.",
         ],
     }
 

@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026
+- **2026-11-29 -- The Brush Splat and RealityScan help cards at a glance (`photogrammetry/gaussian_splat_workflow/slots.py`, `realityscan_workflow/slots.py` `HELP_SPEC`).** Both were just over the guide check's 150 words; their steps merged, their install and headless notes kept, shorter.
+  - Test(s): affected, 47 passed.
 - **2026-11-29 -- WebXR Preview: its guide beside the panel, a recorded GIF, a card at a glance (`webxr_preview/slots.py` `HELP_SPEC`, `DOCS_URL` from `DOCS_BASE_URL`, `DOCS_LABEL`; new `docs/webxr_preview.md`, `docs/images/webxr_preview.gif`; `README.md` and `docs/README.md` link it).** The card is two steps, a Sharing section and two notes (it had three sections and three notes); each row keeps its tooltip. How the page is built, channel by channel, stays pythontk's reference, which the guide links.
   - Test(s): `tests/test_webxr_preview_panel.py`, 117 passed; recorded with no step error, its frames judged.
 - **2026-11-29 -- Map Compositor: a help card, its log's intro drawn from it, and its guide on the template with a recorded GIF (`texture_maps/compositor/slots.py` `HELP_SPEC`, `DOCS_URL`; `docs/map_compositor.md`, new `docs/images/map_compositor.gif`; `docs/map_compositor_demo.png` removed).** The panel's quickstart lived only in its log's intro, written out by hand; it is the `HELP_SPEC` the header's card, the intro and the guide all draw. The guide's old screenshot showed a UI two revisions old. Its demo found a pythontk bug (a transparent background with colors under it went undetected), fixed there.

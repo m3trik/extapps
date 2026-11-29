@@ -49,22 +49,17 @@ class RealityscanWorkflowSlots(FramesSourceMixin, PhotogrammetryPanelSlots):
             "tuning presets shared with the CLI."
         ),
         "steps": [
-            "Set a <b>Project Name</b> and pick a <b>Source</b> (frames folder or video clip(s) to extract).",
-            "Optionally set an <b>Output Root</b> (else the profile's local scratch root).",
-            "Choose a tuning <b>preset</b> and/or tweak the parameters.",
-            "Press <b>Run Workflow</b> and watch the log stream.",
+            "Set a <b>Project Name</b> and a <b>Source</b> (a frames folder, or video clips to extract); an "
+            "<b>Output Root</b> is optional.",
+            "Choose a tuning <b>preset</b> or tweak the parameters, then press <b>Run Workflow</b>.",
         ],
         "notes": [
-            "RealityScan's strongest noise levers (image/depth downscale, depth-map filtering, a tight "
-            "reconstruction region, masking) are GUI / per-project Settings only — the panel exposes its "
-            "CLI-reachable knobs (quality, component floor, simplify) plus the shared input pre-processing. "
-            "See TUNING.md.",
-            "Needs RealityScan installed (auto-discovered, $REALITYSCAN_EXE, or the profile's "
-            "apps.realityscan_exe). Deliverables are auto-published to the synced output root on success.",
-            "For headless runs (and any non-interactive session), launch RealityScan, sign in, and enable "
-            "<b>Workflow ▸ Real-time Assistance</b> (the RSNode REST server) — the log reports whether it's "
-            "reachable. Without it the run falls back to the CLI launcher, which only works in an interactive "
-            "desktop session.",
+            "The rows are RealityScan's command-line knobs (quality, component floor, simplify) and the shared "
+            "pre-processing; its strongest noise levers are its own GUI settings (TUNING.md).",
+            "Needs RealityScan (found, $REALITYSCAN_EXE or the profile's apps.realityscan_exe). Deliverables "
+            "publish to the synced output root.",
+            "Headless: start RealityScan, sign in and enable <b>Workflow ▸ Real-time Assistance</b> (its REST "
+            "server); without it a run needs an interactive desktop session.",
         ],
     }
 

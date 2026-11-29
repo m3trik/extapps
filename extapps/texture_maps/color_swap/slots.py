@@ -1,13 +1,13 @@
 # !/usr/bin/python
 # coding=utf-8
-"""UI slot bindings for the Color Swap: a base colour map recoloured by colour pairs, its texture kept.
+"""UI slot bindings for the Color Swap: a base color map recolored by color pairs, its texture kept.
 
 A standalone panel (``launcher.py``). The raster work is :meth:`pythontk.ImgUtils.swap_colors`: each pair moves the
-pixels whose hue is near its From colour so that their average lands on its To colour, each pixel's own shading
-(wear, grain, a scratch) kept; greys under the floor (metal, a label's white, black print) are left as they are.
+pixels whose hue is near its From color so that their average lands on its To color, each pixel's own shading
+(wear, grain, a scratch) kept; grays under the floor (metal, a label's white, black print) are left as they are.
 
 A host opens it by name (its external-app handler) and hands it its context: where its textures live
-(:attr:`source_dir`), the selections a map can come from (:meth:`register_source`: the panel keeps the colour maps
+(:attr:`source_dir`), the selections a map can come from (:meth:`register_source`: the panel keeps the color maps
 among a selection's textures) and how the scene takes the result (:meth:`register_repoint`).
 """
 import json
@@ -33,8 +33,8 @@ class _ColorSwapSlotsInternal:
         hl = TooltipFormat.hl
         return {
             "source": TooltipFormat.fmt(
-                title="Base colour map",
-                body="The map to recolour.",
+                title="Base color map",
+                body="The map to recolor.",
                 bullets=[
                     f"{hl('Option box')}: recent maps, {hl('Choose map…')}, the host's selections, "
                     f"{hl('Open this location')}.",
@@ -48,17 +48,17 @@ class _ColorSwapSlotsInternal:
                     "Drop a map here to open it.",
                     "Drag the line to compare.",
                     "Wheel: zoom. Middle button: pan. Double-click: fit.",
-                    f"Click: the colour there becomes the {hl('Pick')}ing swap's From.",
+                    f"Click: the color there becomes the {hl('Pick')}ing swap's From.",
                 ],
             ),
             "add": TooltipFormat.fmt(
                 title="Add Swap",
-                body="A colour on the map, the colour it becomes, and the band of hues that moves with it.",
-                notes=["The new swap picks: click the map on the colour to move."],
+                body="A color on the map, the color it becomes, and the band of hues that moves with it.",
+                notes=["The new swap picks: click the map on the color to move."],
             ),
-            "pick": TooltipFormat.fmt(title="Pick", body="On: a click on the map takes its colour into From."),
+            "pick": TooltipFormat.fmt(title="Pick", body="On: a click on the map takes its color into From."),
             "from": TooltipFormat.fmt(
-                title="From", body="The colour on the map that moves.", notes=["Pick it on the map, or double-click."]
+                title="From", body="The color on the map that moves.", notes=["Pick it on the map, or double-click."]
             ),
             "to": TooltipFormat.fmt(
                 title="To",
@@ -86,9 +86,9 @@ class _ColorSwapSlotsInternal:
                 notes=["One undo step in the host."],
             ),
             "floor": TooltipFormat.fmt(
-                title="Keep greys below",
+                title="Keep grays below",
                 body="Pixels less saturated than this stay as they are: metal, white, black print.",
-                bullets=["0 to 1; 0.15 by default.", "Lower it to take worn, nearly grey paint along."],
+                bullets=["0 to 1; 0.15 by default.", "Lower it to take worn, nearly gray paint along."],
             ),
             "preview": TooltipFormat.fmt(
                 title="Preview size",
@@ -106,16 +106,16 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
 
     #: The preview sizes the header offers (the longest side, in pixels); the default is the first.
     PREVIEW_SIZES = (1024, 512, 2048)
-    #: A new swap's band: degrees of hue either side of its From colour that move with it.
+    #: A new swap's band: degrees of hue either side of its From color that move with it.
     BAND = 25
     #: A new swap's To.
     TO = "#D9701E"
-    #: How long after the last edit the preview redraws (ms), so a drag in the colour editor stays smooth.
+    #: How long after the last edit the preview redraws (ms), so a drag in the color editor stays smooth.
     DELAY = 120
     #: What the output map's name adds to the source's.
     SUFFIX = "_swapped"
-    #: The map types a host selection's textures are kept by (``MapFactory.resolve_map_type``): the colour maps.
-    COLOUR_MAPS = ("Base_Color", "Diffuse")
+    #: The map types a host selection's textures are kept by (``MapFactory.resolve_map_type``): the color maps.
+    COLOR_MAPS = ("Base_Color", "Diffuse")
     #: Saved data: where the panel keeps its swaps between sessions (in its own settings).
     SWAPS_KEY = "swaps"
 
@@ -131,7 +131,6 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         self._source_dir = kwargs.get("source_dir", "")
         self._sources: Dict[str, Callable[[], Iterable[str]]] = {}
         self._repoint: Optional[Callable[[str, str], int]] = None
-        self._output_typed = False  # the person set the output: a new source leaves it
         self._timer = QtCore.QTimer()
         self._timer.setSingleShot(True)
         self._timer.setInterval(self.DELAY)
@@ -150,7 +149,7 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
 
     def register_source(self, label: str, provider: Callable[[], Iterable[str]]) -> None:
         """Offer *label* in the source field's option box: *provider* returns texture paths (read at the click, so a
-        host's CURRENT selection); the panel keeps the colour maps among them and opens one, asking which when there
+        host's CURRENT selection); the panel keeps the color maps among them and opens one, asking which when there
         are several. Re-registering a label replaces its provider."""
         if not callable(provider):
             raise TypeError(f"Source {label!r} needs a callable provider, got {type(provider)}.")
@@ -177,7 +176,7 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         ui.image_view.overlay_clicked.connect(self._on_click)
         ui.image_view.set_file_drops(True)
         ui.image_view.files_dropped.connect(self._on_files_dropped)
-        ui.footer.setDefaultStatusText("Open a base colour map.")
+        ui.footer.setDefaultStatusText("Open a base color map.")
         self.save_button = QtWidgets.QPushButton("Save")
         self.save_button.setToolTip(self.tips["save"])
         self.save_button.clicked.connect(self.save_output)
@@ -186,18 +185,18 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         self._sync()
 
     def header_init(self, widget):
-        """The panel's own settings in the header menu: the grey floor, the preview size, the guide."""
+        """The panel's own settings in the header menu: the gray floor, the preview size, the guide."""
         menu = widget.menu
         floor = menu.add(
             "QDoubleSpinBox",
             setObjectName="spn_floor",
-            setPrefix="Keep greys below: ",
+            setPrefix="Keep grays below: ",
             set_limits=(0.0, 1.0, 0.01, 2),
             setValue=0.15,
             setToolTip=self.tips["floor"],
         )
         floor.valueChanged.connect(self._schedule)
-        preview = menu.add("ComboBox", setObjectName="cmb_preview", setToolTip=self.tips["preview"])
+        preview = menu.add("QComboBox", setObjectName="cmb_preview", setToolTip=self.tips["preview"])
         preview.add([(f"{size} px", size) for size in self.PREVIEW_SIZES], prefix="Preview:")
         preview.currentIndexChanged.connect(lambda *_: self._open_preview())
         guide = menu.add("QPushButton", setText="Guide…", setToolTip=f"Open the panel's guide: {_DOCS_URL}")
@@ -214,7 +213,7 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         widget.editingFinished.connect(lambda: self._open_typed(widget.text()))
 
     def txt001_init(self, widget):
-        """The output field: its actions; an edit makes it the person's (a new source then leaves it)."""
+        """The output field: its actions. It fills again for each map opened: an output typed for one is not the next's."""
         widget.option_box.enable_menu(add_apply_button=False, add_defaults_button=False, add_header=False)
         menu = widget.option_box.menu
         choose = menu.add("QPushButton", setText="Choose…", setToolTip="Where the result is written.")
@@ -232,14 +231,14 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         for item in list(getattr(self, "_source_items", [])):
             item.deleteLater()
         self._source_items = []
-        choose = menu.add("QPushButton", setText="Choose map…", setToolTip="Browse for a base colour map.")
+        choose = menu.add("QPushButton", setText="Choose map…", setToolTip="Browse for a base color map.")
         choose.clicked.connect(self._choose_source)
         self._source_items.append(choose)
         for label in self._sources:
             item = menu.add(
                 "QPushButton",
                 setText=f"{label}…",
-                setToolTip=f"The colour map the host's {label.lower()} read.",
+                setToolTip=f"The color map the host's {label.lower()} read.",
             )
             item.clicked.connect(lambda checked=False, label=label: self.open_from(label))
             self._source_items.append(item)
@@ -251,7 +250,7 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
     def _choose_source(self) -> None:
         path = self.sb.file_dialog(
             file_types=[f"*.{ext}" for ext in ptk.ImgUtils.readable],
-            title="Open a base colour map",
+            title="Open a base color map",
             start_dir=self.source_dir or os.path.expanduser("~"),
             filter_description="Images",
             allow_multiple=False,
@@ -274,20 +273,20 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
             self.open(text)
 
     def open_from(self, label: str) -> Optional[str]:
-        """Open the colour map the host's *label* selection reads; asks which when there are several."""
+        """Open the color map the host's *label* selection reads; asks which when there are several."""
         provider = self._sources.get(label)
         if provider is None:
             return None
         found = []
         for path in provider() or []:
-            if path and os.path.isfile(path) and ptk.MapFactory.resolve_map_type(path) in self.COLOUR_MAPS:
+            if path and os.path.isfile(path) and ptk.MapFactory.resolve_map_type(path) in self.COLOR_MAPS:
                 if path not in found:
                     found.append(path)
         if not found:
-            self._say(f"No base colour map in the {label.lower()}.")
+            self._say(f"No base color map in the {label.lower()}.")
             return None
         if len(found) > 1:
-            names = {os.path.basename(p): p for p in found}
+            names = self._named(found)
             picked = self.sb.list_input_dialog(
                 list(names), title="Color Swap", label="Which map?", parent=self.ui, multi=False
             )
@@ -297,6 +296,23 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         self.open(found[0])
         return found[0]
 
+    @staticmethod
+    def _named(paths: List[str]) -> Dict[str, str]:
+        """``{what to call it: path}`` for a list of maps: its file name, with its folder where two share a name,
+        and its whole path where two share that too. Every path keeps an entry of its own."""
+        def shared(label, of) -> bool:
+            return sum(of(q) == label for q in paths) > 1
+
+        names: Dict[str, str] = {}
+        for path in paths:
+            name = os.path.basename(path)
+            if shared(name, os.path.basename):
+                name = os.path.join(os.path.basename(os.path.dirname(path)), name)
+                if shared(name, lambda q: os.path.join(os.path.basename(os.path.dirname(q)), os.path.basename(q))):
+                    name = path
+            names[name] = path
+        return names
+
     def open(self, path: str) -> bool:
         """Show the map at *path*, the panel's swaps applied; True once it is open."""
         try:
@@ -304,18 +320,31 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         except Exception as error:  # noqa: BLE001 -- said, for the person to act on
             self._say(f"Can't open {os.path.basename(path)}: {error}")
             return False
+        another = not self._is_source(path)
         self.path, self.image = path, image
         self.ui.txt000.setText(path)
         if getattr(self, "_recent_sources", None) is not None:
             self._recent_sources.add_recent_value(path)
-        if not self._output_typed or not self.ui.txt001.text():
+        if another or not self.ui.txt001.text():  # an output typed for one map is never the next map's
             stem, ext = os.path.splitext(path)
             self.ui.txt001.setText(stem + self.SUFFIX + ext)
-            self._output_typed = False
         self._open_preview()
         self.ui.image_view.fit()
-        self._say(f"{os.path.basename(path)}: {image.width} x {image.height}")
+        said = f"{os.path.basename(path)}: {image.width} x {image.height}"
+        if len(image.getbands()) < 3 and image.mode != "P":
+            said += " (a gray map: it has no color to swap)"
+        self._say(said)
         return True
+
+    def _is_source(self, path: str) -> bool:
+        """Whether *path* is the map that is open, by whatever name it is reached (a junction, a link, another
+        spelling of its folder): what Save must never write over."""
+        if not self.path or not path:
+            return False
+        try:
+            return os.path.samefile(path, self.path)
+        except OSError:  # one of them is not on disk (an output not written yet)
+            return os.path.normcase(os.path.abspath(path)) == os.path.normcase(os.path.abspath(self.path))
 
     def _open_preview(self) -> None:
         if self.image is None:
@@ -348,11 +377,11 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         """A swap row (Pick, From, To, its band, remove), the one the next click on the map picks for.
 
         Parameters:
-            source / target: The From / To colours (``"#RRGGBB"``, an ``(r, g, b)``, a ``QColor``); a row with no
+            source / target: The From / To colors (``"#RRGGBB"``, an ``(r, g, b)``, a ``QColor``); a row with no
                 From moves nothing until one is picked or chosen.
             band: Degrees of hue either side of From that move (default :attr:`BAND`).
         """
-        from uitk.widgets.colorSwatch import ColorSwatch
+        from uitk import ColorSwatch
 
         holder = self.ui.grp_swaps
         widget = QtWidgets.QWidget(holder)
@@ -417,7 +446,7 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         ]
 
     def _mark_set(self, row: Dict) -> None:
-        """A From picked or chosen: the row moves pixels from now (a swatch settling on its own colour does not)."""
+        """A From picked or chosen: the row moves pixels from now (a swatch settling on its own color does not)."""
         if row["source"].color.name() != row["initial"]:
             row["set"] = True
         self._schedule()
@@ -432,7 +461,7 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         self._hover = (x, y)
 
     def _on_click(self, key) -> None:
-        """A click on the map (not an overlay) takes the colour under it into the picking row's From."""
+        """A click on the map (not an overlay) takes the color under it into the picking row's From."""
         row = next((r for r in self._rows if r["pick"].isChecked()), None)
         x, y = self._hover
         if key is not None or row is None or self._preview is None:
@@ -441,6 +470,9 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         if not (0 <= x < width and 0 <= y < height):
             return
         r, g, b = (int(c) for c in self._preview[y, x][:3])
+        if ptk.Color(r, g, b).hsv[1] < self._floor():
+            self._say(f"#{r:02X}{g:02X}{b:02X} is a gray: it has no hue to move. Pick a color, or lower Keep grays below.")
+            return
         row["source"].color = QtGui.QColor(r, g, b)  # colorChanged marks the row set and redraws
         self._say(f"From #{r:02X}{g:02X}{b:02X}")
 
@@ -468,10 +500,19 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         self._store_swaps()
         self._sync()
 
-    def swapped(self, image=None):
-        """*image* (default: the map as opened) with the swaps applied, at its own size and mode."""
+    def bands(self) -> List[Optional[Dict[str, float]]]:
+        """The swaps as hue bands (:meth:`pythontk.ImgUtils.swap_bands`), measured on the map as previewed. The
+        same bands draw the preview and write the full map, so what is saved is what the view showed."""
+        if self._preview is None:
+            return []
+        from PIL import Image
+
+        return ptk.ImgUtils.swap_bands(Image.fromarray(self._preview), self.swaps(), min_saturation=self._floor())
+
+    def swapped(self, image=None, progress=None):
+        """*image* (default: the map as opened) with the swaps applied (:meth:`bands`), at its own size and mode."""
         source = self.image if image is None else image
-        return ptk.ImgUtils.swap_colors(source, self.swaps(), min_saturation=self._floor())[0]
+        return ptk.ImgUtils.swap_hues(source, self.bands(), min_saturation=self._floor(), progress=progress)
 
     def refresh(self) -> None:
         """Redraw the preview: the original left of the wipe line, the swaps right of it."""
@@ -487,7 +528,6 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         view.set_wipe(np.asarray(self.swapped(Image.fromarray(self._preview))), 0.5 if position is None else position)
 
     def _output_edited(self, *_args) -> None:
-        self._output_typed = True
         self._sync()
 
     def _choose_output(self) -> None:
@@ -523,13 +563,19 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         if not path:
             self._say("Name the output map.")
             return None
-        if os.path.normcase(os.path.abspath(path)) == os.path.normcase(os.path.abspath(self.path)):
+        if self._is_source(path):
             self._say("Not over the source: name another output map.")
             return None
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.WaitCursor)
         try:
             os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-            self.swapped().save(path)
+            # A large map is swapped a stripe of rows at a time: the bar follows it, and Esc stops it.
+            with self.ui.footer.progress(total=100, text=f"Saving {os.path.basename(path)}") as update:
+                result = self.swapped(progress=lambda done, rows: update(int(100 * done / max(1, rows))))
+            result.save(path)
+        except ptk.OperationCancelled:
+            self._say("Save canceled: nothing was written.")
+            return None
         except Exception as error:  # noqa: BLE001 -- said, for the person to act on
             self._say(f"Couldn't save {os.path.basename(path)}: {error}")
             return None

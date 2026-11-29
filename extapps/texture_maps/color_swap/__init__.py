@@ -1,6 +1,6 @@
 # !/usr/bin/python
 # coding=utf-8
-"""Recolour a base colour map by colour pairs, its texture kept.
+"""Recolor a base color map by color pairs, its texture kept.
 
 Engine logic lives in :meth:`pythontk.ImgUtils.swap_colors`; this package holds only the Switchboard panel and
 launcher.

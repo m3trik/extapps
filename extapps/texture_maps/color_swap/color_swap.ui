@@ -75,7 +75,7 @@
          </size>
         </property>
         <property name="placeholderText">
-         <string>&lt;Base Colour Map&gt;</string>
+         <string>&lt;Base Color Map&gt;</string>
         </property>
        </widget>
       </item>

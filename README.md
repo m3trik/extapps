@@ -21,6 +21,7 @@ Each app's name is what `extapps <name>` opens.
 
 - **Map Compositor** (`compositor`) merges several texture sets that share a UV layout into one, map type by map type. A map that shows no island edges (a flat normal, a mid-grey height) is cut with a mask found from that set's other maps, and the DirectX or OpenGL normal map a set is missing is written. [Guide](docs/map_compositor.md)
 - **Map Converter** (`converter`) converts in batches: DirectX and OpenGL normals, spec/gloss to metal/rough, bump to normal, smoothness and roughness.
+- **Color Swap** (`color_swap`) recolors a base color map by color pairs picked on the map: a green handle becomes the orange you choose and keeps its wear, grain and shading, and grays (metal, a label's white) stay as they are.
 - **Map Packer** (`packer`) packs single-channel maps into one texture, or unpacks one, from templates for ORM, MRAO, MSAO, Metallic Smoothness and glTF.
 
 **Photogrammetry**

@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026
+- **2026-11-29 -- The Unity, Substance and Marmoset Scripts help cards at a glance (`unity_scripts/slots.py`, `substance_scripts/slots.py`, `marmoset_scripts/slots.py` `HELP_SPEC`).** Each was over the guide check's 150 words (222 to 242). The script formats they spelled out live in `docs/unity_scripts.md` and `docs/substance_scripts.md`; Marmoset's, with no guide, keeps one line (`__KEY__` tokens, `BRIDGE_MODES`).
+  - Test(s): the three panels' modules, 57 passed.
 - **2026-11-29 -- The Brush Splat and RealityScan help cards at a glance (`photogrammetry/gaussian_splat_workflow/slots.py`, `realityscan_workflow/slots.py` `HELP_SPEC`).** Both were just over the guide check's 150 words; their steps merged, their install and headless notes kept, shorter.
   - Test(s): affected, 47 passed.
 - **2026-11-29 -- WebXR Preview: its guide beside the panel, a recorded GIF, a card at a glance (`webxr_preview/slots.py` `HELP_SPEC`, `DOCS_URL` from `DOCS_BASE_URL`, `DOCS_LABEL`; new `docs/webxr_preview.md`, `docs/images/webxr_preview.gif`; `README.md` and `docs/README.md` link it).** The card is two steps, a Sharing section and two notes (it had three sections and three notes); each row keeps its tooltip. How the page is built, channel by channel, stays pythontk's reference, which the guide links.

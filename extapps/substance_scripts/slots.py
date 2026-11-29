@@ -76,35 +76,17 @@ class SubstanceScriptsSlots(ParamPanelSlots):
         "body": "Run a Substance 3D Painter script, a built-in one or your own: "
         "each is a Python file Painter runs as written. No DCC required.",
         "steps": [
-            "Pick a script (its description is logged).",
-            "For <b>New Project</b> or <b>Update Mesh</b>, pick a <b>Mesh File</b>; "
-            "a script on a project runs on <b>Project</b>, else the one open in Painter.",
-            "Set its rows; <b>Painter</b> picks where it runs (Auto: the Painter "
-            "holding the project, else a new one).",
-            "Click <b>Run in Painter</b>: the log follows the script to its end.",
-        ],
-        "sections": [
-            (
-                "Your scripts",
-                [
-                    "The script list's menu opens <b>My Scripts</b>; <b>Copy to My "
-                    "Scripts</b> copies the selected one there to edit, and your copy "
-                    "runs in its place. The Maya and Blender Substance Bridges list "
-                    "them too.",
-                    "A script reads its values from <code>args</code>; a "
-                    "<code># Rows: __KEY__</code> line shows panel rows, a "
-                    "<code># Row: __KEY__ int 4 \"Label\"</code> line declares its own.",
-                ],
-            ),
+            "Pick a script (its description is logged) and set its rows: a <b>Mesh File</b> for <b>New "
+            "Project</b> or <b>Update Mesh</b>; a project script runs on <b>Project</b>, else the open one.",
+            "<b>Painter</b> picks where it runs (Auto: the Painter holding the project, else a new one); click "
+            "<b>Run in Painter</b>.",
         ],
         "notes": [
-            "<b>Your Painter</b>: <i>Install in Painter</i> (Utilities) puts the "
-            "<i>substance_rpc</i> plugin in Painter's plugins folder, ticked in its "
-            "<i>Python</i> menu; a Painter you open then runs a script only when you "
-            "click Run, and its edits are in Painter's undo history, an entry per step named for the script. Untick it there "
-            "to switch it off. A Painter this panel launches loads the plugin on its own.",
-            "Unlike the Maya / Blender <b>Substance Bridge</b>, no scene is "
-            "exported: the mesh file is used as it is (no staged textures, no bake source).",
+            "The list's menu copies a script to <b>My Scripts</b> to edit; your copy runs in its place, and the "
+            "Maya and Blender bridges list it too.",
+            "<b>Your Painter</b>: <i>Install in Painter</i> (Utilities) adds the <i>substance_rpc</i> plugin; a "
+            "Painter you open then runs a script only when you click Run, each step an undo entry there.",
+            "Unlike the Substance Bridge, no scene is exported: the mesh file is used as it is.",
         ],
     }
 

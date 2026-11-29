@@ -37,6 +37,8 @@ import pythontk as ptk
 from qtpy import QtCore
 from uitk import ParamPanelSlots
 
+from extapps import DOCS_BASE_URL
+
 from . import parameters as _params
 
 
@@ -44,14 +46,6 @@ from . import parameters as _params
 #: sense -- it resolves no host objects and no other hand-off could honour it --
 #: which is exactly why it is NOT pushed into ``Parameters.scope_spec``.
 FILE_SOURCE = "file"
-
-#: Where the pipeline is documented, channel by channel. Deliberately NOT built
-#: from ``extapps.DOCS_BASE_URL`` the way every other panel's docs link is: this
-#: panel is a UI over an engine that lives in pythontk, and the document that
-#: explains what survives the trip lives with that engine. Pointing at an
-#: extapps path would mean either a stub to maintain or a broken link.
-_DOCS_URL = "https://github.com/m3trik/pythontk/blob/main/docs/webxr_preview.md"
-
 
 class _Scene:
     """One scene the panel publishes -- and shares, at a link of its own.
@@ -130,8 +124,8 @@ class WebXrPreviewSlots(ParamPanelSlots):
     # offer to re-scan nothing and to reveal source code.
     TEMPLATE_MENU = False
 
-    DOCS_URL = _DOCS_URL
-    DOCS_LABEL = "How the preview pipeline works"
+    DOCS_URL = DOCS_BASE_URL + "docs/webxr_preview.md"
+    DOCS_LABEL = "The WebXR Preview guide"
 
     #: How often the footer re-reads who is watching while the panel shows.
     STATUS_REFRESH_MS = 2000
@@ -166,57 +160,27 @@ class WebXrPreviewSlots(ParamPanelSlots):
     # DOCS_URL page the card links.
     HELP_SPEC = {
         "title": "WebXR Preview",
-        "body": "Publish a model to a live browser page and keep pushing: an "
-        "open tab -- one in a PC-tethered headset too -- swaps to each new "
-        "version on its next poll, with no reload. On its own it previews "
-        "<b>FBX</b> and <b>GLB</b> files; opened from Maya or Blender it can "
-        "push the scene as well.",
+        "body": "Publish a model to a live browser page and keep pushing: an open tab, a PC-tethered headset's "
+        "too, swaps to each new version with no reload. On its own it previews <b>FBX</b> and <b>GLB</b> files; "
+        "opened from Maya or Blender it pushes the scene too.",
         "steps": [
-            "Choose the <b>Source Files</b> (or leave the field empty and Push "
-            "asks). Several files are the parts of one scene; the page's "
-            "<b>View</b> menu can hide each.",
-            "<i>From Maya or Blender:</i> the <b>Source</b> list on top offers "
-            "Selected, Entire Scene or Visible Only, then File on Disk.",
-            "Click <b>Push to Preview</b>. A tab opens when none is watching; "
-            "after that, push and look up.",
+            "Choose the <b>Source Files</b>, or from Maya or Blender a <b>Source</b>: Selected, Entire Scene or "
+            "Visible Only.",
+            "Click <b>Push to Preview</b>: a tab opens the first time; after that, push and look up.",
         ],
         "sections": [
             (
-                "Rows",
-                [
-                    "A row shows only when the push reads it. The "
-                    "<b>Textures</b> rows need an FBX (a GLB is published "
-                    "exactly as authored) or a scene pushed with its textures.",
-                    "<i>Scene push only:</i> <b>Delivery</b> and <b>Include "
-                    "Textures</b>. Set the texture rows as the Scene "
-                    "Exporter's are set and the preview matches the export.",
-                    "<b>+</b> beside Source Files adds another scene with its "
-                    "own page and link; <b>\u2212</b> removes one. Push "
-                    "publishes them all.",
-                ],
-            ),
-            (
                 "Sharing",
                 [
-                    "<b>Sharing</b> (Auto or a provider) publishes a view-only "
-                    "HTTPS link anyone can open in a browser -- a standalone "
-                    "headset too -- except the tailnet-only Tailscale option. "
-                    "It stays up across pushes; <b>Off</b> takes it down, and "
-                    "its option box copies and tests the link.",
-                    "A link no one else can open yet shows in <b>red</b> and is "
-                    "re-checked for 15 minutes: a new Tailscale Funnel link "
-                    "takes minutes to open, a Cloudflare one seconds.",
+                    "<b>Sharing</b> publishes a view-only HTTPS link anyone can open, a standalone headset too; "
+                    "<b>Off</b> takes it down.",
                     "A guest can save the GLB: stop sharing when the review is over.",
                 ],
             ),
         ],
         "notes": [
-            "The page is served on 127.0.0.1, so any other device needs a share.",
-            "<i>Scene push:</i> lookdev, not an export -- no export tasks or "
-            "checks. To check an export, push the GLB it wrote from File on "
-            "Disk.",
-            "Closed the tab? <b>Open Preview Page</b> in the header menu "
-            "brings it back without a push.",
+            "A scene push is lookdev, not an export: to check an export, push the GLB it wrote.",
+            "Closed the tab? <b>Open Preview Page</b> in the header menu brings it back.",
         ],
     }
 

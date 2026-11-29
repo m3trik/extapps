@@ -50,6 +50,8 @@ DEFAULT_INCLUDE = {
     "texture_maps.converter._converter": ["MapConverter"],
     "texture_maps.packer.launcher": ["PackerUI"],
     "texture_maps.packer.slots": ["PackerSlots"],
+    "texture_maps.color_swap.launcher": ["ColorSwapUI"],
+    "texture_maps.color_swap.slots": ["ColorSwapSlots"],
     "mesh_convert.launcher": ["MeshConvertUI"],
     "mesh_convert.slots": ["MeshConvertSlots"],
     "marmoset_scripts.launcher": ["MarmosetScriptsUI"],

@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=77.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,11 +8,11 @@ dynamic = ["version", "readme"]
 description = "Standalone Qt tools for content pipelines: texture map compositing and conversion, photogrammetry, Substance Painter and Marmoset Toolbag automation, Unity and WebXR hand-off, and mesh conversion."
 keywords = ["m3trik", "photogrammetry", "pbr", "substance-painter", "gltf", "technical-art", "pyside6"]
 authors = [{name = "Ryan Simpson", email = "m3trik@outlook.com"}]
-license = {text = "LGPL-3.0-or-later"}
+license = "LGPL-3.0-or-later"
+license-files = ["COPYING", "COPYING.LESSER"]
 requires-python = ">=3.9"
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: GNU Lesser General Public License v3 or later (LGPLv3+)",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Intended Audience :: End Users/Desktop",
@@ -154,6 +154,7 @@ extapps = "extapps.__main__:HUB.run"
 compositor = "extapps.texture_maps.compositor:CompositorUI"
 converter = "extapps.texture_maps.converter:ConverterUI"
 packer = "extapps.texture_maps.packer:PackerUI"
+color_swap = "extapps.texture_maps.color_swap:ColorSwapUI"
 mesh_convert = "extapps.mesh_convert:MeshConvertUI"
 metashape_workflow = "extapps.photogrammetry.metashape_workflow:MetashapeWorkflowUI"
 realityscan_workflow = "extapps.photogrammetry.realityscan_workflow:RealityScanWorkflowUI"

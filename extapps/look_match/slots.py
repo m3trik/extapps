@@ -92,6 +92,23 @@ class _LookMatchSlotsInternal:
 class LookMatchSlots(_LookMatchSlotsInternal):
     """The Look Match panel (see the module docstring)."""
 
+    HELP_SPEC = {
+        "title": "Look Match",
+        "body": (
+            "Match a scene's lighting to a reference image, by eye and region by region, from light layers baked "
+            "once."
+        ),
+        "steps": [
+            "Open a session (the <b>Session</b> combo's option box).",
+            "Change the mix: type a weight, drag it with the middle button, or roll the wheel over it (Shift: "
+            "finer).",
+            "Pick a region to see which lights own it; <b>Solve</b> or <b>Fit</b> propose weights you accept "
+            "or discard.",
+            "<b>Render in WebXR</b> shows the real viewer, highlights included; <b>Save to Rig Library</b> "
+            "hands the mix to Maya.",
+        ],
+    }
+
     DOCS_URL = DOCS_URL
 
     #: One letter where a column is a tick (its header tooltip says what): the
@@ -238,23 +255,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
             self.open_session(recent[0])
 
     def header_init(self, widget) -> None:
-        widget.set_help_text(
-            self.sb.tooltip.fmt(
-                title="Look Match",
-                body="Match a scene's lighting to a reference image, by eye and "
-                "region by region, from light layers baked once.",
-                steps=[
-                    "Open a session (the <b>Session</b> combo's option box).",
-                    "Change the mix: type a weight, drag it with the middle "
-                    "button, or roll the wheel over it (Shift: finer).",
-                    "Pick a region to see which lights own it; <b>Solve</b> or "
-                    "<b>Fit</b> propose weights you accept or discard.",
-                    "<b>Render in WebXR</b> shows the real viewer, highlights "
-                    "included; <b>Save to Rig Library</b> hands the mix to Maya.",
-                ],
-            ),
-            url=self.DOCS_URL,
-        )
+        widget.set_help_text(self.HELP_SPEC, url=self.DOCS_URL)
         widget.menu.add(
             "QPushButton",
             setText="Open Session…",

@@ -42,6 +42,28 @@ _RUN_MODES: List[Tuple[str, str]] = [
 class MetashapeWorkflowSlots(FramesSourceMixin, PhotogrammetryPanelSlots):
     """Switchboard slots wired to ``metashape_workflow.ui``."""
 
+    HELP_SPEC = {
+        "title": "Metashape Workflow",
+        "body": (
+            "Drive Agisoft Metashape photogrammetry headless from the local install — project setup, source "
+            "frames, run mode, and tuning presets shared with the CLI."
+        ),
+        "steps": [
+            "Set a <b>Project Name</b> and pick a <b>Source</b> (frames folder or video clip(s) to extract).",
+            "Optionally set an <b>Output Root</b> (else the profile default).",
+            "Pick a <b>Run Mode</b> (full / align-only / refine-only).",
+            "Choose a tuning <b>preset</b> (e.g. specular_metal) and/or tweak the parameters.",
+            "Press <b>Run Workflow</b> and watch the log stream.",
+        ],
+        "notes": [
+            "Align-only / Refine-only stop after alignment and write only a QC report PDF + sidecar (no mesh) "
+            "— a fast A/B of input prep before a multi-hour full bake. Inspect them via the header menu's "
+            "'Open Output Folder'.",
+            "Needs Agisoft Metashape installed (auto-discovered, or set $METASHAPE_EXE). Presets are shared "
+            "with the headless run_combined --preset.",
+        ],
+    }
+
     UI_NAME = "metashape_workflow"
     LOG_TAG = "metashape_workflow"
 
@@ -115,29 +137,3 @@ class MetashapeWorkflowSlots(FramesSourceMixin, PhotogrammetryPanelSlots):
         if pair and pair[1] in ("align", "refine"):
             return ["--stop-after", pair[1]]
         return super()._mode_argv()  # base handles the shared prep-preview mode
-
-    def help_spec(self) -> dict:
-        return dict(
-            title="Metashape Workflow",
-            body="Drive Agisoft Metashape photogrammetry headless from the local "
-            "install — project setup, source frames, run mode, and tuning presets "
-            "shared with the CLI.",
-            steps=[
-                "Set a <b>Project Name</b> and pick a <b>Source</b> (frames folder "
-                "or video clip(s) to extract).",
-                "Optionally set an <b>Output Root</b> (else the profile default).",
-                "Pick a <b>Run Mode</b> (full / align-only / refine-only).",
-                "Choose a tuning <b>preset</b> (e.g. specular_metal) and/or tweak "
-                "the parameters.",
-                "Press <b>Run Workflow</b> and watch the log stream.",
-            ],
-            notes=[
-                "Align-only / Refine-only stop after alignment and write only a QC "
-                "report PDF + sidecar (no mesh) — a fast A/B of input prep before a "
-                "multi-hour full bake. Inspect them via the header menu's 'Open "
-                "Output Folder'.",
-                "Needs Agisoft Metashape installed (auto-discovered, or set "
-                "$METASHAPE_EXE). Presets are shared with the headless "
-                "run_combined --preset.",
-            ],
-        )

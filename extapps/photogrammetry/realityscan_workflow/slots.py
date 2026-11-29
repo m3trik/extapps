@@ -42,6 +42,32 @@ class RealityscanWorkflowSlots(FramesSourceMixin, PhotogrammetryPanelSlots):
     class must be ``Realityscan...`` (lowercase 's'), not ``RealityScan...``.
     """
 
+    HELP_SPEC = {
+        "title": "RealityScan Workflow",
+        "body": (
+            "Drive RealityScan photogrammetry headless from the local install — project setup, source frames, and "
+            "tuning presets shared with the CLI."
+        ),
+        "steps": [
+            "Set a <b>Project Name</b> and pick a <b>Source</b> (frames folder or video clip(s) to extract).",
+            "Optionally set an <b>Output Root</b> (else the profile's local scratch root).",
+            "Choose a tuning <b>preset</b> and/or tweak the parameters.",
+            "Press <b>Run Workflow</b> and watch the log stream.",
+        ],
+        "notes": [
+            "RealityScan's strongest noise levers (image/depth downscale, depth-map filtering, a tight "
+            "reconstruction region, masking) are GUI / per-project Settings only — the panel exposes its "
+            "CLI-reachable knobs (quality, component floor, simplify) plus the shared input pre-processing. "
+            "See TUNING.md.",
+            "Needs RealityScan installed (auto-discovered, $REALITYSCAN_EXE, or the profile's "
+            "apps.realityscan_exe). Deliverables are auto-published to the synced output root on success.",
+            "For headless runs (and any non-interactive session), launch RealityScan, sign in, and enable "
+            "<b>Workflow ▸ Real-time Assistance</b> (the RSNode REST server) — the log reports whether it's "
+            "reachable. Without it the run falls back to the CLI launcher, which only works in an interactive "
+            "desktop session.",
+        ],
+    }
+
     UI_NAME = "realityscan_workflow"
     LOG_TAG = "realityscan_workflow"
 
@@ -120,34 +146,3 @@ class RealityscanWorkflowSlots(FramesSourceMixin, PhotogrammetryPanelSlots):
             return Profile.get_profile()["realityscan_scratch_root"]
         except Exception:  # noqa: BLE001
             return ""
-
-    def help_spec(self) -> dict:
-        return dict(
-            title="RealityScan Workflow",
-            body="Drive RealityScan photogrammetry headless from "
-            "the local install — project setup, source frames, and tuning presets "
-            "shared with the CLI.",
-            steps=[
-                "Set a <b>Project Name</b> and pick a <b>Source</b> (frames folder "
-                "or video clip(s) to extract).",
-                "Optionally set an <b>Output Root</b> (else the profile's local "
-                "scratch root).",
-                "Choose a tuning <b>preset</b> and/or tweak the parameters.",
-                "Press <b>Run Workflow</b> and watch the log stream.",
-            ],
-            notes=[
-                "RealityScan's strongest noise levers (image/depth downscale, "
-                "depth-map filtering, a tight reconstruction region, masking) are "
-                "GUI / per-project Settings only — the panel exposes its "
-                "CLI-reachable knobs (quality, component floor, simplify) plus the "
-                "shared input pre-processing. See TUNING.md.",
-                "Needs RealityScan installed (auto-discovered, "
-                "$REALITYSCAN_EXE, or the profile's apps.realityscan_exe). Deliverables are "
-                "auto-published to the synced output root on success.",
-                "For headless runs (and any non-interactive session), launch "
-                "RealityScan, sign in, and enable <b>Workflow ▸ Real-time "
-                "Assistance</b> (the RSNode REST server) — the log reports whether "
-                "it's reachable. Without it the run falls back to the CLI launcher, "
-                "which only works in an interactive desktop session.",
-            ],
-        )

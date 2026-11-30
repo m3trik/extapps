@@ -32,25 +32,25 @@ A name in code is what `extapps <name>` opens; a linked name opens that app's gu
 
 **Texture maps**
 
-- **[Map Compositor](docs/map_compositor.md)** (`compositor`) merges several texture sets that share a UV layout into one, map type by map type. A map that shows no island edges, such as a flat normal, is cut with a mask found from that set's other maps.
+- **[Map Compositor](https://github.com/m3trik/extapps/blob/main/docs/map_compositor.md)** (`compositor`) merges several texture sets that share a UV layout into one, map type by map type. A map that shows no island edges, such as a flat normal, is cut with a mask found from that set's other maps.
 - **Map Converter** (`converter`) converts in batches: DirectX and OpenGL normals, spec/gloss to metal/rough, bump to normal, smoothness and roughness.
-- **[Color Swap](docs/color_swap.md)** (`color_swap`) recolors a base color map by color pairs picked on the map: a green handle becomes the orange you choose and keeps its wear, grain and shading, and grays stay as they are.
+- **[Color Swap](https://github.com/m3trik/extapps/blob/main/docs/color_swap.md)** (`color_swap`) recolors a base color map by color pairs picked on the map: a green handle becomes the orange you choose and keeps its wear, grain and shading, and grays stay as they are.
 - **Map Packer** (`packer`) packs single-channel maps into one texture, or unpacks one, from templates for ORM, MRAO, MSAO, Metallic Smoothness and glTF.
 
 **Photogrammetry**
 
-- **[Metashape](docs/metashape_workflow.md)** and **RealityScan workflows** (`metashape_workflow`, `realityscan_workflow`) take a capture to a textured mesh in one run: frames pulled from video and curated, then alignment, meshing and texturing, from presets tuned per engine.
+- **[Metashape](https://github.com/m3trik/extapps/blob/main/docs/metashape_workflow.md)** and **RealityScan workflows** (`metashape_workflow`, `realityscan_workflow`) take a capture to a textured mesh in one run: frames pulled from video and curated, then alignment, meshing and texturing, from presets tuned per engine.
 - **Gaussian Splat workflow** (`gaussian_splat_workflow`) trains a splat from a COLMAP dataset, and can publish it for Unity (`.spz`) and for the web (`.sog`, with a viewer page).
 
 **Scripts in other applications**
 
-- **[Substance Scripts](docs/substance_scripts.md)** and **Marmoset Scripts** (`substance_scripts`, `marmoset_scripts`) run Python scripts in Painter or Toolbag on a mesh file: the bundled ones and your own.
-- **[Unity Scripts](docs/unity_scripts.md)** (`unity_scripts`) runs C# editor scripts and returns the Console's output to the panel. Opened from Maya or Blender, it can send the current scene, exported by that host's Scene Exporter.
+- **[Substance Scripts](https://github.com/m3trik/extapps/blob/main/docs/substance_scripts.md)** and **Marmoset Scripts** (`substance_scripts`, `marmoset_scripts`) run Python scripts in Painter or Toolbag on a mesh file: the bundled ones and your own.
+- **[Unity Scripts](https://github.com/m3trik/extapps/blob/main/docs/unity_scripts.md)** (`unity_scripts`) runs C# editor scripts and returns the Console's output to the panel. Opened from Maya or Blender, it can send the current scene, exported by that host's Scene Exporter.
 
 **Preview and delivery**
 
-- **[WebXR Preview](docs/webxr_preview.md)** (`webxr_preview`) shows a scene, or an FBX or GLB file, in a browser or an XR headset; a tab left open shows each new push without a reload.
-- **[Look Match](docs/look_match.md)** (`look_match`) lights a baked scene to match a reference image.
+- **[WebXR Preview](https://github.com/m3trik/extapps/blob/main/docs/webxr_preview.md)** (`webxr_preview`) shows a scene, or an FBX or GLB file, in a browser or an XR headset; a tab left open shows each new push without a reload.
+- **[Look Match](https://github.com/m3trik/extapps/blob/main/docs/look_match.md)** (`look_match`) lights a baked scene to match a reference image.
 - **Mesh Converter** (`mesh_convert`) converts FBX files to GLB in batches.
 
 ## Install and run
@@ -62,9 +62,9 @@ extapps compositor                  # one app (python -m extapps compositor work
 extapps --shortcut desktop          # a desktop shortcut (start_menu: the Start menu)
 ```
 
-From a uitk host: `sb.handlers.external_app.launch("compositor")`. Launching, shortcuts and what to check when nothing opens are in the [usage guide](docs/README.md).
+From a uitk host: `sb.handlers.external_app.launch("compositor")`. Launching, shortcuts and what to check when nothing opens are in the [usage guide](https://github.com/m3trik/extapps/blob/main/docs/README.md).
 
-See also: [changelog](CHANGELOG.md) · [tests](tests/) · [contributing](AGENTS.md) · [issues](https://github.com/m3trik/extapps/issues).
+See also: [changelog](https://github.com/m3trik/extapps/blob/main/CHANGELOG.md) · [tests](https://github.com/m3trik/extapps/tree/main/tests) · [contributing](https://github.com/m3trik/extapps/blob/main/AGENTS.md) · [issues](https://github.com/m3trik/extapps/issues).
 
 ## License
 

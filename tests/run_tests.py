@@ -47,8 +47,8 @@ import pythontk as ptk
 from pythontk.core_utils.status_badge import StatusBadge
 
 TEST_DIR = Path(__file__).resolve().parent
-#: Both front doors -- the landing page and the packaged one (pyproject's
-#: ``readme``) -- show one count (TEST_BADGE_STANDARD).
+#: Both pages that carry the badge -- the front page (pyproject's ``readme``)
+#: and the usage guide -- show one count (TEST_BADGE_STANDARD).
 READMES = (TEST_DIR.parent / "README.md", TEST_DIR.parent / "docs" / "README.md")
 
 

@@ -33,6 +33,8 @@ import pythontk as ptk
 from qtpy import QtCore, QtWidgets
 from uitk import ParamPanelSlots
 
+from extapps import DOCS_BASE_URL
+
 from . import parameters as _params
 from .unity_connection import UnityConnection
 from .unity_deliverer import UnityDeliverer
@@ -99,6 +101,9 @@ class UnityScriptsSlots(ParamPanelSlots):
             "cancel_script",
         ),
     )
+
+    DOCS_URL = DOCS_BASE_URL + "docs/unity_scripts.md"
+    DOCS_LABEL = "The Unity Scripts guide"
 
     HELP_SPEC = {
         "title": "Unity Scripts",

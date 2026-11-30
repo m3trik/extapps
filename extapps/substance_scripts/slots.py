@@ -58,7 +58,7 @@ class SubstanceScriptsSlots(ParamPanelSlots):
         "own Export Dir."
     )
     DOCS_URL = DOCS_BASE_URL + "docs/substance_scripts.md"
-    DOCS_LABEL = "Detailed docs (scripts, finding Painter, the plugin)"
+    DOCS_LABEL = "The Substance Scripts guide"
 
     # Install in Painter / Uninstall from Painter: uitk's, from the engine's RPC_PLUGIN.
     HEADER_MENU_ITEMS = ParamPanelSlots.HEADER_MENU_ITEMS + (

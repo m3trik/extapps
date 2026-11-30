@@ -277,7 +277,14 @@ class TestRenamedApps(unittest.TestCase):
         template's presets are Send to Unity's, and manage_scripts' stay behind."""
         from uitk import PresetManager, Switchboard
 
-        former = Switchboard().settings.branch("unity_workflow")
+        # A first open after the rename: nothing carried yet. Another module's Unity Scripts panel, launched earlier
+        # in the same run, carried (and marked carried) whatever the former store held then.
+        sb = Switchboard()
+        sb.settings.branch("unity_scripts").clear()
+        for key in sb.configurable.keys():
+            if key.startswith(sb.PanelRenames.CARRIED_KEY):
+                sb.configurable.remove(key)
+        former = sb.settings.branch("unity_workflow")
         former.setValue("cmb000/currentIndexChanged", 0)
         former.setValue("unity_workflow_output_dir/textChanged", "C:/Proj")
         root = PresetManager.get_presets_root()

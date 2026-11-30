@@ -1,5 +1,5 @@
 [![License: LGPL v3](https://img.shields.io/badge/License-LGPL%20v3-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0.en.html)
-[![Tests](https://img.shields.io/badge/Tests-860%20passed-brightgreen.svg)](../tests/)
+[![Tests](https://img.shields.io/badge/Tests-863%20passed-brightgreen.svg)](../tests/)
 
 <!-- short_description_start -->
 Standalone Switchboard apps for content-pipeline workflows — map compositing, texture conversion and channel packing, photogrammetry, mesh conversion, Substance / Marmoset / Unity automation, WebXR preview and look matching.
@@ -8,7 +8,7 @@ Standalone Switchboard apps for content-pipeline workflows — map compositing, 
 # extapps
 
 How to install, launch and use the apps; what each one does is on the
-[front page](../README.md). Each app is a self-contained subpackage (its engine,
+[front page](https://github.com/m3trik/extapps#readme). Each app is a self-contained subpackage (its engine,
 panel and Slots class) on pythontk and uitk alone, registered as a uitk external
 app under the `uitk.external_apps.in_process` entry points. A host, such as
 tentacle's Maya and Blender menus, opens one by name: the host imports nothing
@@ -34,8 +34,8 @@ of extapps, and extapps imports no host.
 | `packer` | Channel-pack **and unpack** textures via per-channel sources (built-in templates: ORM, MRAO, MSAO, Metallic Smoothness, glTF clearcoat / iridescence / transmission-volume) | `pythontk.ImgUtils` / `MapFactory` | |
 | `color_swap` | Recolor a base color map by color pairs, picked on the map: each picked color's pixels land on the new color on average, each keeping its own wear and shading, grays untouched | `pythontk.ImgUtils.swap_colors` | [→](color_swap.md) |
 | `mesh_convert` | Batch FBX to GLB conversion with FBX2glTF | `pythontk.MeshConvert` | |
-| `webxr_preview` | Preview a scene (from a host) or an FBX / GLB file live in a browser or XR headset, and share a link | `pythontk.net_utils.preview` | [→](https://github.com/m3trik/pythontk/blob/main/docs/webxr_preview.md) |
-| `look_match` | Light a baked scene to match a reference image: the mix of light layers, a live comparison, region scores, solve / fit proposals, WebXR renders, Update layers, rigs saved to the shared library | `pythontk.core_utils.engines.lighting` | [→](https://github.com/m3trik/pythontk/blob/main/docs/look_match.md) |
+| `webxr_preview` | Preview a scene (from a host) or an FBX / GLB file live in a browser or XR headset, and share a link | `pythontk.net_utils.preview` | [→](webxr_preview.md) |
+| `look_match` | Light a baked scene to match a reference image: the mix of light layers, a live comparison, region scores, solve / fit proposals, WebXR renders, Update layers, rigs saved to the shared library | `pythontk.core_utils.engines.lighting` | [→](look_match.md) |
 
 ## Install
 

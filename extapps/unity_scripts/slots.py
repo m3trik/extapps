@@ -33,6 +33,8 @@ import pythontk as ptk
 from qtpy import QtCore, QtWidgets
 from uitk import ParamPanelSlots
 
+from extapps import DOCS_BASE_URL
+
 from . import parameters as _params
 from .unity_connection import UnityConnection
 from .unity_deliverer import UnityDeliverer
@@ -100,42 +102,26 @@ class UnityScriptsSlots(ParamPanelSlots):
         ),
     )
 
+    DOCS_URL = DOCS_BASE_URL + "docs/unity_scripts.md"
+    DOCS_LABEL = "The Unity Scripts guide"
+
     HELP_SPEC = {
         "title": "Unity Scripts",
-        "body": "Run built-in and your own C# editor scripts in a Unity project, with "
-        "each script's settings as rows here. A script runs in the Unity editor "
-        "that has the project open, as one undo step; what it and the Console "
-        "report comes back to this log.",
+        "body": "Run built-in and your own C# editor scripts in a Unity project, each script's settings as "
+        "rows here. A script runs in the editor that has the project open, as one undo step, and what it and "
+        "the Console report comes back to this log.",
         "steps": [
-            "Set the <b>Unity Project</b> (the folder holding Assets/), and "
-            "<b>Install Connection</b> from the field's menu (once per project).",
-            "Pick a script: <b>Send to Unity</b>, <b>Make Prefab</b>, "
-            "<b>Reimport Folder</b>, or your own.",
-            "A script that takes an asset gets the <b>Source</b>: a <b>Model "
-            "File</b>, or <i>from Maya or Blender</i> the <b>Current Scene</b>, "
-            "exported by the Scene Exporter.",
+            "Set the <b>Unity Project</b> (the folder holding Assets/) and <b>Install / Update Connection</b> from the "
+            "field's menu, once per project.",
+            "Pick a script (<b>Send to Unity</b>, <b>Make Prefab</b>, <b>Reimport Folder</b>, or yours) and its "
+            "<b>Source</b>: a <b>Model File</b>, or <i>from Maya or Blender</i> the <b>Current Scene</b>.",
             "Click <b>Run in Unity</b>.",
         ],
-        "sections": [
-            (
-                "Your own scripts",
-                [
-                    "The script list's menu: <b>Copy to My Scripts</b> copies the "
-                    "selected one to your folder to edit (yours runs in its place); "
-                    "<b>Open My Scripts Folder</b> shows the folder.",
-                    "A script is a C# file whose class is named as it, with a "
-                    "<code>[UnityScript]</code> static method taking "
-                    "<code>ScriptArgs</code>; its header's first line describes it, "
-                    "and <code>__KEY__</code> tokens show the rows it reads.",
-                    "A script that does not compile is taken out again, and its "
-                    "errors land here: your project compiles as before.",
-                ],
-            ),
-        ],
         "notes": [
-            "With Unity closed, a Source is still copied in: Unity imports it when "
-            "the project next opens. <b>Tools ▸ M3trik Scripts ▸ Pause</b> in Unity "
-            "stops the connection.",
+            "The script list's menu copies a script to <b>My Scripts</b> to edit; your copy runs in its place, and "
+            "one that does not compile never enters the project, its errors logged here.",
+            "With Unity closed, a Source is still copied in. <b>Tools ▸ M3trik Scripts ▸ Pause</b> stops the "
+            "connection.",
         ],
     }
 

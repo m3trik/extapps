@@ -277,7 +277,14 @@ class TestRenamedApps(unittest.TestCase):
         template's presets are Send to Unity's, and manage_scripts' stay behind."""
         from uitk import PresetManager, Switchboard
 
-        former = Switchboard().settings.branch("unity_workflow")
+        # A first open after the rename: nothing carried yet. Another module's Unity Scripts panel, launched earlier
+        # in the same run, carried (and marked carried) whatever the former store held then.
+        sb = Switchboard()
+        sb.settings.branch("unity_scripts").clear()
+        for key in sb.configurable.keys():
+            if key.startswith(sb.PanelRenames.CARRIED_KEY):
+                sb.configurable.remove(key)
+        former = sb.settings.branch("unity_workflow")
         former.setValue("cmb000/currentIndexChanged", 0)
         former.setValue("unity_workflow_output_dir/textChanged", "C:/Proj")
         root = PresetManager.get_presets_root()
@@ -368,19 +375,24 @@ class TestDocsLinks(unittest.TestCase):
         "realityscan_workflow",
         "gaussian_splat_workflow",
         "substance_scripts",
+        "unity_scripts",
+        "webxr_preview",
     )
+    #: Panels whose header help links their guide with no log line of its own (no ``DOCS_LABEL``).
+    CARD_ONLY = ("color_swap", "compositor", "look_match")
 
     def test_each_link_names_a_file_in_this_repo(self):
         import extapps
 
         prefix = extapps.DOCS_BASE_URL
         repo = Path(extapps.__file__).resolve().parents[1]
-        for name in self.APPS:
+        for name in self.APPS + self.CARD_ONLY:
             with self.subTest(app=name):
                 ui = launchers()[name]
                 cls = ui._slots_class(ui._tool()[0])
                 self.assertTrue(cls.DOCS_URL.startswith(prefix), cls.DOCS_URL)
-                self.assertTrue(cls.DOCS_LABEL.strip())
+                if name in self.APPS:
+                    self.assertTrue(cls.DOCS_LABEL.strip())
                 target = repo / cls.DOCS_URL[len(prefix) :]
                 self.assertTrue(target.is_file(), f"{cls.DOCS_URL} -> missing {target}")
 

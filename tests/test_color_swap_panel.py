@@ -125,10 +125,11 @@ class TestColorSwapPanel(unittest.TestCase):
         self.slots.save_output()
         self.assertEqual(len(asked), 1, "off: the scene keeps the source")
 
-    def test_the_header_menu_holds_the_preview_size_and_the_guide(self):
+    def test_the_header_holds_the_preview_size_and_the_help_card_with_its_guide(self):
         """Bug: the preview size was added as "ComboBox", which the menu reads as a label's text, so the header's
-        setup raised on every launch: no preview sizes, no Guide button. Fixed: 2026-11-29."""
-        from qtpy.QtWidgets import QComboBox, QPushButton
+        setup raised on every launch: no preview sizes. Fixed: 2026-11-29. The guide is the help card's link: the
+        panel's help is declared once (HELP_SPEC) and its guide shares it."""
+        from qtpy.QtWidgets import QComboBox
 
         menu = self.ui.header.menu
         self.assertIsInstance(menu.cmb_preview, QComboBox)
@@ -136,7 +137,9 @@ class TestColorSwapPanel(unittest.TestCase):
         self.assertEqual(
             [menu.cmb_preview.itemData(i) for i in range(menu.cmb_preview.count())], list(self.slots.PREVIEW_SIZES)
         )
-        self.assertTrue(any(b.text().startswith("Guide") for b in menu.findChildren(QPushButton)), "the Guide button")
+        self.assertIn("help", self.ui.header.buttons)
+        self.assertEqual(self.ui.header.help_url(), self.slots.DOCS_URL)
+        self.assertIn("Color Swap", self.ui.header.help_text())
 
     def test_a_click_on_a_gray_pixel_is_refused_and_says_why(self):
         """Bug: a gray, a white or a black has no hue; taken as a From it read as hue 0 and moved every red on the

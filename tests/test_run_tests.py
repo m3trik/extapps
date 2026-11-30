@@ -167,8 +167,9 @@ class BadgeGateTest(unittest.TestCase):
                     )
 
     def test_both_front_doors_are_stamped(self):
-        """The landing README and the packaged docs/README.md show one count
-        (TEST_BADGE_STANDARD: a repo keeping two front doors stamps both)."""
+        """The front page (README.md, the packaged readme) and the usage guide
+        (docs/README.md) show one count (TEST_BADGE_STANDARD: a repo keeping two
+        pages with the badge stamps both)."""
         self.assertEqual(
             set(rt.READMES),
             {TEST_DIR.parent / "README.md", TEST_DIR.parent / "docs" / "README.md"},

@@ -133,6 +133,18 @@ def test_the_dependencies_name_no_host_and_no_tentacle():
     assert names == {"pythontk", "uitk", "qtpy"}
 
 
+def test_pypi_shows_the_front_page_and_its_links_resolve_there():
+    """The package's long description is the root README.md, the page GitHub shows, so its links are absolute
+    (PyPI resolves no relative one); only the test badge's own link, which StatusBadge writes, stays relative."""
+    import re
+
+    text = (PACKAGE.parent / "pyproject.toml").read_text(encoding="utf-8")
+    assert re.search(r'^readme = \{file = "README\.md"', text, re.M), "pyproject's readme is not README.md"
+    page = (PACKAGE.parent / "README.md").read_text(encoding="utf-8")
+    relative = [link for link in re.findall(r"\]\(([^)]+)\)", page) if not link.startswith(("https://", "http://", "#"))]
+    assert relative == ["tests/"], relative
+
+
 def test_top_level_version():
     import extapps
 

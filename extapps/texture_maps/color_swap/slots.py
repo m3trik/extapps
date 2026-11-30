@@ -21,9 +21,6 @@ from qtpy import QtCore, QtGui, QtWidgets
 
 from extapps import DOCS_BASE_URL
 
-#: The panel's guide.
-_DOCS_URL = DOCS_BASE_URL + "docs/color_swap.md"
-
 
 class _ColorSwapSlotsInternal:
     """Tooltip copy for :class:`ColorSwapSlots`, built once with the ecosystem's formatter."""
@@ -101,6 +98,20 @@ class _ColorSwapSlotsInternal:
 
 class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
     """Switchboard slots for ``color_swap.ui``: open a map, add swaps, save the result."""
+
+    #: The header's help card, and its guide's shared block (``sync_tool_help.py``).
+    HELP_SPEC = {
+        "title": "Color Swap",
+        "body": "Recolor a base color map by color pairs, its texture kept.",
+        "steps": [
+            "Open a map: drop it on the map view, or type its path and press Enter.",
+            "<b>Add Swap</b>, then click the map on the color to move: it becomes the row's From.",
+            "Set the row's <b>To</b>, and drag the line on the map to compare.",
+            "<b>Save</b> writes the full map beside the source; the source is never written over.",
+        ],
+        "notes": ["Grays stay as they are: a pixel below <b>Keep grays below</b> (the header) keeps its color."],
+    }
+    DOCS_URL = DOCS_BASE_URL + "docs/color_swap.md"
 
     tips = _ColorSwapSlotsInternal._tips()
 
@@ -199,8 +210,7 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         preview = menu.add("QComboBox", setObjectName="cmb_preview", setToolTip=self.tips["preview"])
         preview.add([(f"{size} px", size) for size in self.PREVIEW_SIZES], prefix="Preview:")
         preview.currentIndexChanged.connect(lambda *_: self._open_preview())
-        guide = menu.add("QPushButton", setText="Guide…", setToolTip=f"Open the panel's guide: {_DOCS_URL}")
-        guide.clicked.connect(lambda: QtGui.QDesktopServices.openUrl(QtCore.QUrl(_DOCS_URL)))
+        widget.set_help_text(self.HELP_SPEC, url=self.DOCS_URL)  # the card, ending in its guide's link
 
     def txt000_init(self, widget):
         """The source field: recent maps, its actions, Enter opens a typed path."""

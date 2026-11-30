@@ -84,37 +84,17 @@ class MarmosetScriptsSlots(ParamPanelSlots):
         "bundled ones set the model up for look-dev, and your own run beside "
         "them. No DCC required -- each click starts a new Toolbag.",
         "steps": [
-            "Pick a <b>Model File</b> (FBX, OBJ, USD, Alembic, glTF / GLB, "
-            "or a mesh PLY).",
-            "Choose a script: <b>import</b> (the model only), <b>lookdev</b> "
-            "(plus a sky and framing; the default), or one of yours.",
-            "Set the rows the script shows (for lookdev, the <b>Sky</b> and "
-            "<b>Frame on Open</b>).",
+            "Pick a <b>Model File</b> (FBX, OBJ, USD, Alembic, glTF / GLB, or a mesh PLY).",
+            "Choose a script: <b>import</b>, <b>lookdev</b> (the default: a sky and framing too) or one of yours, "
+            "and set the rows it shows.",
             "Click <b>Run in Marmoset</b>.",
         ],
-        "sections": [
-            (
-                "Your scripts",
-                [
-                    "The script list's menu opens <b>My Scripts</b>: a Toolbag "
-                    "Python script dropped there shows after a Refresh, and the "
-                    "Maya and Blender Marmoset Bridges list it too.",
-                    "<b>Copy to My Scripts</b> copies the selected script there "
-                    "to edit; your copy then runs in its place.",
-                    "A script shows the rows whose <b>__KEY__</b> tokens it "
-                    "names; its <b>BRIDGE_MODES</b> line says how it runs "
-                    "(send_to: Toolbag stays open; round_trip: hidden, then the "
-                    "files it wrote are listed).",
-                ],
-            ),
-        ],
         "notes": [
-            "Nothing is saved for you in a send_to: save the scene in Toolbag.",
-            "Unlike the Maya / Blender <b>Marmoset Bridge</b>, no textures are "
-            "wired (the materials are what Toolbag's import of the file gives) "
-            "and there is no bake: a bake reads a scene's Bake Source, so a "
-            "script that does is listed in the bridge only.",
-            "Gaussian-splat PLYs are not meshes and won't render in Toolbag.",
+            "The list's menu copies a script to <b>My Scripts</b> to edit; your copy runs in its place. A script "
+            "shows the rows its <b>__KEY__</b> tokens name; its <b>BRIDGE_MODES</b> line says how it runs (send_to: "
+            "Toolbag stays open, save there; round_trip: hidden, the files it wrote listed).",
+            "Unlike the Marmoset Bridge, no textures are wired and nothing bakes (a bake reads a scene's Bake "
+            "Source).",
         ],
     }
 

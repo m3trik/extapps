@@ -25,8 +25,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 import pythontk as ptk
 from qtpy import QtCore, QtGui, QtWidgets
 
-#: The engine's own document: the panel's help links to it.
-DOCS_URL = "https://github.com/m3trik/pythontk/blob/main/docs/look_match.md"
+from extapps import DOCS_BASE_URL
 
 
 class _MixEdit(QtGui.QUndoCommand):
@@ -73,8 +72,8 @@ class _LookMatchSlotsInternal:
 
     @staticmethod
     def status_glyph(row: Dict[str, Any]) -> str:
-        """A region's state in a shape, not only a colour: within, brighter,
-        darker, or off in colour."""
+        """A region's state in a shape, not only a color: within, brighter,
+        darker, or off in color."""
         if row["within"] is None:
             return "-"
         if row["within"]:
@@ -92,13 +91,30 @@ class _LookMatchSlotsInternal:
 class LookMatchSlots(_LookMatchSlotsInternal):
     """The Look Match panel (see the module docstring)."""
 
-    DOCS_URL = DOCS_URL
+    HELP_SPEC = {
+        "title": "Look Match",
+        "body": (
+            "Match a scene's lighting to a reference image, by eye and region by region, from light layers baked "
+            "once."
+        ),
+        "steps": [
+            "Open a session (the <b>Session</b> combo's option box).",
+            "Change the mix: type a weight, drag it with the middle button, or roll the wheel over it (Shift: "
+            "finer).",
+            "Pick a region to see which lights own it; <b>Solve</b> or <b>Fit</b> propose weights you accept "
+            "or discard.",
+            "<b>Render in WebXR</b> shows the real viewer, highlights included; <b>Save to Rig Library</b> "
+            "hands the mix to Maya.",
+        ],
+    }
+
+    DOCS_URL = DOCS_BASE_URL + "docs/look_match.md"
 
     #: One letter where a column is a tick (its header tooltip says what): the
     #: names need the width.
     COLUMNS = ("S", "M", "F", "Layer", "Weight", "Kelvin", "Specular", "Share")
     SOLO, MUTE, FREE, LAYER, WEIGHT, KELVIN, SPECULAR, SHARE = range(len(COLUMNS))
-    REGION_COLUMNS = ("", "Region", "Brightness", "Colour", "Weight")
+    REGION_COLUMNS = ("", "Region", "Brightness", "Color", "Weight")
     #: The region table's editable columns (while editing regions).
     REGION_NAME, REGION_WEIGHT = 1, 4
     #: Draw tools (``uitk.ImageView`` tool names) -> the region shape each draws.
@@ -238,23 +254,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
             self.open_session(recent[0])
 
     def header_init(self, widget) -> None:
-        widget.set_help_text(
-            self.sb.tooltip.fmt(
-                title="Look Match",
-                body="Match a scene's lighting to a reference image, by eye and "
-                "region by region, from light layers baked once.",
-                steps=[
-                    "Open a session (the <b>Session</b> combo's option box).",
-                    "Change the mix: type a weight, drag it with the middle "
-                    "button, or roll the wheel over it (Shift: finer).",
-                    "Pick a region to see which lights own it; <b>Solve</b> or "
-                    "<b>Fit</b> propose weights you accept or discard.",
-                    "<b>Render in WebXR</b> shows the real viewer, highlights "
-                    "included; <b>Save to Rig Library</b> hands the mix to Maya.",
-                ],
-            ),
-            url=self.DOCS_URL,
-        )
+        widget.set_help_text(self.HELP_SPEC, url=self.DOCS_URL)
         widget.menu.add(
             "QPushButton",
             setText="Open Session…",
@@ -334,11 +334,11 @@ class LookMatchSlots(_LookMatchSlotsInternal):
         )
         menu.add(
             "QCheckBox",
-            setText="Also colour temperature",
+            setText="Also color temperature",
             setObjectName="chk_fit_kelvin",
             setChecked=False,
-            setToolTip="Fit the colour temperature too -- one layer at a time: fitting "
-            "several layers' colours at once trades one for another.",
+            setToolTip="Fit the color temperature too -- one layer at a time: fitting "
+            "several layers' colors at once trades one for another.",
         )
         menu.add(
             "QDoubleSpinBox",
@@ -378,7 +378,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
             self.MUTE: "Mute: hide a layer from the preview and a render (the mix is unchanged).",
             self.FREE: "Fit: what Fit may change.",
             self.WEIGHT: "The layer's weight, in its bake's own units (a log scale).",
-            self.KELVIN: "Colour temperature (lights only).",
+            self.KELVIN: "Color temperature (lights only).",
             self.SPECULAR: "Highlight level: shows in a WebXR render only (the preview "
             "holds highlights at their baked level).",
             self.SHARE: "The layer's share of the light in the selected region.",
@@ -1336,7 +1336,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
                 kelvin = free
             else:
                 self.ui.footer.setStatusText(
-                    "Colour temperature is fitted for one light at a time: tick one.", level="warning"
+                    "Color temperature is fitted for one light at a time: check one.", level="warning"
                 )
                 return
         weights = None
@@ -1644,7 +1644,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
         folder = os.path.dirname(self._target_path())
         if not self._confirm(
             "Paint the reference's area regions in an image editor?\n\n"
-            "Each becomes a colour on a marker layer (ref_markers.png, with a guide): "
+            "Each becomes a color on a marker layer (ref_markers.png, with a guide): "
             "repaint the layer, save it (transparent), then Reload. Lines and quads keep their shapes."
         ):
             return

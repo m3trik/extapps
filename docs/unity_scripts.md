@@ -1,22 +1,51 @@
 # Unity Scripts
 
-Run built-in and your own C# editor scripts in a Unity project from one panel, each script's settings as rows. A script runs in the Unity editor that has the project open, as one undo step; what it and the Console report comes back to the panel's log.
+<!-- help:unity_scripts -->
+<!-- Generated from the panel's HELP_SPEC by m3trik/scripts/sync_tool_help.py: change the panel, never this block. -->
 
-Opened from Maya or Blender (tentacle's Scene menu), a script that takes an asset can be given the **Current Scene**: the Scope is exported by that host's Scene Exporter, as a fresh Scene Exporter panel would export it, and copied into the project. On its own the panel gives a script a **model file**.
+Run built-in and your own C# editor scripts in a Unity project, each script's settings as rows here. A script runs in the editor that has the project open, as one undo step, and what it and the Console report comes back to this log.
 
-## Set up a project (once)
+1. Set the **Unity Project** (the folder holding Assets/) and **Install / Update Connection** from the field's menu, once per project.
+2. Pick a script (**Send to Unity**, **Make Prefab**, **Reimport Folder**, or yours) and its **Source**: a **Model File**, or *from Maya or Blender* the **Current Scene**.
+3. Click **Run in Unity**.
+
+> The script list's menu copies a script to **My Scripts** to edit; your copy runs in its place, and one that does not compile never enters the project, its errors logged here.
+
+> With Unity closed, a Source is still copied in. **Tools ▸ M3trik Scripts ▸ Pause** stops the connection.
+<!-- /help:unity_scripts -->
+
+Part of [extapps](README.md): `extapps unity_scripts`, or tentacle's Scene menu in Maya and Blender, where a script
+that takes an asset can be given the **Current Scene**: the Scope exported by that host's Scene Exporter, as a fresh
+Scene Exporter panel would export it, and copied into the project.
+
+## What sets it apart
+
+- **A script runs in the editor you have open.** No batch Unity and no command line: the script runs in the editor
+  that has the project open, as one undo step named after it, and what it and the Console report comes back to the
+  panel's log.
+- **A script that does not compile never enters your project.** Unity compiles a changed script on its own first,
+  into `Library/`; only one that compiles is written into `Assets/M3trikScripts`, and its compiler errors land in the
+  panel's log. Should Unity close in between, it puts the project back as it was on its next open.
+- **Your editor by your hand.** The connection is a small embedded package (`com.m3trik.unity-scripts`, in the
+  project's `Packages/`): it works offline, needs no git and travels with the project. **Tools ▸ M3trik Scripts ▸
+  Pause** stops it for that project, and an editor in batch mode serves only when started with
+  `-m3trikScriptsServe`, so a build or a CI run never takes a script by accident.
+- **A script compiles once per project.** It reads its rows' values by key at run time; nothing is substituted into
+  its source.
+
+## Reference
+
+### Set up a project (once)
 
 1. Set the **Unity Project** field to the folder holding `Assets/` and `ProjectSettings/`.
-2. From the field's menu, choose **Install / Update Connection**. It copies the small `com.m3trik.unity-scripts` editor package into the project's `Packages/` folder, as an embedded package: it works offline, needs no git, and travels with the project to your teammates.
-3. Switch to Unity. The Console says the connection is serving the project.
+2. From the field's menu, choose **Install / Update Connection**; **Remove Connection** there takes it out again,
+   with the script copies it wrote.
+3. Switch to Unity: the Console says the connection is serving the project.
 
-**Tools ▸ M3trik Scripts ▸ Pause** in Unity stops it for that project; the panel then says it is paused and sends nothing. **Remove Connection** (the same menu) takes the package out, with the script copies it wrote into `Assets/M3trikScripts`.
+With Unity closed, a Source is still copied into the project and imported when it next opens; the script itself runs
+only while Unity is open.
 
-An editor in batch mode (`-batchmode`) serves only when started with `-m3trikScriptsServe`, so a build or a CI run never takes a script by accident. Such an editor, started by automation for itself, ends between scripts when asked to (`ptk.JobQueue.stop`); an editor you opened never ends on that request, and Pause is its switch.
-
-With Unity closed, a Source is still copied into the project, and Unity imports it when the project next opens. The script itself runs only while Unity is open: a script left to run on the next open would act on whatever scene Unity restored.
-
-## The built-in scripts
+### The built-in scripts
 
 | Script | Takes | What it does |
 |---|---|---|
@@ -24,11 +53,11 @@ With Unity closed, a Source is still copied into the project, and Unity imports 
 | **Make Prefab** | a model file or the scene | Imports it and saves a prefab variant in `Assets/<Prefab Folder>`, which follows the model; one already there is kept, with your overrides. |
 | **Reimport Folder** | nothing | Reimports everything under `Assets/<subfolder>`. |
 
-## Write your own
+### A script of your own
 
-The script list's menu: **Copy to My Scripts** copies the selected script into your own scripts folder, to edit; yours then runs in its place. **Open My Scripts Folder** shows that folder (`<your config folder>/scripts/unity`), where any new `.cs` file shows in the list after **Refresh Templates**.
-
-A script is one C# file whose class is named as the file, with a `[UnityScript]` static method taking `ScriptArgs` (or nothing):
+**Copy to My Scripts** (the script list's menu) copies the selected script into `<your config folder>/scripts/unity`
+to edit; yours then runs in its place, and a new `.cs` file there shows after **Refresh Templates**. A script is one C#
+file whose class is named as the file, with a `[UnityScript]` static method taking `ScriptArgs` (or nothing):
 
 ```csharp
 // Tag Selection: add a tag to everything selected in the open scene.
@@ -53,15 +82,20 @@ public static class TagSelection
 }
 ```
 
-- **The header** is read by the panel without compiling the script. Its first line is the description the log shows. `SOURCES` says what the script takes: `("scene", "file")` (the default when the line is missing), one of them, or `()` for a script that runs on the project alone. Each `__KEY__` token shows that row in the panel.
-- **The rows** are the panel's: `ASSETS_SUBDIR`, `ASSET_NAME`, `PLACE_IN_SCENE`, `FRAME_SELECTION`, `PREFAB_FOLDER`, plus the host's (`SCOPE`). A script reads a row's value by its key; nothing is substituted into the source, so a script compiles once per project, not on every run.
-- **`ScriptArgs`**: `Asset` (the delivered file's project path, imported already, or null), `GetString`, `GetBool`, `GetInt`, `GetFloat`, `GetNumber` and `Has` (a row's value by key), `Created(path)` (an asset this run made, listed and linked in the panel), `Report(line)` (a line for the panel's log), `CancelRequested` (the panel's **Cancel Running Script**: check it between steps).
-- **`ScriptHost`**, what the built-ins use: `LoadModel(path)`, `Instances(model)` (its instances in the open scenes), `Place(model)` (one undo step), `Show(object, frame)`, `SaveVariant(model, folder)`, `EnsureFolder(path)`, `AssetsFolder(sub)`.
-- **Undo**: a run is one undo step, named after the script. Record what you change (`Undo.RecordObject`, `Undo.RegisterCreatedObjectUndo`), as any editor tool does.
+- **The header**, read without compiling: its first line is the description the log shows; `SOURCES` says what the
+  script takes (`("scene", "file")` by default, one of them, or `()` for the project alone); each `__KEY__` token
+  shows that row: `ASSETS_SUBDIR`, `ASSET_NAME`, `PLACE_IN_SCENE`, `FRAME_SELECTION`, `PREFAB_FOLDER`, and the host's
+  `SCOPE`.
+- **`ScriptArgs`**: `Asset` (the delivered file's project path, imported already, or null), `GetString`, `GetBool`,
+  `GetInt`, `GetFloat`, `GetNumber` and `Has`, `Created(path)` (an asset the run made, linked in the panel),
+  `Report(line)`, `CancelRequested` (check it between steps).
+- **`ScriptHost`**, what the built-ins use: `LoadModel`, `Instances`, `Place` (one undo step), `Show`, `SaveVariant`,
+  `EnsureFolder`, `AssetsFolder`. Record what you change (`Undo.RecordObject`, `Undo.RegisterCreatedObjectUndo`).
 
-## When something goes wrong
+### When something goes wrong
 
-- **A script that does not compile** never enters your project: Unity compiles a changed script on its own first (into `Library/`), and only one that compiles is written into `Assets/M3trikScripts`. Its compiler errors land in the panel's log; fix your copy and run it again. Should Unity close between writing a script and compiling it, it puts the project back as it was when it next opens.
-- **"Unity did not compile the script in time"**: another script in the project does not compile (Unity compiles nothing while one fails), or the editor's **Auto Refresh** is off (Preferences ▸ Asset Pipeline).
-- **"open the project in Unity"**: no editor is serving the project. Open it in Unity Hub (or resume a paused connection), then run again.
-- **A Scene Exporter check fails** while sending the scene: the panel asks the Scene Exporter's own question, in its words: Override All, Override (this check), or Cancel.
+- **"Unity did not compile the script in time"**: another script in the project does not compile (Unity compiles
+  nothing while one fails), or the editor's **Auto Refresh** is off (Preferences ▸ Asset Pipeline).
+- **"open the project in Unity"**: no editor is serving the project; open it, or resume a paused connection.
+- **A Scene Exporter check fails** while sending the scene: the panel asks the Scene Exporter's own question
+  (Override All, Override, or Cancel).

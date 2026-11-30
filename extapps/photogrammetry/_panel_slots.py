@@ -13,7 +13,7 @@ and an async ``b000`` that streams a long bake into the log pane. That common
   attrs (engine label, preset scope, output-dir copy) and supplies the engine
   hooks: :meth:`make_bridge`, :attr:`params_module`, :meth:`default_output_dir`,
   :meth:`list_template_modes`, :meth:`_build_source_rows` +
-  :meth:`_resolve_input_argv` (its input row), :meth:`help_spec`, and optionally
+  :meth:`_resolve_input_argv` (its input row), its ``HELP_SPEC`` card, and optionally
   :meth:`_mode_argv` (extra ``--stop-after`` / ``--publish`` flags).
 * :class:`FramesSourceMixin` — the frames/video "Source" row + single browser
   shared by the two photogrammetry (image-in) panels (Metashape, RealityScan).

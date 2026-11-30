@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026
+- **2026-11-29 -- The Substance Scripts and Metashape Workflow guides on the template (`docs/substance_scripts.md`, `docs/metashape_workflow.md`).** Each opens with its panel's card (generated), then what sets the app apart and a Reference: the script format, the built-ins and which Painter Auto picks; the install, the API and the quality tiers. What a control does is its tooltip's; the tests, layout and license sections were contributor material, kept in `AGENTS.md` and the repo.
+  - Test(s): `sync_tool_help.py --check` passes; each guide under 150 lines.
 - **2026-11-29 -- The Unity, Substance and Marmoset Scripts help cards at a glance (`unity_scripts/slots.py`, `substance_scripts/slots.py`, `marmoset_scripts/slots.py` `HELP_SPEC`).** Each was over the guide check's 150 words (222 to 242). The script formats they spelled out live in `docs/unity_scripts.md` and `docs/substance_scripts.md`; Marmoset's, with no guide, keeps one line (`__KEY__` tokens, `BRIDGE_MODES`).
   - Test(s): the three panels' modules, 57 passed.
 - **2026-11-29 -- The Brush Splat and RealityScan help cards at a glance (`photogrammetry/gaussian_splat_workflow/slots.py`, `realityscan_workflow/slots.py` `HELP_SPEC`).** Both were just over the guide check's 150 words; their steps merged, their install and headless notes kept, shorter.

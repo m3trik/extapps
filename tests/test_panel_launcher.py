@@ -379,7 +379,7 @@ class TestDocsLinks(unittest.TestCase):
         "webxr_preview",
     )
     #: Panels whose header help links their guide with no log line of its own (no ``DOCS_LABEL``).
-    CARD_ONLY = ("color_swap", "compositor")
+    CARD_ONLY = ("color_swap", "compositor", "look_match")
 
     def test_each_link_names_a_file_in_this_repo(self):
         import extapps

@@ -37,7 +37,7 @@ Each app's name is what `extapps <name>` opens.
 **Preview and delivery**
 
 - **WebXR Preview** (`webxr_preview`) shows a scene, or an FBX / GLB file, in a browser or an XR headset; a tab left open shows each new push without a reload. [Guide](docs/webxr_preview.md)
-- **Look Match** (`look_match`) lights a baked scene to match a reference image. [Guide](https://github.com/m3trik/pythontk/blob/main/docs/look_match.md)
+- **Look Match** (`look_match`) lights a baked scene to match a reference image. [Guide](docs/look_match.md)
 - **Mesh Converter** (`mesh_convert`) converts FBX files to GLB in batches.
 
 ## Install & run

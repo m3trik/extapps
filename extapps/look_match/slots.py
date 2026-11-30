@@ -25,8 +25,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 import pythontk as ptk
 from qtpy import QtCore, QtGui, QtWidgets
 
-#: The engine's own document: the panel's help links to it.
-DOCS_URL = "https://github.com/m3trik/pythontk/blob/main/docs/look_match.md"
+from extapps import DOCS_BASE_URL
 
 
 class _MixEdit(QtGui.QUndoCommand):
@@ -109,13 +108,13 @@ class LookMatchSlots(_LookMatchSlotsInternal):
         ],
     }
 
-    DOCS_URL = DOCS_URL
+    DOCS_URL = DOCS_BASE_URL + "docs/look_match.md"
 
     #: One letter where a column is a tick (its header tooltip says what): the
     #: names need the width.
     COLUMNS = ("S", "M", "F", "Layer", "Weight", "Kelvin", "Specular", "Share")
     SOLO, MUTE, FREE, LAYER, WEIGHT, KELVIN, SPECULAR, SHARE = range(len(COLUMNS))
-    REGION_COLUMNS = ("", "Region", "Brightness", "Colour", "Weight")
+    REGION_COLUMNS = ("", "Region", "Brightness", "Color", "Weight")
     #: The region table's editable columns (while editing regions).
     REGION_NAME, REGION_WEIGHT = 1, 4
     #: Draw tools (``uitk.ImageView`` tool names) -> the region shape each draws.

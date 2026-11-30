@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026
+- **2026-11-30 -- Tests: the Unity Scripts panel's waits are by the clock (`tests/test_unity_scripts_panel.py`).** The stand-in Unity's start and a run's finish were counted in short waits (2 s and 10 s), which a loaded CI runner outlasted (PR 9, Linux: the run still going when the log was read); each waits on its condition to a deadline, and the test says so when the run never finishes.
+  - Test(s): the module, 35 passed.
 - **2026-11-29 -- Look Match says color (`look_match/slots.py`); PyPI's page is held to its links (`tests/test_imports.py`).** The panel's labels, tooltips and log said "colour" and "tick one" beside a "Color" column. A new test reads pyproject's `readme` (README.md) and fails on any relative link but the test badge's, which PyPI would show dead.
   - Test(s): `test_pypi_shows_the_front_page_and_its_links_resolve_there` (new); `test_run_tests.py`'s badge docstring names the two pages as they are.
 - **2026-11-29 -- 0.12.0: the floors are pythontk 0.27.1 and uitk 1.13.0 (`pyproject.toml`; `extapps/__init__.py`).** Every app's panel hands its header a help spec (`Header.set_help_text(spec)`), which uitk takes from 1.13.0 on; a minor, since `look_match/slots.py`'s module `DOCS_URL` is gone (the panel's class carries it) and the photogrammetry panels' `help_spec` methods became their `HELP_SPEC` data; `MOVED_NAMES` names each one's new home.

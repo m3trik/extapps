@@ -22,6 +22,7 @@ import shutil
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -72,9 +73,10 @@ class _Unity:
 
     def __enter__(self):
         self._thread.start()
-        for _ in range(200):  # until it beats
-            if self.queue.alive(5):
-                break
+        # Until it beats: by the clock, never a count of short waits, which a loaded
+        # CI runner outlasts (2026-11-30: extapps PR 9, Linux).
+        deadline = time.monotonic() + 30
+        while not self.queue.alive(5) and time.monotonic() < deadline:
             threading.Event().wait(0.01)
         return self
 
@@ -603,11 +605,11 @@ class TestUnityScriptsPanel(_PanelCase):
 
         with _Unity(self.project, answer):
             self.ui.b000.click()
-            for _ in range(500):
+            deadline = time.monotonic() + 60
+            while self.slots._running is not None and time.monotonic() < deadline:
                 self.app.processEvents()
-                if self.slots._running is None:
-                    break
                 threading.Event().wait(0.02)
+        self.assertIsNone(self.slots._running, "the run did not finish within 60 s")
         log = self._log()
         self.assertIn("Placed crate in Main.", log)
         self.assertIn("Assets/Imported/crate.obj", log)

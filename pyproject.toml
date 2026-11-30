@@ -119,7 +119,7 @@ classifiers = [
 # (AttributeError on the first swap, on the panel's build).
 # No host and no tentacle: extapps is a product nothing imports, and it imports
 # neither (tests/test_imports.py).
-dependencies = ["pythontk>=0.27.0", "uitk>=1.12.1", "qtpy"]
+dependencies = ["pythontk>=0.27.1", "uitk>=1.13.0", "qtpy"]
 
 # mesh pulls pythontk's PyMeshLab extra: it backs only the photogrammetry
 # mesh stages (measure / refine / bake via pythontk.MeshOps). Without it the

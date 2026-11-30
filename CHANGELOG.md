@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026
+- **2026-11-30 -- Docs: the WebXR Preview GIF recorded again, the cabinet's inside lit when its door opens (`docs/images/webxr_preview.gif`).** The demo's bake had the door closed in the render, so the inside baked black; the door bakes in a pass of its own now.
 - **2026-11-30 -- Docs: the WebXR Preview GIF recorded again, with Maya's viewport drawing no shadow maps (`docs/images/webxr_preview.gif`).** Recorded with no step error, its frames judged.
 - **2026-11-30 -- Tests: the Unity Scripts panel's waits are by the clock (`tests/test_unity_scripts_panel.py`).** The stand-in Unity's start and a run's finish were counted in short waits (2 s and 10 s), which a loaded CI runner outlasted (PR 9, Linux: the run still going when the log was read); each waits on its condition to a deadline, and the test says so when the run never finishes.
   - Test(s): the module, 35 passed.

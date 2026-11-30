@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026
+- **2026-11-29 -- Look Match says color (`look_match/slots.py`); PyPI's page is held to its links (`tests/test_imports.py`).** The panel's labels, tooltips and log said "colour" and "tick one" beside a "Color" column. A new test reads pyproject's `readme` (README.md) and fails on any relative link but the test badge's, which PyPI would show dead.
+  - Test(s): `test_pypi_shows_the_front_page_and_its_links_resolve_there` (new); `test_run_tests.py`'s badge docstring names the two pages as they are.
 - **2026-11-29 -- 0.12.0: the floors are pythontk 0.27.1 and uitk 1.13.0 (`pyproject.toml`; `extapps/__init__.py`).** Every app's panel hands its header a help spec (`Header.set_help_text(spec)`), which uitk takes from 1.13.0 on; a minor, since `look_match/slots.py`'s module `DOCS_URL` is gone (the panel's class carries it).
   - Test(s): `check_api_surface.py extapps --floors` passes; the release's full suite.
 - **2026-11-29 -- PyPI shows the front page (`pyproject.toml` `readme`; `.github/workflows/publish.yml`; `README.md`).** The package's long description was `docs/README.md`, the usage guide, so a PyPI visitor read launch and shortcut instructions before learning what the apps are. It is `README.md` now, the page GitHub shows, with its links absolute so they resolve from PyPI; the publish workflow watches that file instead.

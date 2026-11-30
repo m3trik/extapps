@@ -72,8 +72,8 @@ class _LookMatchSlotsInternal:
 
     @staticmethod
     def status_glyph(row: Dict[str, Any]) -> str:
-        """A region's state in a shape, not only a colour: within, brighter,
-        darker, or off in colour."""
+        """A region's state in a shape, not only a color: within, brighter,
+        darker, or off in color."""
         if row["within"] is None:
             return "-"
         if row["within"]:
@@ -334,11 +334,11 @@ class LookMatchSlots(_LookMatchSlotsInternal):
         )
         menu.add(
             "QCheckBox",
-            setText="Also colour temperature",
+            setText="Also color temperature",
             setObjectName="chk_fit_kelvin",
             setChecked=False,
-            setToolTip="Fit the colour temperature too -- one layer at a time: fitting "
-            "several layers' colours at once trades one for another.",
+            setToolTip="Fit the color temperature too -- one layer at a time: fitting "
+            "several layers' colors at once trades one for another.",
         )
         menu.add(
             "QDoubleSpinBox",
@@ -378,7 +378,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
             self.MUTE: "Mute: hide a layer from the preview and a render (the mix is unchanged).",
             self.FREE: "Fit: what Fit may change.",
             self.WEIGHT: "The layer's weight, in its bake's own units (a log scale).",
-            self.KELVIN: "Colour temperature (lights only).",
+            self.KELVIN: "Color temperature (lights only).",
             self.SPECULAR: "Highlight level: shows in a WebXR render only (the preview "
             "holds highlights at their baked level).",
             self.SHARE: "The layer's share of the light in the selected region.",
@@ -1336,7 +1336,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
                 kelvin = free
             else:
                 self.ui.footer.setStatusText(
-                    "Colour temperature is fitted for one light at a time: tick one.", level="warning"
+                    "Color temperature is fitted for one light at a time: check one.", level="warning"
                 )
                 return
         weights = None
@@ -1644,7 +1644,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
         folder = os.path.dirname(self._target_path())
         if not self._confirm(
             "Paint the reference's area regions in an image editor?\n\n"
-            "Each becomes a colour on a marker layer (ref_markers.png, with a guide): "
+            "Each becomes a color on a marker layer (ref_markers.png, with a guide): "
             "repaint the layer, save it (transparent), then Reload. Lines and quads keep their shapes."
         ):
             return

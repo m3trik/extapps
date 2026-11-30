@@ -2,9 +2,10 @@
 # coding=utf-8
 """Gate: every app guide's code example binds to the live API.
 
-pythontk's ``DocAudit`` checks each fenced block of ``docs/*.md`` against the live objects (every attribute chain
-resolves, every keyword binds, every ``from extapps... import`` exposes its names). A block rooted in a host
-(``mtk``) is skipped: extapps never imports one.
+pythontk's ``DocAudit`` checks each fenced Python block of ``docs/*.md`` against the live objects: every attribute
+chain rooted in a known name resolves, every keyword binds where the call is rooted so, every ``from extapps...
+import`` exposes its names. A call on a local (``engine = SubstanceScripts(); engine.send(...)``) is not followed, nor
+is a block rooted in a host (``mtk``: extapps never imports one), nor a C# or shell block.
 """
 import unittest
 from pathlib import Path

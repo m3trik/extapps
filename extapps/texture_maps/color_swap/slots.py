@@ -104,7 +104,7 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         "title": "Color Swap",
         "body": "Recolor a base color map by color pairs, its texture kept.",
         "steps": [
-            "Open a map: drop it on the panel, or type its path and press Enter.",
+            "Open a map: drop it on the map view, or type its path and press Enter.",
             "<b>Add Swap</b>, then click the map on the color to move: it becomes the row's From.",
             "Set the row's <b>To</b>, and drag the line on the map to compare.",
             "<b>Save</b> writes the full map beside the source; the source is never written over.",

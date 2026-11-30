@@ -23,12 +23,12 @@ from extapps import DOCS_BASE_URL
 
 
 class _CompositorSlotsInternal:
-    """Tooltip/intro copy builders for :class:`CompositorSlots`.
+    """Tooltip copy builders for :class:`CompositorSlots`.
 
     Kept off the public class per the encapsulation standard (helpers live on a
     ``_<Class>Internal`` base the public class inherits). They run at class-body
-    evaluation time to fill the ``msg_*``/``tip_*`` attributes, so this base must
-    be defined before ``CompositorSlots``.
+    evaluation time to fill the ``tip_*`` attributes, so this base must be
+    defined before ``CompositorSlots``.
     """
 
     @staticmethod
@@ -151,7 +151,7 @@ class CompositorSlots(_CompositorSlotsInternal):
             self.ui.txt003.anchorClicked.connect(self._on_log_link_clicked)
 
         self.ui.txt003.setText(
-            ptk.TooltipFormat.fmt(**self.HELP_SPEC)
+            TooltipFormat.fmt(**self.HELP_SPEC)
             + f'<p style="color:#888888">The guide: <a href="{self.DOCS_URL}" style="color:#88AACC">{self.DOCS_URL}</a></p>'
         )
         self.ui.footer.setDefaultStatusText("Ready.")

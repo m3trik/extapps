@@ -5,11 +5,11 @@
 
 Run built-in and your own C# editor scripts in a Unity project, each script's settings as rows here. A script runs in the editor that has the project open, as one undo step, and what it and the Console report comes back to this log.
 
-1. Set the **Unity Project** (the folder holding Assets/) and **Install Connection** from the field's menu, once per project.
+1. Set the **Unity Project** (the folder holding Assets/) and **Install / Update Connection** from the field's menu, once per project.
 2. Pick a script (**Send to Unity**, **Make Prefab**, **Reimport Folder**, or yours) and its **Source**: a **Model File**, or *from Maya or Blender* the **Current Scene**.
 3. Click **Run in Unity**.
 
-> The script list's menu copies a script to **My Scripts** to edit; your copy runs in its place, and one that does not compile is taken out again, its errors logged here.
+> The script list's menu copies a script to **My Scripts** to edit; your copy runs in its place, and one that does not compile never enters the project, its errors logged here.
 
 > With Unity closed, a Source is still copied in. **Tools ▸ M3trik Scripts ▸ Pause** stops the connection.
 <!-- /help:unity_scripts -->

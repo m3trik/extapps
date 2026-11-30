@@ -111,7 +111,7 @@ class UnityScriptsSlots(ParamPanelSlots):
         "rows here. A script runs in the editor that has the project open, as one undo step, and what it and "
         "the Console report comes back to this log.",
         "steps": [
-            "Set the <b>Unity Project</b> (the folder holding Assets/) and <b>Install Connection</b> from the "
+            "Set the <b>Unity Project</b> (the folder holding Assets/) and <b>Install / Update Connection</b> from the "
             "field's menu, once per project.",
             "Pick a script (<b>Send to Unity</b>, <b>Make Prefab</b>, <b>Reimport Folder</b>, or yours) and its "
             "<b>Source</b>: a <b>Model File</b>, or <i>from Maya or Blender</i> the <b>Current Scene</b>.",
@@ -119,7 +119,7 @@ class UnityScriptsSlots(ParamPanelSlots):
         ],
         "notes": [
             "The script list's menu copies a script to <b>My Scripts</b> to edit; your copy runs in its place, and "
-            "one that does not compile is taken out again, its errors logged here.",
+            "one that does not compile never enters the project, its errors logged here.",
             "With Unity closed, a Source is still copied in. <b>Tools ▸ M3trik Scripts ▸ Pause</b> stops the "
             "connection.",
         ],

@@ -47,6 +47,7 @@ from . import parameters as _params
 #: which is exactly why it is NOT pushed into ``Parameters.scope_spec``.
 FILE_SOURCE = "file"
 
+
 class _Scene:
     """One scene the panel publishes -- and shares, at a link of its own.
 
@@ -172,8 +173,8 @@ class WebXrPreviewSlots(ParamPanelSlots):
             (
                 "Sharing",
                 [
-                    "<b>Sharing</b> publishes a view-only HTTPS link anyone can open, a standalone headset too; "
-                    "<b>Off</b> takes it down.",
+                    "<b>Sharing</b> publishes a view-only HTTPS link anyone can open, a standalone headset too "
+                    "(Tailscale's tailnet-only option aside); <b>Off</b> takes it down.",
                     "A guest can save the GLB: stop sharing when the review is over.",
                 ],
             ),

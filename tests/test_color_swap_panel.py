@@ -125,7 +125,7 @@ class TestColorSwapPanel(unittest.TestCase):
         self.slots.save_output()
         self.assertEqual(len(asked), 1, "off: the scene keeps the source")
 
-    def test_the_header_menu_holds_the_preview_size_and_the_help_its_guide(self):
+    def test_the_header_holds_the_preview_size_and_the_help_card_with_its_guide(self):
         """Bug: the preview size was added as "ComboBox", which the menu reads as a label's text, so the header's
         setup raised on every launch: no preview sizes. Fixed: 2026-11-29. The guide is the help card's link: the
         panel's help is declared once (HELP_SPEC) and its guide shares it."""

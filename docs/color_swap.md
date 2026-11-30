@@ -7,7 +7,7 @@
 
 Recolor a base color map by color pairs, its texture kept.
 
-1. Open a map: drop it on the panel, or type its path and press Enter.
+1. Open a map: drop it on the map view, or type its path and press Enter.
 2. **Add Swap**, then click the map on the color to move: it becomes the row's From.
 3. Set the row's **To**, and drag the line on the map to compare.
 4. **Save** writes the full map beside the source; the source is never written over.
@@ -33,5 +33,5 @@ in Maya and Blender.
 
 ## Reference
 
-- The engine: pythontk's `ImgUtils.swap_colors` (`api.describe`, or `help()`), which the app's preview and its
-  Save both call.
+- The engine: pythontk's `ImgUtils.swap_colors` (`api.describe`, or `help()`); the app runs its two halves itself,
+  measuring with `swap_bands` and applying with `swap_hues`, so the preview and Save share one measure.

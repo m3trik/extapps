@@ -12,7 +12,7 @@ Publish a model to a live browser page and keep pushing: an open tab, a PC-tethe
 
 **Sharing**
 
-- **Sharing** publishes a view-only HTTPS link anyone can open, a standalone headset too; **Off** takes it down.
+- **Sharing** publishes a view-only HTTPS link anyone can open, a standalone headset too (Tailscale's tailnet-only option aside); **Off** takes it down.
 - A guest can save the GLB: stop sharing when the review is over.
 
 > A scene push is lookdev, not an export: to check an export, push the GLB it wrote.
@@ -31,7 +31,8 @@ Blender, where it can push the scene.
   `GlbPipeline`): its materials as the scene states them, its textures as the export writes them, and the baked
   lightmaps bound to their objects (the clip: "all 31 baked objects bound").
 - **A link for anyone, a headset included.** **Sharing** publishes a view-only HTTPS link through a tunnel, which a
-  standalone headset's browser opens with no app installed; it stays up across pushes until switched off.
+  standalone headset's browser opens with no app installed (Tailscale's tailnet-only option instead reaches only the
+  tailnet's devices); it stays up across pushes until switched off.
 - **The page reads the scene.** It opens through a camera named `user_pos`, and the scripts the model asks for come
   with it: an articulated rig gets its grab and its sliders, a clip its playblast, a part per file its own switch.
 

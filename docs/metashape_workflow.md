@@ -67,7 +67,7 @@ wf.export_model()                         # default OBJ; PLY/STL/FBX also suppor
 - `MetashapeWorkflow` (`api.describe`, or `help()`): `create_chunk`, `add_images`, `align_photos`,
   `generate_depth_maps`, `build_model`, `build_texture`, `save_project`, `export_model`, and the PyMeshLab stages
   shared with the RealityScan engine (`measure_mesh`, `refine_mesh`, `bake_vertex_color`, `clean_mesh_advanced`,
-  `run_mesh_stages`; the `extapps[mesh]` extra, else an honest QC skip). Module helpers: `is_metashape_available`,
+  `run_mesh_stages`; the `extapps[mesh]` extra, else a QC skip). Its static helpers: `is_metashape_available`,
   `is_license_valid`, `get_metashape_version`, `get_image_filepaths`.
 - `--quality draft|balanced|max` sets align and depth downscale 4, 2 or 1 and the face count low, medium or high
   (`balanced` by default).

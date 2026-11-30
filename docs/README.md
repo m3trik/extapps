@@ -8,7 +8,7 @@ Standalone Switchboard apps for content-pipeline workflows — map compositing, 
 # extapps
 
 How to install, launch and use the apps; what each one does is on the
-[front page](../README.md). Each app is a self-contained subpackage (its engine,
+[front page](https://github.com/m3trik/extapps#readme). Each app is a self-contained subpackage (its engine,
 panel and Slots class) on pythontk and uitk alone, registered as a uitk external
 app under the `uitk.external_apps.in_process` entry points. A host, such as
 tentacle's Maya and Blender menus, opens one by name: the host imports nothing

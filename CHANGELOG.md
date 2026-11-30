@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026
+- **2026-11-29 -- Tests: every app guide's code example binds to the live API (new `tests/test_guides.py`).** pythontk's `DocAudit` checks each block of `docs/*.md` with extapps' and pythontk's roots; a block rooted in a host (`mtk`) is skipped, as extapps never imports one.
+  - Test(s): the new module, 2 passed (7 guides).
 - **2026-11-29 -- Unity Scripts: its guide on the template and linked from its panel (`docs/unity_scripts.md`; `unity_scripts/slots.py` new `DOCS_URL`, `DOCS_LABEL`); the Substance Scripts and Metashape Workflow links say they open the guide.** The guide had no help block and its panel did not link it; its set-up, built-ins, script format and troubleshooting are its Reference now. Fixed in passing, a test that failed by order: `test_the_unity_workflows_store_opens_unity_scripts_on_its_own_script` assumed a first launch after the rename, but a Unity Scripts panel another module opened earlier had already carried and marked the former store; it now starts from that first launch.
   - Test(s): the four modules in the order that failed, 98 passed; `test_panel_launcher.py` alone, 17 passed.
 - **2026-11-29 -- The Substance Scripts and Metashape Workflow guides on the template (`docs/substance_scripts.md`, `docs/metashape_workflow.md`).** Each opens with its panel's card (generated), then what sets the app apart and a Reference: the script format, the built-ins and which Painter Auto picks; the install, the API and the quality tiers. What a control does is its tooltip's; the tests, layout and license sections were contributor material, kept in `AGENTS.md` and the repo.

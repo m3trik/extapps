@@ -95,6 +95,13 @@ MOVED_NAMES = {
     "unity_workflow": ("extapps.unity_scripts", "0.9.0"),
     "marmoset_workflow": ("extapps.marmoset_scripts", "0.9.0"),
     "substance_workflow": ("extapps.substance_scripts", "0.9.0"),
+    # Every panel's help card is declared once, as data on its Slots class
+    # (HELP_SPEC, DOCS_URL), where the photogrammetry panels built theirs in a
+    # method and Look Match kept its link at module level.
+    "look_match.DOCS_URL": ("extapps.LookMatchSlots.DOCS_URL", "0.12.0"),
+    "GaussianSplatWorkflowSlots.help_spec": ("extapps.GaussianSplatWorkflowSlots.HELP_SPEC", "0.12.0"),
+    "MetashapeWorkflowSlots.help_spec": ("extapps.MetashapeWorkflowSlots.HELP_SPEC", "0.12.0"),
+    "RealityscanWorkflowSlots.help_spec": ("extapps.RealityscanWorkflowSlots.HELP_SPEC", "0.12.0"),
 }
 
 

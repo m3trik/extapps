@@ -17,11 +17,10 @@
 
 | Principle | In practice |
 |:--|:--|
-| **Host-free, opened by name** | Each app is built on [pythontk](https://github.com/m3trik/pythontk) and [uitk](https://github.com/m3trik/uitk) alone and registered as an entry point. A host opens one by name and imports nothing of it, and a test fails if any module here imports Maya, Blender or tentacle. |
-| **The engine is a library call** | The texture, mesh, preview and lighting apps are panels over engines in pythontk (`MapCompositor`, `ImgUtils.swap_colors`, `MeshConvert`), so a script runs the same job with no window. An engine tied to one program's SDK stays with its app. |
+| **Host-free, opened by name** | Each app is built on [pythontk](https://github.com/m3trik/pythontk) and [uitk](https://github.com/m3trik/uitk) alone, so it runs with no DCC installed. It is registered as an entry point, which a host opens by name. |
+| **The engine is a library call** | The texture, mesh, preview and lighting apps are panels over engines in pythontk (`MapCompositor`, `ImgUtils.swap_colors`, `MeshConvert`), so a script runs the same job with no window. |
 | **A script brings its own panel** | In Substance, Marmoset and Unity Scripts, a script declares its settings in its header and the panel draws them as rows. Adding a script adds its controls, with no panel code. |
 | **Runs in the app already open** | A script sent to Unity runs in the project you are working in, and one sent to Painter can run in your own session. A job starts only when you press Run and is one undo step there. |
-| **Starts like a desktop app** | `extapps` opens with no console window. A desktop or Start-menu shortcut is first tried in the Python it will run and written only if the app starts there; a failure says why. |
 | **Test-driven** | Every bug is reproduced as a failing test before it is fixed, and the test stays in the suite. More than 800 tests run the panels and their engines offscreen. |
 
 The reasoning behind each rule is in the [code standard](https://github.com/m3trik/m3trik/blob/main/docs/CODE_STANDARD.md).

@@ -164,7 +164,7 @@ class PackerSlots(ptk.LoggingMixin):
                 self.ui.txtSuffix,
             ],
             # A preset stores the field TEXT; the placement picker beside it is a
-            # separate, GLOBAL setting. Without the mode travelling with the text, a
+            # separate, GLOBAL setting. Without the mode traveling with the text, a
             # session left on Prefix applied the next preset's suffix-shaped value on
             # the wrong side -- 'ORM_mat' came out '_ORMmat'. Metadata is dispatched
             # BEFORE widget values, so the picker is already right when the text lands.
@@ -368,7 +368,7 @@ class PackerSlots(ptk.LoggingMixin):
         The picker beside the field decides which side the affix lands on; an
         empty field falls back to the shared convention rather than a literal. An
         affix carries its OWN separator (``apply_affix`` concatenates verbatim), so
-        a bare token typed without one is normalised first -- "Packed" has always
+        a bare token typed without one is normalized first -- "Packed" has always
         produced "base_Packed", not "basePacked".
 
         An emptied convention entry is a sanctioned configuration everywhere else,

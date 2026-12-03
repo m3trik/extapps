@@ -472,7 +472,7 @@
               <string>Paint…</string>
              </property>
              <property name="toolTip">
-              <string>Paint the reference's regions in any image editor: writes a marker layer (each area region its own colour) and a guide; repaint the layer, save it, then Reload.</string>
+              <string>Paint the reference's regions in any image editor: writes a marker layer (each area region its own color) and a guide; repaint the layer, save it, then Reload.</string>
              </property>
             </widget>
            </item>

@@ -150,7 +150,7 @@ class MarmosetScriptsSlots(ParamPanelSlots):
         return 0
 
     # ------------------------------------------------------------------
-    # Model-file row (this panel's analogue of a DCC selection)
+    # Model-file row (this panel's analog of a DCC selection)
     # ------------------------------------------------------------------
 
     def _build_model_row(self) -> None:

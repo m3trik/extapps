@@ -27,7 +27,7 @@ skips both. So the runner brackets the engine stage with venv stages under
   refine / measure stages plus the ``"mesh"`` QC gate, written to their
   own ``<name>_post_qc.json`` sidecar. Skipped for ``--stop-after`` /
   prep-only / preview runs (no export exists) and after a failed or
-  cancelled engine stage.
+  canceled engine stage.
 
 All stages stream into the same panel log; cancel kills whichever stage is
 in flight and never launches the next one.
@@ -226,7 +226,7 @@ class MetashapeRunner(ProcessRunner):
     ) -> Callable[[int], None]:
         """The engine-stage completion handler: on success, run the PyMeshLab
         mesh post-processing (``--post-only``) under the venv Python. A failed
-        or user-cancelled engine stage reports its own code and never chains
+        or user-canceled engine stage reports its own code and never chains
         (there is no export to process)."""
 
         def done(code: int) -> None:

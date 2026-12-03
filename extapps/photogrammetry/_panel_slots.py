@@ -172,7 +172,7 @@ class PhotogrammetryPanelSlots(ParamPanelSlots):
 
     def _relevant_param_keys(self):
         """Defer to the params module's relevance declaration, feeding it the
-        selected run mode — the run-mode analogue of the DCC bridges feeding
+        selected run mode — the run-mode analog of the DCC bridges feeding
         template script text to ``referenced_keys``. The base centrally manages
         the row show/hide + height fit from the returned set.
 
@@ -230,7 +230,7 @@ class PhotogrammetryPanelSlots(ParamPanelSlots):
         )
 
     def _insert_top_row(self, label, placeholder, tooltip, initial, buttons):
-        """Build a labelled line-edit row (+ optional buttons), insert at top.
+        """Build a labeled line-edit row (+ optional buttons), insert at top.
         Returns the line edit."""
         layout = self.ui.grp_process.layout()
         row = QtWidgets.QWidget(self.ui.grp_process)

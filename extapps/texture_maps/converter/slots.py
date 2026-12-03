@@ -121,7 +121,7 @@ class ConverterSlots(ptk.LoggingMixin):
                 f"Scope {label!r} needs a callable provider, got {type(provider)}."
             )
         if label == self.BROWSE_SCOPE:
-            # Shadowing it would leave two identically-labelled entries and
+            # Shadowing it would leave two identically-labeled entries and
             # route the built-in one to the host, so 'Browse' would silently
             # stop opening the file dialog.
             raise ValueError(f"{label!r} is the built-in browse scope; pick another label.")
@@ -678,7 +678,7 @@ class ConverterSlots(ptk.LoggingMixin):
         # pipeline's single answer to "is this source right for what I'm
         # writing?", already shared by the GLB writer, pack_orm_texture and both
         # DCCs' Scene Exporter gates. Its restrictions are the contract, not an
-        # optimisation: only PACKED maps are eligible (a loose map's
+        # optimization: only PACKED maps are eligible (a loose map's
         # ``workflows`` means "presets that emit it", so a general form would
         # flag ordinary AO as foreign), and an unknown workflow reports nothing
         # rather than everything.
@@ -808,7 +808,7 @@ class ConverterSlots(ptk.LoggingMixin):
 
         if saved_before:
             # Count the maps that actually contributed a size, not the whole
-            # batch — a total labelled "5 map(s)" that summed 3 of them is a
+            # batch — a total labeled "5 map(s)" that summed 3 of them is a
             # wrong number, and size is the number being trusted here.
             skipped = f" ({total - counted} unmeasured)" if counted < total else ""
             filtered = (

@@ -430,7 +430,7 @@ class TestSubstanceEngineDccSync(
 #
 # RizomUV: the `scripts/*.lua` presets are the UV algorithms themselves. Nothing
 # in them is Maya- or Blender-specific, so a fix applied to one DCC's copy and not
-# the other means one host silently keeps the broken behaviour.
+# the other means one host silently keeps the broken behavior.
 RIZOM_SHARED_DIRS = ("scripts",)
 # The panel is tentacle's; the libraries keep the engine and its registry.
 RIZOM_DCC_HALF = (

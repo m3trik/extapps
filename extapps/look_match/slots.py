@@ -947,7 +947,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
     def _refresh(self) -> None:
         """Bring the view up to the mix: the picture at once (half size), the
         full frame, scores, shares and close-up from an analysis off the UI
-        thread (one at a time; a mix that moved meanwhile is analysed again)."""
+        thread (one at a time; a mix that moved meanwhile is analyzed again)."""
         if self.match is None:
             return
         self._quick_refresh()  # the picture now, whatever is still being scored
@@ -1085,7 +1085,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
         out = []
         for region in self.match.target.regions:
             outline = region.outline("ours")
-            if outline is None:  # painted or object regions: their bounds, once analysed
+            if outline is None:  # painted or object regions: their bounds, once analyzed
                 if region.name not in self._windows:
                     continue
                 x0, y0, x1, y1 = self._windows[region.name]

@@ -278,7 +278,7 @@ class PhotogrammetryProfileTest(unittest.TestCase):
             "SUGAR_DIR": SugarMeshWorkflow.find_sugar_dir,
             "METASHAPE_EXE": MetashapeConnection.find_exe,
         }
-        # Both flavours of "set but invalid" must terminate the chain.
+        # Both flavors of "set but invalid" must terminate the chain.
         for bad in ("", os.path.join(self.tmp, "does_not_exist")):
             for env_var, finder in finders.items():
                 with self.subTest(env=env_var, value=bad or "<empty>"):
@@ -573,7 +573,7 @@ class ResolveAppPrecedenceTest(unittest.TestCase):
 
     def test_default_validate_is_resolved_per_call_not_bound_at_import(self):
         """Documented: ``validate = validate or os.path.isfile`` runs per call,
-        so a patched ``os.path.isfile`` is honoured. Binding it at import would
+        so a patched ``os.path.isfile`` is honored. Binding it at import would
         make every engine's discovery unmockable."""
         ghost = os.path.join(self.tmp, "ghost.exe")
         os.environ["FAKE_APP_EXE"] = ghost

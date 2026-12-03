@@ -16,7 +16,7 @@ Package-level public API.
 
 ## Scope
 
-Belongs here: a host-free app -- no host half, needing no DCC to run (a host may open it in process and inject behaviour) -- whole: its app- or SDK-specific engine (Metashape, RealityScan, Brush, Painter, Toolbag), its `.ui`, Slots class and launcher. Not here: a tool with a host half, or one that needs a DCC to run (tentacle's panel over mayatk / blendertk); CLI-only utilities (`m3trik/scripts/`); a generic primitive (`pythontk`; generic Qt: `uitk`).
+Belongs here: a host-free app -- no host half, needing no DCC to run (a host may open it in process and inject behavior) -- whole: its app- or SDK-specific engine (Metashape, RealityScan, Brush, Painter, Toolbag), its `.ui`, Slots class and launcher. Not here: a tool with a host half, or one that needs a DCC to run (tentacle's panel over mayatk / blendertk); CLI-only utilities (`m3trik/scripts/`); a generic primitive (`pythontk`; generic Qt: `uitk`).
 
 ## Hard rules
 
@@ -46,7 +46,7 @@ Apps sharing a domain layer group under an umbrella (docstring-only
 `photogrammetry/` (metashape / realityscan / gaussian_splat + the CLI-only sugar_mesh,
 sharing `Profile` / `WorkflowEngine` / `PrepStagesMixin` / `_panel_slots` /
 `_process_runner` / `_shared_params` and `presets/`; app discovery is one chain,
-`Profile.resolve_app`). Behaviour lives on classes; config data stays flat (an
+`Profile.resolve_app`). Behavior lives on classes; config data stays flat (an
 app's `parameters.py`: `PARAMS` + a `uitk.ParamRegistry`). Exempt: `@register`
 ops and `run_combined`. The root re-exports every app's UI + Slots pair
 (`test_imports.py`); `<app>_ui.py` are gitignored uitk compile caches.

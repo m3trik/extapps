@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026
+- **2026-12-04 -- 0.12.2: the trimmed README on PyPI (`extapps/__init__.py`).** The README is the PyPI page, so its cut (above) ships with a version; no code changed but comments and docstrings in American spelling.
+
 - **2026-12-04 -- Docs: the scripts' header settings are stated once, for all three script apps (`README.md`).** Unity Scripts reads its rows from a script's header too (`__KEY__` tokens), so the sentence moves from Substance and Marmoset Scripts' line to the section's label.
   - Tests: `check_docs.py --workspace .` passes.
 

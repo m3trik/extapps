@@ -13,7 +13,7 @@ for the generic raster ops):
   batch rules, :class:`MapConverter`).
 * :mod:`~extapps.texture_maps.packer` — channel-pack textures from per-channel
   source maps (engine: ``MapFactory`` / :class:`pythontk.ImgUtils`).
-* :mod:`~extapps.texture_maps.color_swap` — recolour a base color map by
+* :mod:`~extapps.texture_maps.color_swap` — recolor a base color map by
   color pairs, its texture kept (engine: :meth:`pythontk.ImgUtils.swap_colors`).
 
 No side effects on import — the tool panels register via the root ``extapps``

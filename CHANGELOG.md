@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026
+- **2026-12-04 -- Docs: the front page drops its Design table (`README.md`).** Two of its facts move to the apps they describe (a script's header makes its panel rows; a Unity script is one undo step); the rest restated the intro or the code standard. 599 words to 435. The README is the PyPI page, so it ships with the next version.
+
 - **2026-12-03 -- Changed: comments, docstrings and docs are in American spelling (62 words in 32 files); no statement changed.** The rule is American English in everything a person reads, and the prose written before it was British ("colour", "normalise", "centre"). `m3trik/scripts/american_spelling.py` swapped the words in comments, docstrings and Markdown prose only, never a name: an identifier, a key, a string the code compares, a word in backticks or alone in quotes, a word that is also a name in the same file. One tooltip too (`look_match/look_match.ui`: "colour" is "color"). Sentence strings (messages, labels) wait for a pass run with the suite; the English gate freezes their count per file, so it only falls.
   - Test(s): every changed word is a swap from the table, each Python file's syntax tree is the same but for its docstrings (`ast.dump`), and each C# file is the same outside its comments, checked for each of the 32 files; the suite, 480 passed, 22 skipped.
 - **2026-11-30 -- 0.12.1: the README cut to what a reader gets, on PyPI (`extapps/__init__.py`).** The README is the PyPI page, so its change ships with a version; no code changed.

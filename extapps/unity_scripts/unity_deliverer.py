@@ -125,17 +125,31 @@ class UnityDeliverer(ptk.FolderDeliverer):
 
     def preflight(self, bridge: Any, request: ptk.HandoffRequest) -> bool:
         """Refuse before the export unless the bridge names a Unity project and
-        the request a script that exists."""
+        the request a script that exists and is saved as UTF-8 (the file is
+        copied into the project next: a refusal after it leaves it there)."""
         if self.target(bridge) is None:
             bridge.logger.error(
                 "Set a valid Unity project (a folder containing an 'Assets/' "
                 f"directory). Got: {self.project(bridge)!r}"
             )
             return False
-        if not self.template_path(request.template).is_file():
+        template_path = self.template_path(request.template)
+        if not template_path.is_file():
             bridge.logger.error(f"No script '{request.template}' (Refresh the script list).")
             return False
+        try:
+            template_path.read_bytes().decode("utf-8")
+        except UnicodeDecodeError:
+            self._say_not_utf8(bridge, template_path)
+            return False
         return True
+
+    @staticmethod
+    def _say_not_utf8(bridge: Any, template_path: Any) -> None:
+        """Log that *template_path* is not saved as UTF-8, and its fix."""
+        bridge.logger.error(
+            f"Template '{template_path}' is not saved as UTF-8: save it as UTF-8 and send again."
+        )
 
     def after(self, bridge: Any, result: Dict[str, Any], request: ptk.HandoffRequest) -> Dict[str, Any]:
         """Hand the request's script to Unity, on the file that landed, when Unity
@@ -168,11 +182,8 @@ class UnityDeliverer(ptk.FolderDeliverer):
         template_path = self.template_path(script)
         try:
             job = connection.run(str(template_path), request.params or {}, asset=asset)
-        except UnicodeDecodeError:
-            bridge.logger.error(
-                f"Template '{template_path}' is not saved as UTF-8: save it as UTF-8 "
-                "and send again."
-            )
+        except UnicodeDecodeError:  # a script run with no send before it (no preflight)
+            self._say_not_utf8(bridge, template_path)
             return None
         bridge.logger.info(f"{self.label(script)} queued in Unity.")
         return job

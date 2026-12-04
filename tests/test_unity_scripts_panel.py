@@ -469,7 +469,8 @@ class TestUnityDeliverer(unittest.TestCase):
 
     def test_a_script_not_saved_as_utf8_is_said_not_run(self):
         """Never read past the letter: inside a string literal Unity would
-        compile a wrong script. The send says how to fix it, never raises."""
+        compile a wrong script. The send says how to fix it, never raises,
+        and refuses before the model is copied into the project."""
         from extapps.unity_scripts.unity_deliverer import UnityDeliverer
 
         mine = ptk.ScriptTemplate.user_dir(UnityDeliverer.SCRIPTS_APP)
@@ -479,8 +480,9 @@ class TestUnityDeliverer(unittest.TestCase):
         bridge = self._bridge()
         with _Unity(self.project) as unity, self.assertLogs(bridge.logger, "ERROR") as logs:
             result = bridge.send(self.model, template="MyTool")
-        self.assertIsNone(result["job"])
+        self.assertIsNone(result)
         self.assertEqual(unity.jobs, [])
+        self.assertFalse(os.path.exists(os.path.join(self.project, "Assets", "Imported")))
         self.assertIn("is not saved as UTF-8: save it as UTF-8 and send again.", "\n".join(logs.output))
 
     def test_a_dry_run_asks_before_the_copy_and_the_run(self):

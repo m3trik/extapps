@@ -124,6 +124,14 @@ class TestSubstanceScriptsList(_PanelCase):
         self._choose("my_fill")
         self.assertIn("FILL_OPACITY", self._shown())
 
+    def test_a_persons_script_saved_as_utf16_never_empties_the_list(self):
+        """A UTF-16 file reads as text full of null bytes, which raised out of
+        the whole list on the hosts' Python: the other scripts still list."""
+        os.makedirs(self.mine, exist_ok=True)
+        Path(self.mine, "u16.py").write_bytes('"""Fill."""\nWORKS_ON = "project"\n'.encode("utf-16"))
+        self._open()
+        self.assertIn("new_project", self._listed())
+
     def test_a_hosts_rows_are_never_shown(self):
         """New Project reads the host's Scope, textures and bake source: with no
         host they mean nothing, so they stay hidden."""

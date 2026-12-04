@@ -1,6 +1,12 @@
 # Changelog
 
 ## 2026
+- **2026-12-04 -- Fixed: a Unity script not saved as UTF-8 is refused before the model is copied into the project (`unity_scripts/unity_deliverer.py` `preflight`).** The refusal came after the copy, so the send said to save the script as UTF-8 and send again, and left the model in `Assets/`. A Run with no file keeps its own check.
+  - Tests: `test_unity_scripts_panel.py` `test_a_script_not_saved_as_utf8_is_said_not_run` failed on the old code once it looked at `Assets/`; the file passes (36).
+
+- **2026-12-04 -- Fixed: a person's Substance script saved as UTF-16 never empties the script list (`substance_scripts/_substance_engine.py`).** The copy of mayatk's fix: before Python 3.12 the null bytes such a file reads as raised `ValueError` out of the whole list.
+  - Tests: `test_substance_scripts_panel.py` `test_a_persons_script_saved_as_utf16_never_empties_the_list` failed on the old code; with `test_vendor_sync.py` the two files pass (41).
+
 - **2026-12-04 -- Fixed: a person's script saved in another encoding is listed, and running it names the fix (`marmoset_scripts/`, `substance_scripts/`, `unity_scripts/unity_deliverer.py`).** One such script emptied the whole Substance Scripts list, built-ins included; Marmoset Scripts raised while judging it, and a Unity Scripts run raised `UnicodeDecodeError`. Each list reads past a character that does not decode, and a run logs one error that says to save the script as UTF-8.
   - Tests: `test_substance_scripts_panel.py`, `test_marmoset_scripts_panel.py` and `test_unity_scripts_panel.py` (one case each failed on the old code); with `test_vendor_sync.py` the four files pass (84).
 

@@ -149,7 +149,8 @@ class UnityDeliverer(ptk.FolderDeliverer):
     def run(self, bridge: Any, project: str, request: ptk.HandoffRequest, asset: Optional[str] = None) -> Optional[str]:
         """Queue the request's script in *project*'s Unity, on *asset* (a project
         path) when given. Returns the job's id, or ``None`` when Unity does not
-        serve the project (said) or the context declined."""
+        serve the project or the script is not saved as UTF-8 (both said), or
+        the context declined."""
         connection = UnityConnection(project)
         script = request.template
         if not connection.serving(settle=0.5):
@@ -164,6 +165,14 @@ class UnityDeliverer(ptk.FolderDeliverer):
         ctx = request.get("ctx")
         if ctx is not None and not ctx.should_change(project, f"run {self.label(script)} in Unity"):
             return None
-        job = connection.run(str(self.template_path(script)), request.params or {}, asset=asset)
+        template_path = self.template_path(script)
+        try:
+            job = connection.run(str(template_path), request.params or {}, asset=asset)
+        except UnicodeDecodeError:
+            bridge.logger.error(
+                f"Template '{template_path}' is not saved as UTF-8: save it as UTF-8 "
+                "and send again."
+            )
+            return None
         bridge.logger.info(f"{self.label(script)} queued in Unity.")
         return job

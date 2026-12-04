@@ -111,6 +111,19 @@ class TestSubstanceScriptsList(_PanelCase):
         self.assertIn("FILL_OPACITY", self._shown())
         self.assertEqual(self.slots.collect_param_values()["FILL_OPACITY"], 0.5)
 
+    def test_a_persons_script_saved_in_another_encoding_is_listed_with_its_rows(self):
+        """Its header and row tokens are ASCII: one cp1252 letter never breaks
+        the list or the switch to it (a Run names the fix)."""
+        os.makedirs(self.mine, exist_ok=True)
+        Path(self.mine, "my_fill.py").write_bytes(
+            b'"""Add a caf\xe9 fill layer."""\nWORKS_ON = "project"\n'
+            b'# Row: __FILL_OPACITY__ float 0.5 "Fill Opacity" min=0 max=1\n'
+        )
+        self._open()
+        self.assertIn("my_fill", self._listed())
+        self._choose("my_fill")
+        self.assertIn("FILL_OPACITY", self._shown())
+
     def test_a_hosts_rows_are_never_shown(self):
         """New Project reads the host's Scope, textures and bake source: with no
         host they mean nothing, so they stay hidden."""

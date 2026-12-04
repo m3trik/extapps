@@ -112,6 +112,23 @@ class TestMarmosetScriptsList(_PanelCase):
         self.assertTrue(MarmosetScriptsSlots.needs_host("bake"))
         self.assertFalse(MarmosetScriptsSlots.needs_host("lookdev"))
 
+    def test_a_persons_script_saved_in_another_encoding_is_still_judged(self):
+        """A row token is ASCII: one cp1252 letter in a comment never breaks
+        the list, and a host's script is still kept out of it."""
+        os.makedirs(self.mine, exist_ok=True)
+        Path(self.mine, "bake.py").write_bytes(
+            b'# caf\xe9\nBRIDGE_MODES = ("send_to",)\n# bake_source=__BAKE_SOURCE_SET__\n'
+        )
+        Path(self.mine, "my_turntable.py").write_bytes(
+            b'"""Spin the caf\xe9 set."""\nBRIDGE_MODES = ("send_to",)\n'
+        )
+        from extapps.marmoset_scripts.slots import MarmosetScriptsSlots
+
+        self.assertTrue(MarmosetScriptsSlots.needs_host("bake"))
+        self.assertFalse(MarmosetScriptsSlots.needs_host("my_turntable"))
+        self._open()
+        self.assertEqual(self._listed(), ["import", "lookdev", "my_turntable"])
+
     def test_the_scripts_menu_opens_your_folder_and_copies_one_to_edit(self):
         self._open()
         menu = self.ui.cmb000.menu

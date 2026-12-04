@@ -1,6 +1,9 @@
 # Changelog
 
 ## 2026
+- **2026-12-04 -- Fixed: a person's script saved in another encoding is listed, and running it names the fix (`marmoset_scripts/`, `substance_scripts/`, `unity_scripts/unity_deliverer.py`).** One such script emptied the whole Substance Scripts list, built-ins included; Marmoset Scripts raised while judging it, and a Unity Scripts run raised `UnicodeDecodeError`. Each list reads past a character that does not decode, and a run logs one error that says to save the script as UTF-8.
+  - Tests: `test_substance_scripts_panel.py`, `test_marmoset_scripts_panel.py` and `test_unity_scripts_panel.py` (one case each failed on the old code); with `test_vendor_sync.py` the four files pass (84).
+
 - **2026-12-04 -- 0.12.2: the trimmed README on PyPI (`extapps/__init__.py`).** The README is the PyPI page, so its cut (above) ships with a version; no code changed but comments and docstrings in American spelling.
 
 - **2026-12-04 -- Docs: the scripts' header settings are stated once, for all three script apps (`README.md`).** Unity Scripts reads its rows from a script's header too (`__KEY__` tokens), so the sentence moves from Substance and Marmoset Scripts' line to the section's label.

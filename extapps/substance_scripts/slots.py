@@ -141,7 +141,7 @@ class SubstanceScriptsSlots(ParamPanelSlots):
         self.refresh_painters()
 
     # ------------------------------------------------------------------
-    # The Mesh File row (this panel's analogue of a DCC selection)
+    # The Mesh File row (this panel's analog of a DCC selection)
     # ------------------------------------------------------------------
 
     def _build_mesh_row(self) -> None:

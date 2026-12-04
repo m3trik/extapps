@@ -1426,7 +1426,7 @@ class TestConverterOptimize(unittest.TestCase):
         self.assertIn("Total (1 map(s)):", reported)
 
     def test_total_counts_only_the_maps_it_measured(self):
-        """A total labelled '2 map(s)' that summed one of them is a wrong
+        """A total labeled '2 map(s)' that summed one of them is a wrong
         number, and size is the number being trusted here."""
         good = self._texture(size=(256, 256))
         missing = os.path.join(self.test_dir, "gone_Roughness.png")

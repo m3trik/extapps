@@ -43,7 +43,7 @@ from . import parameters as _params
 
 
 #: Source key for "publish a file already on disk". Not a scope in the shared
-#: sense -- it resolves no host objects and no other hand-off could honour it --
+#: sense -- it resolves no host objects and no other hand-off could honor it --
 #: which is exactly why it is NOT pushed into ``Parameters.scope_spec``.
 FILE_SOURCE = "file"
 
@@ -1704,7 +1704,7 @@ class WebXrPreviewSlots(ParamPanelSlots):
                 INCLUDE_ANIMATION=bool(values.get("INCLUDE_ANIMATION", False)),
             )
         # Reported, not left to the log: a map the materials record names but
-        # the push could not find renders as a flat colour, and a bake whose
+        # the push could not find renders as a flat color, and a bake whose
         # maps were not found renders exactly like no bake. Without these the
         # preview cannot be debugged from the panel.
         return result, [

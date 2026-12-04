@@ -13,18 +13,6 @@
 </p>
 <!-- /diagram:ecosystem/extapps -->
 
-## Design
-
-| Principle | In practice |
-|:--|:--|
-| **Host-free, opened by name** | Each app is built on [pythontk](https://github.com/m3trik/pythontk) and [uitk](https://github.com/m3trik/uitk) alone, so it runs with no DCC installed. It is registered as an entry point, which a host opens by name. |
-| **The engine is a library call** | The texture, mesh, preview and lighting apps are panels over engines in pythontk (`MapCompositor`, `ImgUtils.swap_colors`, `MeshConvert`), so a script runs the same job with no window. |
-| **A script brings its own panel** | In Substance, Marmoset and Unity Scripts, a script declares its settings in its header and the panel draws them as rows. Adding a script adds its controls, with no panel code. |
-| **Runs in the app already open** | A script sent to Unity runs in the project you are working in, and one sent to Painter can run in your own session. A job starts only when you press Run and is one undo step there. |
-| **Test-driven** | Every bug is reproduced as a failing test before it is fixed, and the test stays in the suite. More than 800 tests run the panels and their engines offscreen. |
-
-The reasoning behind each rule is in the [code standard](https://github.com/m3trik/m3trik/blob/main/docs/CODE_STANDARD.md).
-
 ## The apps
 
 A name in code is what `extapps <name>` opens; a linked name opens that app's guide.
@@ -41,10 +29,10 @@ A name in code is what `extapps <name>` opens; a linked name opens that app's gu
 - **[Metashape](https://github.com/m3trik/extapps/blob/main/docs/metashape_workflow.md)** and **RealityScan workflows** (`metashape_workflow`, `realityscan_workflow`) take a capture to a textured mesh in one run: frames pulled from video and curated, then alignment, meshing and texturing, from presets tuned per engine.
 - **Gaussian Splat workflow** (`gaussian_splat_workflow`) trains a splat from a COLMAP dataset, and can publish it for Unity (`.spz`) and for the web (`.sog`, with a viewer page).
 
-**Scripts in other applications**
+**Scripts in other applications**: a script declares its settings in its header, and the panel shows them as rows.
 
 - **[Substance Scripts](https://github.com/m3trik/extapps/blob/main/docs/substance_scripts.md)** and **Marmoset Scripts** (`substance_scripts`, `marmoset_scripts`) run Python scripts in Painter or Toolbag on a mesh file: the bundled ones and your own.
-- **[Unity Scripts](https://github.com/m3trik/extapps/blob/main/docs/unity_scripts.md)** (`unity_scripts`) runs C# editor scripts and returns the Console's output to the panel. Opened from Maya or Blender, it can send the current scene, exported by that host's Scene Exporter.
+- **[Unity Scripts](https://github.com/m3trik/extapps/blob/main/docs/unity_scripts.md)** (`unity_scripts`) runs C# editor scripts in a Unity project you have open, each as one undo step, with the Console's output returned to the panel. Opened from Maya or Blender, it can send the current scene, exported by that host's Scene Exporter.
 
 **Preview and delivery**
 

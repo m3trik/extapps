@@ -443,7 +443,7 @@ class CompositorSlots(_CompositorSlotsInternal):
             images = {f: ptk.ImgUtils.load_image(f) for f in files}
             source_dir = os.path.dirname(files[0]) if files else ""
             return images, source_dir
-        # Directory mode (existing behaviour).
+        # Directory mode (existing behavior).
         return ptk.get_images(text), text
 
     @staticmethod

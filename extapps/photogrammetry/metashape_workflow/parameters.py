@@ -8,7 +8,7 @@ script), this panel drives a single headless runner —
 local ``metashape.exe``. So each :class:`AttributeSpec` here is keyed by the
 **semantic name the runner / preset JSON use** (``align_downscale``,
 ``depth_filter``, ``face_count`` …), and :meth:`Parameters.to_argv` renders the collected
-values into ``run_combined`` CLI flags — the Metashape analogue of the bridges'
+values into ``run_combined`` CLI flags — the Metashape analog of the bridges'
 placeholder substitution.
 
 Keying by the semantic name is what lets one :class:`pythontk.PresetStore` serve
@@ -349,7 +349,7 @@ _BOOL_FLAGS: "Dict[str, str]" = {
 
 # Which params actually affect each run mode — the panel's relevance
 # declaration, mirroring run_combined.main()'s stage order. This is the
-# run-mode analogue of the DCC bridges' ``__TOKEN__`` placeholders: the bridge
+# run-mode analog of the DCC bridges' ``__TOKEN__`` placeholders: the bridge
 # base feeds the active input to referenced_keys() and shows only the rows it
 # returns. A stop-after mode hides the knobs for stages that never execute.
 #   align : curate/equalize/mask → triage → align → STOP   (no dedupe/depth/mesh/tex)

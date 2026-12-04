@@ -228,7 +228,7 @@ namespace M3trik.UnityScripts
 
         /// <summary>Whether the tooling asked its own editor to end (pythontk's
         /// <c>JobQueue.stop</c>): only a batch editor served with
-        /// <see cref="ServeFlag"/> honours it, between jobs. A person's editor
+        /// <see cref="ServeFlag"/> honors it, between jobs. A person's editor
         /// never ends on a file; Pause is their switch.</summary>
         static bool StopAsked() => Application.isBatchMode && File.Exists(StopPath);
 

@@ -234,7 +234,7 @@ class Profile(_ProfileInternal):
     A class rather than module functions per the encapsulation standard. The
     module-level **data** (``IMAGE_EXTS``, ``QUALITY_TIERS``, ``EXAMPLE_PROFILE``,
     the ``PROFILE_*`` names) stays flat — it is configuration constants, not
-    behaviour, and the headless runners import it directly.
+    behavior, and the headless runners import it directly.
     """
 
     @staticmethod
@@ -319,7 +319,7 @@ class Profile(_ProfileInternal):
 
         :param validate: Predicate applied to stages 1-2. Defaults to
             :func:`os.path.isfile`, resolved per call rather than bound at import
-            (so a patched ``os.path.isfile`` is honoured); pass a dir predicate
+            (so a patched ``os.path.isfile`` is honored); pass a dir predicate
             for checkout-style engines.
         :param path: Forwarded to :func:`configured_app_path` to read a specific
             profile rather than the active one (tests).

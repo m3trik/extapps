@@ -4,7 +4,7 @@
 
 UI smoke tests cover the build-time wiring; the delivery tests run a real
 loopback :class:`pythontk.PreviewServer` against a tiny GLB fixture, because
-the behaviour worth pinning here is what actually reaches the page. No DCC is
+the behavior worth pinning here is what actually reaches the page. No DCC is
 needed: the host bridge is faked, which is the point of the panel.
 
 Run::
@@ -665,7 +665,7 @@ class TestGuardsReportRatherThanPushBlind(_PanelTestCase):
     """Each refusal names its own cause, because they look identical on screen."""
 
     def test_a_dismissed_prompt_starts_no_server(self):
-        # Cancelling the row's browse is an answer, not a failure: the push
+        # Canceling the row's browse is an answer, not a failure: the push
         # stops where it stands, with nothing served and nothing to report.
         # A dismissal there is a no-op, so the field simply stays empty.
         from uitk import BrowseOption
@@ -718,7 +718,7 @@ class TestFooterReportsLiveState(_PanelTestCase):
 class TestTextureToolGate(_PanelTestCase):
     """KTX2's encoder must be OFFERED, never dead-end in a log line.
 
-    Ported with the behaviour when the preview moved out of tentacle. The
+    Ported with the behavior when the preview moved out of tentacle. The
     bridge already refuses a KTX2 push without ``toktx`` -- eagerly, before it
     pays for the sidecar and lightmap passes -- but it refuses by RAISING with
     an install URL, and a panel control that dead-ends in a URL is what the

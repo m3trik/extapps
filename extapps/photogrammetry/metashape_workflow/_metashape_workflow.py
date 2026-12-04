@@ -1289,7 +1289,7 @@ class MetashapeWorkflow(WorkflowEngine, PrepStagesMixin, MeshStagesMixin):
             <output_dir>/sparse/0/images.bin          camera poses + keypoints
             <output_dir>/sparse/0/points3D.bin        sparse cloud (3DGS init)
 
-        Implementation matches the verified Metashape 2.2.0 behaviour:
+        Implementation matches the verified Metashape 2.2.0 behavior:
 
         * ``exportCameras(format=CamerasFormatColmap)`` **rejects a bare directory**
           as ``path`` (``OSError: Access is denied``). It wants a *file* path inside

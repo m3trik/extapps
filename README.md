@@ -29,9 +29,9 @@ A name in code is what `extapps <name>` opens; a linked name opens that app's gu
 - **[Metashape](https://github.com/m3trik/extapps/blob/main/docs/metashape_workflow.md)** and **RealityScan workflows** (`metashape_workflow`, `realityscan_workflow`) take a capture to a textured mesh in one run: frames pulled from video and curated, then alignment, meshing and texturing, from presets tuned per engine.
 - **Gaussian Splat workflow** (`gaussian_splat_workflow`) trains a splat from a COLMAP dataset, and can publish it for Unity (`.spz`) and for the web (`.sog`, with a viewer page).
 
-**Scripts in other applications**
+**Scripts in other applications**: a script declares its settings in its header, and the panel shows them as rows.
 
-- **[Substance Scripts](https://github.com/m3trik/extapps/blob/main/docs/substance_scripts.md)** and **Marmoset Scripts** (`substance_scripts`, `marmoset_scripts`) run Python scripts in Painter or Toolbag on a mesh file: the bundled ones and your own. A script declares its settings in its header, and the panel shows them as rows.
+- **[Substance Scripts](https://github.com/m3trik/extapps/blob/main/docs/substance_scripts.md)** and **Marmoset Scripts** (`substance_scripts`, `marmoset_scripts`) run Python scripts in Painter or Toolbag on a mesh file: the bundled ones and your own.
 - **[Unity Scripts](https://github.com/m3trik/extapps/blob/main/docs/unity_scripts.md)** (`unity_scripts`) runs C# editor scripts in a Unity project you have open, each as one undo step, with the Console's output returned to the panel. Opened from Maya or Blender, it can send the current scene, exported by that host's Scene Exporter.
 
 **Preview and delivery**

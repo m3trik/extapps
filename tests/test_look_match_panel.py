@@ -545,6 +545,22 @@ class TestSaving(_PanelCase):
         self.assertEqual(ptk.LightRigPayload.validate(rig).errors, [])
         self.assertEqual({light["name"] for light in rig["lights"]}, {"L_KEY", "L_FILL"})
 
+    def test_save_to_the_rig_library_names_what_the_rig_left_out(self):
+        # A version 1 layer's light the statement cannot hold (a gobo) is left
+        # out of the rig (``source.notices``), a layer of nothing but such
+        # lights wholly (``source.unbuilt``): the save says both.
+        rig = self.slots.match.to_rig(self.slots.match.mix)
+        said = "fill: L_PATTERN was left out: a gobo has no light statement term."
+        rig.setdefault("source", {}).update(notices=[said], unbuilt=["glow"])
+        with mock.patch.object(self.slots.match, "to_rig", return_value=rig), mock.patch.object(
+            QtWidgets.QInputDialog, "getText", return_value=("panel_test_rig_said", True)
+        ):
+            self.ui.b_save_rig.click()
+        text = self.ui.footer.statusText()
+        self.assertIn("panel_test_rig_said", text)
+        self.assertIn(said, text)
+        self.assertIn("glow", text)
+
 
 class TestUpdatingLayers(_PanelCase):
     WORKER = True
@@ -613,6 +629,28 @@ class TestUpdatingLayers(_PanelCase):
         self.assertTrue(self.slots.undo.canUndo())
         self.slots.stop_worker()  # the panel launched it: it ends it
         self.assertTrue(os.path.exists(os.path.join(queue_root, ptk.JobQueue.STOP)) or not worker.is_alive())
+
+    def test_an_update_names_each_light_its_bake_left_out(self):
+        # The worker bakes a layer without a light the statement cannot hold
+        # and names it in the layer's notices: the panel says it, not only the
+        # hidden worker's log.
+        said = "L_PATTERN was left out: a gobo has no light statement term."
+        process = mock.Mock()
+        process.poll.return_value = None
+        with mock.patch.object(
+            ptk.AppLauncher, "run", return_value=mock.Mock(returncode=0, stdout="", stderr="")
+        ), mock.patch.object(ptk.LookCapture, "spawn", return_value=(process, "http://127.0.0.1:5994/")), mock.patch.object(
+            ptk.LookCapture, "client", return_value=mock.Mock()
+        ), mock.patch.object(
+            QtWidgets.QMessageBox, "question", return_value=QtWidgets.QMessageBox.Yes
+        ), mock.patch.object(
+            ptk.LookLoop, "rebake", lambda loop, names, folder: {"layers": {"fill": {"notices": [said]}}}
+        ):
+            self.ui.b_update.click()
+            self.assertTrue(_wait(lambda: "update" not in self.slots._tasks, 10))
+        text = self.ui.footer.statusText()
+        self.assertIn("fill", text)
+        self.assertIn(said, text)
 
     def _update_then_open_another(self):
         """Update layers, and open another session (with a worker of its own)

@@ -1746,7 +1746,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
             self._lease_timer.stop()
             self._leased_queue = None
             try:
-                task.result()
+                baked = task.result() or {}
             except Exception as error:
                 self.ui.footer.finish_progress("Updating the layers failed.")
                 QtWidgets.QMessageBox.warning(self.ui, "Look Match", f"Updating the layers failed:\n\n{error}")
@@ -1761,6 +1761,16 @@ class LookMatchSlots(_LookMatchSlotsInternal):
             self.match = fresh
             self._saved_mixes = {}
             self.ui.footer.finish_progress(f"Updated {len(names)} layers.")
+            left = [  # each light a layer baked without, as the worker named it
+                f"{layer}: {notice}"
+                for layer, result in (baked.get("layers") or {}).items()
+                for notice in (result or {}).get("notices") or ()
+            ]
+            if left:
+                self.ui.footer.setStatusText(
+                    f"Updated {len(names)} layers, without what they cannot hold. " + " ".join(left),
+                    level="warning",
+                )
             self._sync_update_button()
             self._schedule_refresh()
 
@@ -1804,10 +1814,15 @@ class LookMatchSlots(_LookMatchSlotsInternal):
         except (OSError, ValueError) as error:
             self.ui.footer.setStatusText(f"Could not save {name} to the library: {error}", level="error")
             return
-        self.ui.footer.setStatusText(
-            f"Saved rig {name} ({len(rig.get('lights') or [])} lights) to the library: apply it in Maya's Light Rigs panel.",
-            level="success",
-        )
+        saved = f"Saved rig {name} ({len(rig.get('lights') or [])} lights) to the library: apply it in Maya's Light Rigs panel."
+        source = rig.get("source") or {}
+        left = list(source.get("notices") or [])  # each light the rig left out, named
+        if source.get("unbuilt"):
+            left.append("Left out whole, every light of it unheld: " + ", ".join(source["unbuilt"]) + ".")
+        if left:
+            self.ui.footer.setStatusText(f"{saved} Not in it: " + " ".join(left), level="warning")
+            return
+        self.ui.footer.setStatusText(saved, level="success")
 
     # ------------------------------------------------------------------ misc
     @staticmethod

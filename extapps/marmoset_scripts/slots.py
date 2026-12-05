@@ -128,10 +128,11 @@ class MarmosetScriptsSlots(ParamPanelSlots):
     @staticmethod
     def needs_host(template: str) -> bool:
         """Whether *template* reads a row only a host's bridge fills
-        (:data:`HOST_ROWS`), so this panel cannot run it."""
+        (:data:`HOST_ROWS`), so this panel cannot run it. A row token is ASCII,
+        so a file saved in another encoding still reads."""
         path = MarmosetScripts.template_path(template)
         try:
-            text = path.read_text(encoding="utf-8")
+            text = path.read_text(encoding="utf-8", errors="replace")
         except OSError:
             return False
         return any(f"__{key}__" in text for key in HOST_ROWS)

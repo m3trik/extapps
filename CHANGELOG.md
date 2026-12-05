@@ -1,6 +1,20 @@
 # Changelog
 
 ## 2026
+- **2026-12-05 -- 0.12.3: Look Match names each light a bake or a saved rig left out, the Mesh Converter keeps a file's lights, and a script saved in another encoding is listed (`extapps/__init__.py`).** Fixes on pythontk 0.29.0, the floor they need.
+
+- **2026-12-05 -- Fixed: the Mesh Converter keeps a file's lights (`mesh_convert/slots.py`).** pythontk 0.29.0 leaves every light out of a delivery GLB, so a converted file lost its `KHR_lights_punctual` lights unasked; the panel converts a file, not a delivery, and passes `fbx_to_glb(strip_lights=False)`, keeping the lights and the channels that animate them. Needs pythontk 0.29.0 (its floor is raised at release).
+  - Tests: no test reaches the panel's conversion; pythontk's `test_mesh_convert.py` `test_a_conversion_that_keeps_lights_keeps_them_and_their_animation` holds what `strip_lights=False` keeps.
+
+- **2026-12-04 -- Fixed: a Unity script not saved as UTF-8 is refused before the model is copied into the project (`unity_scripts/unity_deliverer.py` `preflight`).** The refusal came after the copy, so the send said to save the script as UTF-8 and send again, and left the model in `Assets/`. A Run with no file keeps its own check.
+  - Tests: `test_unity_scripts_panel.py` `test_a_script_not_saved_as_utf8_is_said_not_run` failed on the old code once it looked at `Assets/`; the file passes (36).
+
+- **2026-12-04 -- Fixed: a person's Substance script saved as UTF-16 never empties the script list (`substance_scripts/_substance_engine.py`).** The copy of mayatk's fix: before Python 3.12 the null bytes such a file reads as raised `ValueError` out of the whole list.
+  - Tests: `test_substance_scripts_panel.py` `test_a_persons_script_saved_as_utf16_never_empties_the_list` failed on the old code; with `test_vendor_sync.py` the two files pass (41).
+
+- **2026-12-04 -- Fixed: a person's script saved in another encoding is listed, and running it names the fix (`marmoset_scripts/`, `substance_scripts/`, `unity_scripts/unity_deliverer.py`).** One such script emptied the whole Substance Scripts list, built-ins included; Marmoset Scripts raised while judging it, and a Unity Scripts run raised `UnicodeDecodeError`. Each list reads past a character that does not decode, and a run logs one error that says to save the script as UTF-8.
+  - Tests: `test_substance_scripts_panel.py`, `test_marmoset_scripts_panel.py` and `test_unity_scripts_panel.py` (one case each failed on the old code); with `test_vendor_sync.py` the four files pass (84).
+
 - **2026-12-04 -- 0.12.2: the trimmed README on PyPI (`extapps/__init__.py`).** The README is the PyPI page, so its cut (above) ships with a version; no code changed but comments and docstrings in American spelling.
 
 - **2026-12-04 -- Docs: the scripts' header settings are stated once, for all three script apps (`README.md`).** Unity Scripts reads its rows from a script's header too (`__KEY__` tokens), so the sentence moves from Substance and Marmoset Scripts' line to the section's label.

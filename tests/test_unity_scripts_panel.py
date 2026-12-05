@@ -467,6 +467,24 @@ class TestUnityDeliverer(unittest.TestCase):
         self.assertIsNone(self._bridge().send(self.model, template="NoSuchScript"))
         self.assertFalse(os.path.exists(os.path.join(self.project, "Assets", "Imported")))
 
+    def test_a_script_not_saved_as_utf8_is_said_not_run(self):
+        """Never read past the letter: inside a string literal Unity would
+        compile a wrong script. The send says how to fix it, never raises,
+        and refuses before the model is copied into the project."""
+        from extapps.unity_scripts.unity_deliverer import UnityDeliverer
+
+        mine = ptk.ScriptTemplate.user_dir(UnityDeliverer.SCRIPTS_APP)
+        self.addCleanup(shutil.rmtree, mine, True)
+        os.makedirs(mine, exist_ok=True)
+        Path(mine, "MyTool.cs").write_bytes(b'// caf\xe9\n// SOURCES = ("file",)\nclass MyTool {}\n')
+        bridge = self._bridge()
+        with _Unity(self.project) as unity, self.assertLogs(bridge.logger, "ERROR") as logs:
+            result = bridge.send(self.model, template="MyTool")
+        self.assertIsNone(result)
+        self.assertEqual(unity.jobs, [])
+        self.assertFalse(os.path.exists(os.path.join(self.project, "Assets", "Imported")))
+        self.assertIn("is not saved as UTF-8: save it as UTF-8 and send again.", "\n".join(logs.output))
+
     def test_a_dry_run_asks_before_the_copy_and_the_run(self):
         ctx = ptk.OpContext(dry_run=True)
         with _Unity(self.project) as unity:

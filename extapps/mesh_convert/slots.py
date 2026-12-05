@@ -210,6 +210,9 @@ class MeshConvertSlots(ptk.LoggingMixin):
                             overwrite=overwrite,
                             auto_install=False,
                             extra_args=extra_args,
+                            # The panel converts a file, not a delivery: the
+                            # source's lights are kept in the GLB.
+                            strip_lights=False,
                         )
                         self.logger.result(out_path)
                         ok_count += 1

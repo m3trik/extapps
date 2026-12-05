@@ -117,9 +117,12 @@ classifiers = [
 # `ptk.ImgUtils.swap_colors` / `swap_bands` and opens a map dropped on its view
 # (`ImageView.set_file_drops`); neither is in pythontk 0.26.0 or uitk 1.12.0
 # (AttributeError on the first swap, on the panel's build).
+# pythontk 0.29.0: the Mesh Converter keeps a file's lights through
+# `MeshConvert.fbx_to_glb(strip_lights=False)`, a keyword 0.28.0 does not take
+# (TypeError on every conversion).
 # No host and no tentacle: extapps is a product nothing imports, and it imports
 # neither (tests/test_imports.py).
-dependencies = ["pythontk>=0.27.1", "uitk>=1.13.0", "qtpy"]
+dependencies = ["pythontk>=0.29.0", "uitk>=1.13.0", "qtpy"]
 
 # mesh pulls pythontk's PyMeshLab extra: it backs only the photogrammetry
 # mesh stages (measure / refine / bake via pythontk.MeshOps). Without it the

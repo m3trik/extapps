@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026
+- **2026-12-05 -- 0.12.3: Look Match names each light a bake or a saved rig left out, the Mesh Converter keeps a file's lights, and a script saved in another encoding is listed (`extapps/__init__.py`).** Fixes on pythontk 0.29.0, the floor they need.
+
 - **2026-12-05 -- Fixed: the Mesh Converter keeps a file's lights (`mesh_convert/slots.py`).** pythontk 0.29.0 leaves every light out of a delivery GLB, so a converted file lost its `KHR_lights_punctual` lights unasked; the panel converts a file, not a delivery, and passes `fbx_to_glb(strip_lights=False)`, keeping the lights and the channels that animate them. Needs pythontk 0.29.0 (its floor is raised at release).
   - Tests: no test reaches the panel's conversion; pythontk's `test_mesh_convert.py` `test_a_conversion_that_keeps_lights_keeps_them_and_their_animation` holds what `strip_lights=False` keeps.
 

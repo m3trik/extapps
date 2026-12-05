@@ -1,6 +1,9 @@
 # Changelog
 
 ## 2026
+- **2026-12-05 -- Fixed: the Mesh Converter keeps a file's lights (`mesh_convert/slots.py`).** pythontk 0.29.0 leaves every light out of a delivery GLB, so a converted file lost its `KHR_lights_punctual` lights unasked; the panel converts a file, not a delivery, and passes `fbx_to_glb(strip_lights=False)`, keeping the lights and the channels that animate them. Needs pythontk 0.29.0 (its floor is raised at release).
+  - Tests: no test reaches the panel's conversion; pythontk's `test_mesh_convert.py` `test_a_conversion_that_keeps_lights_keeps_them_and_their_animation` holds what `strip_lights=False` keeps.
+
 - **2026-12-04 -- Fixed: a Unity script not saved as UTF-8 is refused before the model is copied into the project (`unity_scripts/unity_deliverer.py` `preflight`).** The refusal came after the copy, so the send said to save the script as UTF-8 and send again, and left the model in `Assets/`. A Run with no file keeps its own check.
   - Tests: `test_unity_scripts_panel.py` `test_a_script_not_saved_as_utf8_is_said_not_run` failed on the old code once it looked at `Assets/`; the file passes (36).
 

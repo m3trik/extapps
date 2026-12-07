@@ -20,7 +20,7 @@ the push resolves them with the methods the exporters call. Set them the same in
 both panels and the GLB texture pass is the same in both. The flow is one way:
 nothing here is read by an export. They are shown only where the pass reads
 them: for a push that re-encodes images (a scope with Include Textures on, or an
-FBX -- never a GLB, published as authored), and KTX2 RDO with a KTX2 container
+FBX or a USD -- never a GLB, published as authored), and KTX2 RDO with a KTX2 container
 as the exporter shows it. The lighting recipe has no row: both publish the
 recipe's own.
 """
@@ -33,11 +33,9 @@ import pythontk as ptk
 from uitk import AttributeSpec, ParamRegistry
 
 
-#: Source carriers the preview can build from. ``.fbx`` runs the full
-#: conversion; ``.glb`` publishes as authored. Mirrors
-#: ``pythontk.FilePreviewBridge.SOURCE_EXTENSIONS`` -- the bridge refuses
-#: anything else, and this keeps the refusal out of the file dialog.
-SOURCE_FILE_TYPES = ["*.fbx", "*.glb"]
+#: Source carriers the preview can build from: the bridge's own, which refuses
+#: anything else, so the file dialog offers none it would.
+SOURCE_FILE_TYPES = [f"*{ext}" for ext in ptk.FilePreviewBridge.SOURCE_EXTENSIONS]
 
 #: The carrier published as authored (``GlbPipeline.build``'s identity build):
 #: no pass runs on it, so no texture row applies to a source made only of it.
@@ -195,10 +193,10 @@ PARAMS: "dict[str, AttributeSpec]" = {
         "each at its authored place, so they line up as they do in the scene. "
         "View lists each part, to hide it; Export saves each under its own "
         "name.\n\n"
-        "An FBX runs the full build -- conversion, lightmaps, texture pass -- "
+        "An FBX or a USD runs the full build -- conversion, lightmaps, texture pass -- "
         "so what you see is what a target platform would receive.\n\n"
         "A GLB is published exactly as authored: no re-encode, no sidecar, no "
-        "lightmap rewiring. Those passes exist to repair what an FBX "
+        "lightmap rewiring. Those passes exist to repair what a "
         "translation loses, and a finished GLB has already answered them. "
         "That makes this a plain viewer too -- open a vendor's asset, or "
         "re-open the GLB an exporter just wrote, on the same page and port a "

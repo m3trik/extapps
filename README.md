@@ -36,7 +36,7 @@ A name in code is what `extapps <name>` opens; a linked name opens that app's gu
 
 **Preview and delivery**
 
-- **[WebXR Preview](https://github.com/m3trik/extapps/blob/main/docs/webxr_preview.md)** (`webxr_preview`) shows a scene, or an FBX or GLB file, in a browser or an XR headset; a tab left open shows each new push without a reload.
+- **[WebXR Preview](https://github.com/m3trik/extapps/blob/main/docs/webxr_preview.md)** (`webxr_preview`) shows a scene, or an FBX, GLB or USD file, in a browser or an XR headset; a tab left open shows each new push without a reload.
 - **[Look Match](https://github.com/m3trik/extapps/blob/main/docs/look_match.md)** (`look_match`) lights a baked scene to match a reference image.
 - **Mesh Converter** (`mesh_convert`) converts FBX files to GLB in batches.
 

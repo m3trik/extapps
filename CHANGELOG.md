@@ -1,6 +1,9 @@
 # Changelog
 
 ## 2026
+- **2026-12-06 -- Added: the WebXR Preview takes a USD file (`webxr_preview/`).** **Source Files** offers every format pythontk's `FilePreviewBridge` builds from, read off the bridge, so a `.usdz` delivery or a USD layer is previewed as an FBX is: its takes, effects, lightmaps and sounds through one build. Needs pythontk 0.31.0 for the USD types (an older one offers FBX and GLB, as before).
+  - Tests: `test_webxr_preview_panel.py` `test_the_row_offers_the_types_the_bridge_accepts`, now held to the bridge; the conversion is pythontk's `test_glb_pipeline.py` and `test_preview_server.py`.
+
 - **2026-12-05 -- 0.12.3: Look Match names each light a bake or a saved rig left out, the Mesh Converter keeps a file's lights, and a script saved in another encoding is listed (`extapps/__init__.py`).** Fixes on pythontk 0.29.0, the floor they need.
 
 - **2026-12-05 -- Fixed: the Mesh Converter keeps a file's lights (`mesh_convert/slots.py`).** pythontk 0.29.0 leaves every light out of a delivery GLB, so a converted file lost its `KHR_lights_punctual` lights unasked; the panel converts a file, not a delivery, and passes `fbx_to_glb(strip_lights=False)`, keeping the lights and the channels that animate them. Needs pythontk 0.29.0 (its floor is raised at release).

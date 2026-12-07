@@ -162,7 +162,7 @@ class WebXrPreviewSlots(ParamPanelSlots):
     HELP_SPEC = {
         "title": "WebXR Preview",
         "body": "Publish a model to a live browser page and keep pushing: an open tab, a PC-tethered headset's "
-        "too, swaps to each new version with no reload. On its own it previews <b>FBX</b> and <b>GLB</b> files; "
+        "too, swaps to each new version with no reload. On its own it previews <b>FBX</b>, <b>GLB</b> and <b>USD</b> files; "
         "opened from Maya or Blender it pushes the scene too.",
         "steps": [
             "Choose the <b>Source Files</b>, or from Maya or Blender a <b>Source</b>: Selected, Entire Scene or "
@@ -459,9 +459,9 @@ class WebXrPreviewSlots(ParamPanelSlots):
         image -- the work the texture rows set.
 
         A scope's images ride its export only with Include Textures on. A file
-        source re-encodes only an FBX among its files: a GLB is published as
+        source re-encodes an FBX or a USD among its files: a GLB is published as
         authored, and an empty field shows no texture row -- the rows come
-        with the FBX that reads them, and a push gates on the files it was
+        with the file that reads them, and a push gates on the files it was
         actually handed (:meth:`b000` resolves them first).
         """
         if self._active_source() != FILE_SOURCE:

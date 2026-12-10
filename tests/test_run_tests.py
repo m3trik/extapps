@@ -166,14 +166,12 @@ class BadgeGateTest(unittest.TestCase):
                         )
                     )
 
-    def test_both_front_doors_are_stamped(self):
-        """The front page (README.md, the packaged readme) and the usage guide
-        (docs/README.md) show one count (TEST_BADGE_STANDARD: a repo keeping two
-        pages with the badge stamps both)."""
-        self.assertEqual(
-            set(rt.READMES),
-            {TEST_DIR.parent / "README.md", TEST_DIR.parent / "docs" / "README.md"},
-        )
+    def test_the_front_page_alone_is_stamped(self):
+        """The badge is the front page's (README.md, the packaged readme); the
+        user guide (docs/USER_GUIDE.md) carries none."""
+        self.assertEqual(rt.READMES, (TEST_DIR.parent / "README.md",))
+
+    def test_every_page_given_is_stamped(self):
         landing = Path(self._store.path(extension=".md"))
         landing.write_text("# extapps\n", encoding="utf-8")
         every = StatusBadge.discover_module_names(TEST_DIR)

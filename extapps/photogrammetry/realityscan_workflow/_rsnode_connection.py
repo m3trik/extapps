@@ -149,10 +149,7 @@ class RsNodeConnection:
             connect_timeout: Timeout for the availability probe + token handshake.
             exe: Informational only (recorded in the returned CompletedProcess.args).
         """
-        from ._realityscan_workflow import RealityScanWorkflow  # the engine imports this module
-
-        env = RealityScanWorkflow.env_name("REALITYSCAN_RSNODE_URL")
-        self.base_url = base_url or os.environ.get(env) or DEFAULT_RSNODE_URL
+        self.base_url = base_url or os.environ.get("REALITYSCAN_RSNODE_URL") or DEFAULT_RSNODE_URL
         self.client = client or RsNodeClient(
             base_url=self.base_url, app_token=app_token, timeout=connect_timeout
         )

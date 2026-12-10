@@ -311,10 +311,10 @@ class LookMatchSlots(_LookMatchSlotsInternal):
         widget.currentIndexChanged.connect(self._on_mix_picked)
 
     def b_undo_init(self, widget) -> None:
-        widget.setIcon(self.sb.get_icon("undo"))
+        self.sb.IconManager.set_icon(widget, "undo")
 
     def b_redo_init(self, widget) -> None:
-        widget.setIcon(self.sb.get_icon("redo"))
+        self.sb.IconManager.set_icon(widget, "redo")
 
     def b_undo(self) -> None:
         self.undo.undo()

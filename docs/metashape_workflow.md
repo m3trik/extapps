@@ -16,7 +16,7 @@ Drive Agisoft Metashape photogrammetry headless from the local install — proje
 > Needs Agisoft Metashape installed (auto-discovered, or set $METASHAPE\_EXE). Presets are shared with the headless run\_combined --preset.
 <!-- /help:metashape_workflow -->
 
-Part of [extapps](README.md): `extapps metashape_workflow`, or tentacle's Materials menu in Maya and Blender. Runs
+Part of [extapps](../README.md): `extapps metashape_workflow`, or tentacle's Materials menu in Maya and Blender. Runs
 against Metashape's Python API when it is licensed, and falls back to a print-only mock mode otherwise.
 
 ## What sets it apart

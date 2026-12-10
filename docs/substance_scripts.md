@@ -15,7 +15,7 @@ Run a Substance 3D Painter script, a built-in one or your own: each is a Python 
 > Unlike the Substance Bridge, no scene is exported: the mesh file is used as it is.
 <!-- /help:substance_scripts -->
 
-Part of [extapps](README.md): `extapps substance_scripts`. The Maya and Blender **Substance Bridge** run the same
+Part of [extapps](../README.md): `extapps substance_scripts`. The Maya and Blender **Substance Bridge** run the same
 scripts on the scene, through the same engine (`SubstanceEngine`, vendored byte-identical from mayatk with its
 Painter plugin, `substance_rpc`).
 

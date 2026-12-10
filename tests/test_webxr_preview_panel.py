@@ -357,9 +357,10 @@ class TestGlbRowsMirrorTheExporter(_PanelTestCase):
                 )
 
     def test_the_rows_default_to_the_exporters_defaults(self):
-        """Where the Scene Exporter starts each row (the off state), so a
-        fresh preview and a fresh export build the same texture pass. Pinned on
-        the registry, not a live panel -- a panel restores its last session."""
+        """Where a GLB made alone starts each row
+        (``ExportProfile.glb_defaults``: the Scene Exporter's off state, but
+        the container, the web's). Pinned on the registry, not a live panel --
+        a panel restores its last session."""
         from extapps.webxr_preview import parameters as params
 
         exporter = ptk.ExportProfile.glb_defaults()

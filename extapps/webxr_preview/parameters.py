@@ -44,7 +44,7 @@ AUTHORED_EXTENSION = ".glb"
 
 #: Export params: meaningful only when a host is producing the export. Hidden
 #: for the file source, whose "export" already happened -- Include Textures
-#: too: a file's FBX already chose what it embeds.
+#: too: a file (FBX or USD) already chose what it embeds.
 EXPORT_KEYS = frozenset({"INCLUDE_ANIMATION", "EMBED_TEXTURES"})
 
 #: Params the file source owns and no host scope has.
@@ -56,7 +56,7 @@ FILE_KEYS = frozenset({"SOURCE_FILE"})
 GLB_KEYS: Dict[str, str] = {row.upper(): row for row in ptk.ExportProfile.GLB_ROWS}
 
 #: The texture rows: read by the texture pass, which re-encodes the images a
-#: push carries -- a scope's with Include Textures on, an FBX file's -- and
+#: push carries -- a scope's with Include Textures on, an FBX or USD file's -- and
 #: never a GLB published as authored.
 TEXTURE_KEYS = frozenset(
     key for key, row in GLB_KEYS.items() if row in ptk.ExportProfile.GLB_TEXTURE_ROWS
@@ -71,9 +71,10 @@ KTX2_KEYS = frozenset({"UASTC_RDO"})
 #: only this prose is the panel's own.
 _ROW_TOOLTIPS: Dict[str, str] = {
     "texture_file_type": "The Scene Exporter's Texture File Type row, for the "
-    "GLB: the container every embedded image is re-encoded to.\n\n"
-    f"Original takes the web default ({ptk.MeshConvert.WEB_DELIVERY_FORMAT}), "
-    "exactly as an exported GLB does.\n\n"
+    "GLB: the container its embedded images are re-encoded to.\n\n"
+    f"A push starts at {ptk.MeshConvert.WEB_DELIVERY_FORMAT}, the web's. "
+    "Original keeps each image's own container (PNG or JPEG from a scene), "
+    "exactly as an exported GLB does: larger, and read by any importer.\n\n"
     "WebP is small on the wire but decodes to plain RGBA on the GPU: a "
     "measured 9.5 MB delivery became roughly 740 MB of video memory with "
     "mipmaps, and on a headset that -- not the download -- caps how large a "
@@ -84,7 +85,7 @@ _ROW_TOOLTIPS: Dict[str, str] = {
     "a standard copy of every map so the GLB also opens in Blender, Unreal or "
     "stock Unity.\n\n"
     "Only the containers a GLB can carry are offered: a scene-side type "
-    "(TGA, EXR ...) means the web default inside a GLB anyway.",
+    "(TGA, EXR ...) means Original inside a GLB anyway.",
     "optimize_textures": "The Scene Exporter's Optimize Textures row, for the "
     "GLB: the longest edge its embedded images keep. Maps smaller than the "
     "ceiling are never grown.\n\n"
@@ -99,10 +100,10 @@ _ROW_TOOLTIPS: Dict[str, str] = {
     "secondary_max_size": "The Scene Exporter's Secondary Map Size row: a lower "
     "ceiling for the packed data maps (metallic-roughness and occlusion), "
     "under the one Optimize Textures sets -- and applied with Optimize "
-    "Textures OFF too, as a choice of its own. Colour and normal maps keep "
+    "Textures OFF too, as a choice of its own. Color and normal maps keep "
     "the primary ceiling.",
     "uastc_rdo": "The Scene Exporter's KTX2 RDO row: rate-distortion "
-    "optimisation for the UASTC encodes (normal and data maps), trading a "
+    "optimization for the UASTC encodes (normal and data maps), trading a "
     "controlled quality cost for smaller files at 3-4x the encode time. Only "
     "with a KTX2 texture file type.",
 }
@@ -152,9 +153,9 @@ def _share_choices() -> list:
 def _glb_rows(rows: Dict[str, str], section: str) -> "dict[str, AttributeSpec]":
     """One choice row per Scene Exporter GLB row in *rows*, from its own table.
 
-    Each starts where the Scene Exporter starts it
-    (:meth:`pythontk.ExportProfile.glb_defaults`), so an untouched panel runs
-    the texture pass an untouched export runs.
+    Each starts where a GLB made alone starts it
+    (:meth:`pythontk.ExportProfile.glb_defaults`): the Scene Exporter's off
+    state, but the container, which starts at the web's.
     """
     options = ptk.ExportProfile.glb_options()
     defaults = ptk.ExportProfile.glb_defaults()
@@ -232,7 +233,7 @@ PARAMS: "dict[str, AttributeSpec]" = {
         tooltip="Embed the scene's textures in the export the preview builds "
         "from, at the container and size the rows below set -- off, those "
         "rows hide, with no image for them to set. A scene push only: a "
-        "file's FBX already chose what it embeds.\n\n"
+        "file (FBX or USD) already chose what it embeds.\n\n"
         "Unchecked is much smaller over the wire and skips the texture passes, "
         "but the preview shows flat materials -- and it is not much faster: "
         "the conversion's cost is the animation it bakes over every node, not "

@@ -20,7 +20,7 @@ Publish a model to a live browser page and keep pushing: an open tab, a PC-tethe
 > Closed the tab? **Open Preview Page** in the header menu brings it back.
 <!-- /help:webxr_preview -->
 
-Part of [extapps](README.md): `extapps webxr_preview`, or tentacle's Rendering menu (**WebXR Preview**) in Maya and
+Part of [extapps](../README.md): `extapps webxr_preview`, or tentacle's Rendering menu (**WebXR Preview**) in Maya and
 Blender, where it can push the scene.
 
 ## What sets it apart

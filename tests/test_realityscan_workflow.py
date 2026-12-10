@@ -57,57 +57,40 @@ class FindExeVersionTest(unittest.TestCase):
             self.assertIsNone(RealityScanWorkflow.find_realityscan_exe())
 
 
-class RealityCaptureNamesTest(unittest.TestCase):
-    """RealityCapture is RealityScan since 2.0, and the rename moved every
-    spelling: a user or CI that set ``RC_EXE=`` (documented: forces mock mode)
-    found the real install and ran it. The former names are read, with a
-    warning, until ``RETIRE_IN``."""
+class RealityCaptureNamesAreGoneTest(unittest.TestCase):
+    """RealityCapture is RealityScan since 2.0. Its spellings (the variables, methods, keywords and the
+    CLI flag) were read with a warning until 0.11.0; they are gone, so one still in use is refused or
+    left unread, never half obeyed."""
 
-    _NEW = ("REALITYSCAN_EXE", "REALITYSCAN_RSNODE", "REALITYSCAN_RSNODE_URL")
+    def test_the_former_methods_and_their_helper_are_gone(self):
+        for name in (
+            "find_realitycapture_exe",
+            "is_realitycapture_available",
+            "get_realitycapture_version",
+            "env_name",
+        ):
+            with self.subTest(name=name):
+                self.assertFalse(hasattr(RealityScanWorkflow, name))
 
-    def _env(self, **values):
-        patch = mock.patch.dict(os.environ, values)
-        patch.start()
-        self.addCleanup(patch.stop)
-        for name in self._NEW:
-            if name not in values:
-                os.environ.pop(name, None)
-        RealityScanWorkflow._warned_env.clear()  # each test sees its own first warning
+    def test_the_former_keywords_are_refused(self):
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        for keyword, value in (("rc_exe", "C:/rs.exe"), ("rc_timeout_sec", 5)):
+            with self.subTest(keyword=keyword), self.assertRaises(TypeError):
+                RealityScanWorkflow(project_path=os.path.join(tmp, "proj"), name="t", **{keyword: value})
 
-    def test_rc_exe_empty_still_forces_mock_mode(self):
-        self._env(RC_EXE="")
-        with self.assertLogs(WF, "WARNING") as said:
-            self.assertIsNone(RealityScanWorkflow.find_realityscan_exe())
-        self.assertIn("REALITYSCAN_EXE", said.output[0])
-
-    def test_the_new_name_wins_over_the_former(self):
-        self._env(RC_EXE="C:/old/RealityCapture.exe", REALITYSCAN_EXE="")
-        self.assertEqual(RealityScanWorkflow.env_name("REALITYSCAN_EXE"), "REALITYSCAN_EXE")
-        self.assertIsNone(RealityScanWorkflow.find_realityscan_exe())
-
-    def test_the_runner_reads_the_former_node_names(self):
+    def test_the_former_variables_are_not_read(self):
         from extapps.photogrammetry.realityscan_workflow._realityscan_runner import (
             RealityScanRunner,
         )
 
-        self._env(RC_EXE="", RC_RSNODE="1", RC_RSNODE_URL="http://node:8000")
-        self.assertTrue(RealityScanRunner().is_available())
+        former = {"RC_EXE": "", "RC_RSNODE": "1", "RC_RSNODE_URL": "http://node:8000"}
+        with mock.patch.dict(os.environ, former):
+            for name in ("REALITYSCAN_EXE", "REALITYSCAN_RSNODE", "REALITYSCAN_RSNODE_URL"):
+                os.environ.pop(name, None)
+            self.assertFalse(RealityScanRunner._remote_node_configured())
 
-    def test_the_former_methods_and_keywords_forward(self):
-        with mock.patch.object(RealityScanWorkflow, "find_realityscan_exe", return_value="X"):
-            with self.assertWarns(DeprecationWarning):
-                self.assertEqual(RealityScanWorkflow.find_realitycapture_exe(), "X")
-            with self.assertWarns(DeprecationWarning):
-                self.assertTrue(RealityScanWorkflow.is_realitycapture_available())
-        tmp = tempfile.mkdtemp()
-        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
-        with self.assertWarns(DeprecationWarning):
-            wf = RealityScanWorkflow(
-                project_path=os.path.join(tmp, "proj"), name="t", rc_exe="C:/rs.exe", rc_timeout_sec=5
-            )
-        self.assertEqual((wf.realityscan_exe, wf.timeout_sec), ("C:/rs.exe", 5))
-
-    def test_run_combined_takes_the_former_exe_flag(self):
+    def test_the_command_lists_one_exe_flag(self):
         import contextlib
         import io
 
@@ -115,8 +98,9 @@ class RealityCaptureNamesTest(unittest.TestCase):
 
         out = io.StringIO()
         with contextlib.redirect_stdout(out), self.assertRaises(SystemExit):
-            run_combined.main(["--rc-exe", "C:/rs.exe", "--help"])
-        self.assertIn("--rc-exe", out.getvalue())
+            run_combined.main(["--help"])
+        self.assertIn("--realityscan-exe", out.getvalue())
+        self.assertNotIn("--rc-exe", out.getvalue())
 
 
 class RemoteNodeWithoutLocalExeTest(unittest.TestCase):

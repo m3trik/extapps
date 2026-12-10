@@ -1649,7 +1649,7 @@ class WebXrPreviewSlots(ParamPanelSlots):
         *scene*'s bridge (the first scene's by default).
 
         No export params: Include Textures is the host's FBX export switch,
-        and a file's FBX already chose what it embeds.
+        and a file (FBX or USD) already chose what it embeds.
         """
         bridge = scene.bridge if scene is not None else self.bridge
         tag = self._tag(scene) if scene is not None else ""

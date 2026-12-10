@@ -56,12 +56,12 @@ class PhotogrammetryPanelSlots(ParamPanelSlots):
     MODE_DESC: dict = {}
 
     # Docs link logged at panel open (see ParamPanelSlots._show_docs_link).
-    # TUNING.md is the one page all three engines share -- the noise-control
+    # The tuning guide is the one page all three engines share -- the noise-control
     # levers, where each lives (CLI-reachable vs GUI-only), and the shipped
     # presets -- so it is the base's default; an engine with a page of its own
     # (Metashape) overrides.
-    DOCS_URL = DOCS_BASE_URL + "extapps/photogrammetry/TUNING.md"
-    DOCS_LABEL = "Tuning guide + shipped presets (TUNING.md)"
+    DOCS_URL = DOCS_BASE_URL + "docs/reference/photogrammetry_tuning.md"
+    DOCS_LABEL = "The tuning guide and shipped presets"
 
     PRESETS_ROOT = None  # semantic presets supply their own dirs via the store
 
@@ -158,7 +158,7 @@ class PhotogrammetryPanelSlots(ParamPanelSlots):
             try:
                 self.bridge.logger.warning(
                     "preset keys with no widget on this panel (NOT applied - "
-                    "handle them per TUNING.md): " + ", ".join(ignored)
+                    "handle them per the tuning guide): " + ", ".join(ignored)
                 )
             except Exception:  # noqa: BLE001
                 pass

@@ -24,7 +24,7 @@ Mirrors :mod:`extapps.photogrammetry.metashape_workflow.run_combined` so the two
 take identical CLI shape — easier to A/B compare.
 
 ``--preset NAME`` lays an opt-in run template (profile ``presets``) over the
-defaults for difficult captures; see ``photogrammetry/TUNING.md`` for the templates
+defaults for difficult captures; see ``docs/reference/photogrammetry_tuning.md`` for the templates
 and the GUI-only levers RealityScan's CLI can't reach.
 """
 from __future__ import annotations
@@ -135,7 +135,7 @@ def main(argv=None) -> int:
                      help="Opt-in run template from the profile's 'presets' (e.g. "
                           "specular_metal). Lays a difficult environment's tuned "
                           "knobs over the defaults below; explicit flags still "
-                          "win. Omit for plain defaults. See TUNING.md.")
+                          "win. Omit for plain defaults. See the tuning guide.")
     pre.add_argument("--quality", choices=QUALITY_TIERS, default=None,
                      help="Reconstruction quality preset (profile/--preset "
                           "default if omitted): draft / balanced / max. Maps to "
@@ -164,7 +164,7 @@ def main(argv=None) -> int:
             # rather than silently dropping a requested noise lever.
             print("[preset] note: mask_background is set, but RealityScan mask "
                   "import is not wired here - mask the subject / set a tight "
-                  "reconstruction region in RealityScan's GUI (see TUNING.md).")
+                  "reconstruction region in RealityScan's GUI (see the tuning guide).")
 
     p = argparse.ArgumentParser(description=__doc__, parents=[pre])
     p.add_argument(

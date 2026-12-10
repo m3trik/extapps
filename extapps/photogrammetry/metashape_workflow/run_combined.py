@@ -20,7 +20,7 @@ importable so the plumbing exercises end-to-end on any environment.
 
 ``--preset NAME`` lays an opt-in run template (profile ``presets``) over the
 align/depth/filter/masking defaults for difficult captures; see
-``photogrammetry/TUNING.md``.
+``docs/reference/photogrammetry_tuning.md``.
 
 ``--prep-only`` runs ONLY the input pre-processing (curation, cross-capture
 equalization, optional rembg masks) in the current interpreter and prints the
@@ -297,7 +297,7 @@ def main(argv=None) -> int:
                           "specular_metal). Lays a difficult environment's tuned "
                           "knobs (align/depth downscale, depth filter, face count, "
                           "masking) over the defaults; explicit flags still win. "
-                          "Omit for plain defaults. See TUNING.md.")
+                          "Omit for plain defaults. See the tuning guide.")
     preargs, _ = pre.parse_known_args(argv)
     if preargs.init_profile:
         ready = Profile.init_user_profile(preargs.profile)
@@ -536,7 +536,7 @@ def main(argv=None) -> int:
                    default=preset.get("keypoint_limit", 60000),
                    help="matchPhotos keypoint limit (features detected per "
                         "photo). Default 60000 - the verified robust-alignment "
-                        "value (TUNING.md); Metashape's stock 40000 under-aligns "
+                        "value (the tuning guide); Metashape's stock 40000 under-aligns "
                         "low-texture / specular surfaces.")
     p.add_argument("--tiepoint-limit", type=int,
                    default=preset.get("tiepoint_limit", 10000),
@@ -594,7 +594,7 @@ def main(argv=None) -> int:
                         "albedo. Enable for mixed-lighting captures that skip "
                         "equalization.")
     p.add_argument("--video-window-sec", type=float,
-                   # Preset-controllable (TUNING.md lists it; panel-saved
+                   # Preset-controllable (the tuning guide lists it; panel-saved
                    # presets snapshot the widget) — a replayed preset must
                    # extract at its saved window, not silently at 1.0.
                    default=float(preset.get("video_window_sec", 1.0)),

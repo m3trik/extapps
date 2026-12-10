@@ -2,6 +2,7 @@
 
 ## 2026
 - **2026-12-10 -- Changed: extapps releases in `m3trik/push.ps1`'s cascade, after uitk (`pyproject.toml`).** Each pythontk or uitk release ratchets its floors, which were raised by hand, and releases it before tentacle; pythontk's pull requests run its suite before they merge.
+- **2026-12-10 -- Docs: the tool pages moved to `docs/tools/`, and `extapps/photogrammetry/TUNING.md` to `docs/reference/photogrammetry_tuning.md`.**
 - **2026-12-10 -- 0.13.0: the WebXR Preview takes a USD file, the Mesh Converter's GLB states an FBX's lights as glTF means them, and the RealityCapture spellings are gone (`pyproject.toml`, `extapps/__init__.py`).** On pythontk 0.31.0, the floor they need: an older one offers no USD file and writes the lights as before.
 - **2026-12-09 -- Fixed: the Toolbag scripts wire no material where two Toolbag materials answer its name alike (`ToolbagHelpers.find_material`, `marmoset_scripts/_toolbag_helpers.py`, vendored from mayatk).** It took the first; it now logs a SKIP naming both.
   - Tests: `tests/test_toolbag_helpers.py` `TestFindMaterialNeverGuesses.test_a_tie_wires_neither_and_says_so` (red first).

@@ -125,7 +125,7 @@ class WebXrPreviewSlots(ParamPanelSlots):
     # offer to re-scan nothing and to reveal source code.
     TEMPLATE_MENU = False
 
-    DOCS_URL = DOCS_BASE_URL + "docs/webxr_preview.md"
+    DOCS_URL = DOCS_BASE_URL + "docs/tools/webxr_preview.md"
     DOCS_LABEL = "The WebXR Preview guide"
 
     #: How often the footer re-reads who is watching while the panel shows.

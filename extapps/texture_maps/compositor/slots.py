@@ -94,7 +94,7 @@ class CompositorSlots(_CompositorSlotsInternal):
             "transparent</b> padding (or Dilation + default background color).",
         ],
     }
-    DOCS_URL = DOCS_BASE_URL + "docs/map_compositor.md"
+    DOCS_URL = DOCS_BASE_URL + "docs/tools/map_compositor.md"
     tip_source = _CompositorSlotsInternal._build_source_tooltip()
     tip_dest = _CompositorSlotsInternal._build_dest_tooltip()
     tip_mapname = _CompositorSlotsInternal._build_mapname_tooltip()

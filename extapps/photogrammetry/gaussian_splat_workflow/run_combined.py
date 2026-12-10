@@ -68,7 +68,7 @@ def main(argv=None) -> int:
                      help="Opt-in run template from the shared preset store (e.g. "
                           "a splat-tuning template). Lays its knobs (total_steps, "
                           "max_resolution, max_splats, sh_degree) over the defaults; "
-                          "explicit flags still win. See TUNING.md.")
+                          "explicit flags still win. See the tuning guide.")
     preargs, _ = pre.parse_known_args(argv)
     if preargs.init_profile:
         ready = Profile.init_user_profile(preargs.profile)

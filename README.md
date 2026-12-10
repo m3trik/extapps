@@ -12,30 +12,31 @@
 
 ### Texture maps
 
-- **[Map Compositor](https://github.com/m3trik/extapps/blob/main/docs/map_compositor.md)** (`compositor`): merges texture sets that share a UV layout, map type by map type.
+- **[Map Compositor](https://github.com/m3trik/extapps/blob/main/docs/tools/map_compositor.md)** (`compositor`): merges texture sets that share a UV layout, map type by map type.
 - **Map Converter** (`converter`): batch-converts DirectX and OpenGL normals, spec/gloss to metal/rough, and bump to normal.
-- **[Color Swap](https://github.com/m3trik/extapps/blob/main/docs/color_swap.md)** (`color_swap`): recolors a base color map and keeps its wear, grain and shading.
+- **[Color Swap](https://github.com/m3trik/extapps/blob/main/docs/tools/color_swap.md)** (`color_swap`): recolors a base color map and keeps its wear, grain and shading.
 - **Map Packer** (`packer`): packs channels into ORM, MRAO, MSAO, Metallic Smoothness or glTF textures, and back.
 
 ### Photogrammetry
 
-- **[Metashape](https://github.com/m3trik/extapps/blob/main/docs/metashape_workflow.md) and RealityScan workflows** (`metashape_workflow`, `realityscan_workflow`): take a capture to a textured mesh in one run, from presets tuned per engine.
+- **[Metashape](https://github.com/m3trik/extapps/blob/main/docs/tools/metashape_workflow.md) and RealityScan workflows** (`metashape_workflow`, `realityscan_workflow`): take a capture to a textured mesh in one run, from presets tuned per engine.
 - **Gaussian Splat workflow** (`gaussian_splat_workflow`): trains a splat from a COLMAP dataset and publishes it for Unity and the web.
 
 ### Scripts in other applications
 
-- **[Substance Scripts](https://github.com/m3trik/extapps/blob/main/docs/substance_scripts.md) and Marmoset Scripts** (`substance_scripts`, `marmoset_scripts`): run Python scripts in Painter or Toolbag on a mesh file: the bundled ones and your own.
-- **[Unity Scripts](https://github.com/m3trik/extapps/blob/main/docs/unity_scripts.md)** (`unity_scripts`): runs C# editor scripts in an open Unity project, each one undo step, its Console output in the panel.
+- **[Substance Scripts](https://github.com/m3trik/extapps/blob/main/docs/tools/substance_scripts.md) and Marmoset Scripts** (`substance_scripts`, `marmoset_scripts`): run Python scripts in Painter or Toolbag on a mesh file: the bundled ones and your own.
+- **[Unity Scripts](https://github.com/m3trik/extapps/blob/main/docs/tools/unity_scripts.md)** (`unity_scripts`): runs C# editor scripts in an open Unity project, each one undo step, its Console output in the panel.
 
 ### Preview and delivery
 
-- **[WebXR Preview](https://github.com/m3trik/extapps/blob/main/docs/webxr_preview.md)** (`webxr_preview`): shows a scene, or an FBX, GLB or USD file, in a browser or an XR headset, live.
-- **[Look Match](https://github.com/m3trik/extapps/blob/main/docs/look_match.md)** (`look_match`): lights a baked scene to match a reference image.
+- **[WebXR Preview](https://github.com/m3trik/extapps/blob/main/docs/tools/webxr_preview.md)** (`webxr_preview`): shows a scene, or an FBX, GLB or USD file, in a browser or an XR headset, live.
+- **[Look Match](https://github.com/m3trik/extapps/blob/main/docs/tools/look_match.md)** (`look_match`): lights a baked scene to match a reference image.
 - **Mesh Converter** (`mesh_convert`): converts FBX files to GLB in batches.
 
 ## Install and run
 
 <!-- embed:docs/USER_GUIDE.md#quick-start -->
+<!-- Embedded from docs/USER_GUIDE.md#quick-start by m3trik/scripts/sync_doc_blocks.py: edit it there, never here. -->
 ```bash
 pip install extapps
 extapps                             # a browser listing every app

@@ -362,7 +362,7 @@ class MetashapeWorkflow(WorkflowEngine, PrepStagesMixin, MeshStagesMixin):
         tiepoint_limit: int = 10000,
         filter_mask: bool = False,
     ):
-        # Baselines follow the verified-good recipe (TUNING.md), not Metashape's
+        # Baselines follow the verified-good recipe (the tuning guide), not Metashape's
         # stock minimums: generic_preselection matches the SDK/GUI default (True
         # — the lever that fully aligns featureless/specular captures), and
         # keypoint 60000 is the value verified on the hard 812-frame set (the
@@ -459,7 +459,7 @@ class MetashapeWorkflow(WorkflowEngine, PrepStagesMixin, MeshStagesMixin):
         The retry deliberately does not drop to full-res matching: on the
         specular/low-texture captures where alignment actually fails,
         full-res (ds=1) measurably *over-fits* the specular noise and
-        aligned worse than ds=2 (TUNING.md — 73.8% vs 90.4%); the levers
+        aligned worse than ds=2 (the tuning guide: 73.8% vs 90.4%); the levers
         that recovered a full solution were generic preselection + raised
         limits. The retry result replaces the first pass in-place, so the
         QC ``align_retry`` stage records both percentages — if the retry

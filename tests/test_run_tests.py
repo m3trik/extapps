@@ -3,7 +3,7 @@
 """Tests for ``tests/run_tests.py`` — the badge-stamping suite runner.
 
 The runner publishes a number. Two ways that number can lie are already known
-failures in this ecosystem (m3trik/docs/TEST_BADGE_STANDARD.md): a scoped run
+failures in this ecosystem (m3trik/docs/design/TEST_BADGE_STANDARD.md): a scoped run
 overwriting a full run's badge with its smaller green, and a tally that counts
 something other than individual test cases. Both are pinned here.
 """

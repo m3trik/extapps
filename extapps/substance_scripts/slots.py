@@ -57,7 +57,7 @@ class SubstanceScriptsSlots(ParamPanelSlots):
         "is saved where Project names it, and Export Textures writes to its\n"
         "own Export Dir."
     )
-    DOCS_URL = DOCS_BASE_URL + "docs/substance_scripts.md"
+    DOCS_URL = DOCS_BASE_URL + "docs/tools/substance_scripts.md"
     DOCS_LABEL = "The Substance Scripts guide"
 
     # Install in Painter / Uninstall from Painter: uitk's, from the engine's RPC_PLUGIN.

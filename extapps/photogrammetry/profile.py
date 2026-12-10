@@ -96,7 +96,7 @@ _TUNING = {
     # is continuous video (already thinned to sharpest-per-window at
     # extraction), where dHash dedup strips the small-baseline overlap SfM
     # triangulates from and a percentile blur cut ALWAYS deletes that share of
-    # the set even when every frame is sharp (TUNING.md: a 2.3% over-cull cost
+    # the set even when every frame is sharp (the tuning guide: a 2.3% over-cull cost
     # ~10 points of alignment coverage on the verified hard set). Only the
     # median-fraction guard stays on: it removes catastrophically defocused
     # frames without touching healthy ones. Raise hash_threshold/percentile
@@ -113,7 +113,7 @@ _TUNING = {
     # the few noise-control levers reachable from RealityScan's CLI; the stronger
     # ones (depth/image downscale, depth-map filtering strength, a tight
     # reconstruction region, subject masking) live in RealityScan's per-project Settings or
-    # the GUI and can't be set from the command line — see TUNING.md for the full
+    # the GUI and can't be set from the command line — see the tuning guide for the full
     # per-environment recipe (and the Metashape runner's own --depth-filter /
     # --align-downscale knobs, which DO reach those levers).
     "reconstruct": {
@@ -125,7 +125,7 @@ _TUNING = {
         # it strips real disconnected detail without fixing the depth-level noise
         # that warps geometry; the specular_metal preset denoises with a light
         # smooth pass (smooth_strength=1) instead and deliberately leaves this at
-        # the baseline. See TUNING.md.
+        # the baseline. See the tuning guide.
         "min_component_size": 100,
         # Triangle budget the dense model is decimated to before UV unwrap, so
         # the atlas fits the texture pages (the dense-mesh unwrap-overflow fix).

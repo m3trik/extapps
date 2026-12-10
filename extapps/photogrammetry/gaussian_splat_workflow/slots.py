@@ -50,7 +50,7 @@ class GaussianSplatWorkflowSlots(PhotogrammetryPanelSlots):
         ],
         "notes": [
             "More training steps is the quality lever that costs no VRAM on an 8-10 GB card; more gaussian growth "
-            "tends to run out of memory (TUNING.md).",
+            "tends to run out of memory.",
             "Needs Brush (found, or $BRUSH_EXE; the header menu's <b>Download Brush</b> fetches it). Train + Publish "
             "also needs splat-transform (npm i -g @playcanvas/splat-transform).",
             "Brush is a viewer too: the header menu opens it empty, or on the latest trained .ply.",

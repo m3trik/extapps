@@ -14,7 +14,7 @@ Run built-in and your own C# editor scripts in a Unity project, each script's se
 > With Unity closed, a Source is still copied in. **Tools ▸ M3trik Scripts ▸ Pause** stops the connection.
 <!-- /help:unity_scripts -->
 
-Part of [extapps](../README.md): `extapps unity_scripts`, or tentacle's Scene menu in Maya and Blender, where a script
+Part of [extapps](../../README.md): `extapps unity_scripts`, or tentacle's Scene menu in Maya and Blender, where a script
 that takes an asset can be given the **Current Scene**: the Scope exported by that host's Scene Exporter, as a fresh
 Scene Exporter panel would export it, and copied into the project.
 
@@ -33,9 +33,9 @@ Scene Exporter panel would export it, and copied into the project.
 - **A script compiles once per project.** It reads its rows' values by key at run time; nothing is substituted into
   its source.
 
-## Reference
+## How it behaves
 
-### Set up a project (once)
+**Setting up a project**, once:
 
 1. Set the **Unity Project** field to the folder holding `Assets/` and `ProjectSettings/`.
 2. From the field's menu, choose **Install / Update Connection**; **Remove Connection** there takes it out again,
@@ -45,7 +45,7 @@ Scene Exporter panel would export it, and copied into the project.
 With Unity closed, a Source is still copied into the project and imported when it next opens; the script itself runs
 only while Unity is open.
 
-### The built-in scripts
+**The built-in scripts:**
 
 | Script | Takes | What it does |
 |---|---|---|
@@ -53,7 +53,15 @@ only while Unity is open.
 | **Make Prefab** | a model file or the scene | Imports it and saves a prefab variant in `Assets/<Prefab Folder>`, which follows the model; one already there is kept, with your overrides. |
 | **Reimport Folder** | nothing | Reimports everything under `Assets/<subfolder>`. |
 
-### A script of your own
+**When something goes wrong:**
+
+- **"Unity did not compile the script in time"**: another script in the project does not compile (Unity compiles
+  nothing while one fails), or the editor's **Auto Refresh** is off (Preferences ▸ Asset Pipeline).
+- **"open the project in Unity"**: no editor is serving the project; open it, or resume a paused connection.
+- **A Scene Exporter check fails** while sending the scene: the panel asks the Scene Exporter's own question
+  (Override All, Override, or Cancel).
+
+## Scripting
 
 **Copy to My Scripts** (the script list's menu) copies the selected script into `<your config folder>/scripts/unity`
 to edit; yours then runs in its place, and a new `.cs` file there shows after **Refresh Templates**. A script is one C#
@@ -92,10 +100,7 @@ public static class TagSelection
 - **`ScriptHost`**, what the built-ins use: `LoadModel`, `Instances`, `Place` (one undo step), `Show`, `SaveVariant`,
   `EnsureFolder`, `AssetsFolder`. Record what you change (`Undo.RecordObject`, `Undo.RegisterCreatedObjectUndo`).
 
-### When something goes wrong
+## Links
 
-- **"Unity did not compile the script in time"**: another script in the project does not compile (Unity compiles
-  nothing while one fails), or the editor's **Auto Refresh** is off (Preferences ▸ Asset Pipeline).
-- **"open the project in Unity"**: no editor is serving the project; open it, or resume a paused connection.
-- **A Scene Exporter check fails** while sending the scene: the panel asks the Scene Exporter's own question
-  (Override All, Override, or Cancel).
+- [Scene Exporter](https://github.com/m3trik/tentacle/blob/main/docs/tools/scene_exporter.md), which exports the
+  **Current Scene** a script is given.

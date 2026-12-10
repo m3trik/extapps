@@ -1,6 +1,6 @@
 # Map Compositor
 
-![Two texture sets on one UV layout merged into one set, map type by map type](images/map_compositor.gif)
+![Two texture sets on one UV layout merged into one set, map type by map type](../images/map_compositor.gif)
 
 <!-- help:compositor -->
 <!-- Generated from the panel's HELP_SPEC by m3trik/scripts/sync_tool_help.py: change the panel, never this block. -->
@@ -14,7 +14,7 @@ Merge several texture sets that share one UV layout into one set, map type by ma
 > From Substance Painter: export with the **Document channels** template and **Dilation + transparent** padding (or Dilation + default background color).
 <!-- /help:compositor -->
 
-Part of [extapps](../README.md): `extapps compositor`.
+Part of [extapps](../../README.md): `extapps compositor`.
 
 ## What sets it apart
 
@@ -28,7 +28,14 @@ Part of [extapps](../README.md): `extapps compositor`.
   so the dark outline many exporters leave around masked content does not reach the result. On a color map whose
   soft edges are meant (feathered foliage), blend those upstream: the edge color is flattened.
 
-## Reference
+## Scripting
 
-- The engine: pythontk's `MapCompositor` (`api.describe`, or `help()`); the map types it sorts by filename suffix
-  are its `MapFactory` types (`ptk.MapFactory`).
+```python
+import pythontk as ptk
+
+maps = ptk.MapFactory.sort_images_by_type(ptk.get_images("D:/painter_export"))
+result = ptk.MapCompositor().process_batch(maps, "D:/combined", "crate")  # crate_Base_Color.png, ...
+```
+
+The map types it sorts by are `ptk.MapFactory`'s, read from each file name's suffix; `api.describe` gives every
+call.

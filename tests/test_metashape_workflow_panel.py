@@ -65,7 +65,7 @@ class TestMetashapeWorkflowLoads(unittest.TestCase):
         the browser instead)."""
         self.app.processEvents()
         url = self.slots.DOCS_URL
-        self.assertTrue(url.endswith("docs/metashape_workflow.md"), url)
+        self.assertTrue(url.endswith("docs/tools/metashape_workflow.md"), url)
         html = self.ui.txt000.toHtml()
         self.assertIn(f'href="{url}"', html)
         self.assertIn(self.slots.DOCS_LABEL, self.ui.txt000.toPlainText())

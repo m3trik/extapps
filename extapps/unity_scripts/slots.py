@@ -102,7 +102,7 @@ class UnityScriptsSlots(ParamPanelSlots):
         ),
     )
 
-    DOCS_URL = DOCS_BASE_URL + "docs/unity_scripts.md"
+    DOCS_URL = DOCS_BASE_URL + "docs/tools/unity_scripts.md"
     DOCS_LABEL = "The Unity Scripts guide"
 
     HELP_SPEC = {

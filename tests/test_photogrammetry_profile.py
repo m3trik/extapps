@@ -291,17 +291,23 @@ class PhotogrammetryProfileTest(unittest.TestCase):
 
     def test_no_personal_literals_in_shipped_source(self):
         # Lock the scrub: NOTHING shipped under photogrammetry/ (every .py module
-        # AND the TUNING.md doc) may carry a machine / site / project-specific
-        # literal. Scans the whole tree so a new module or doc can't quietly
-        # reintroduce one (this is a public repo).
+        # and .md doc), nor its tuning guide, may carry a machine / site /
+        # project-specific literal. Scans the whole tree so a new module or doc
+        # can't quietly reintroduce one (this is a public repo).
         import extapps
-        pg = os.path.join(os.path.dirname(os.path.abspath(extapps.__file__)),
-                          "photogrammetry")
+        pkg = os.path.dirname(os.path.abspath(extapps.__file__))
+        pg = os.path.join(pkg, "photogrammetry")
+        guide = os.path.join(os.path.dirname(pkg), "docs", "reference",
+                             "photogrammetry_tuning.md")
         forbidden = (
             "O:/Cloud", "O:\\Cloud", "M:/photogrammetry", "M:\\photogrammetry",
             "M:/tools", "M:\\tools", "m3trik", "razer15", "Nextcloud", "Dropbox",
             "ComfyUI", "welding", "welded",
         )
+        with open(guide, "r", encoding="utf-8") as fh:
+            text = fh.read()
+        for bad in forbidden:
+            self.assertNotIn(bad, text, f"personal literal {bad!r} leaked into the tuning guide")
         scanned = 0
         for root, _dirs, files in os.walk(pg):
             if "__pycache__" in root:

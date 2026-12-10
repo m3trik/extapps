@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026
+- **2026-12-10 -- 0.13.0: the WebXR Preview takes a USD file, the Mesh Converter's GLB states an FBX's lights as glTF means them, and the RealityCapture spellings are gone (`pyproject.toml`, `extapps/__init__.py`).** On pythontk 0.31.0, the floor they need: an older one offers no USD file and writes the lights as before.
 - **2026-12-09 -- Fixed: the Toolbag scripts wire no material where two Toolbag materials answer its name alike (`ToolbagHelpers.find_material`, `marmoset_scripts/_toolbag_helpers.py`, vendored from mayatk).** It took the first; it now logs a SKIP naming both.
   - Tests: `tests/test_toolbag_helpers.py` `TestFindMaterialNeverGuesses.test_a_tie_wires_neither_and_says_so` (red first).
 - **2026-12-09 -- Docs: the front page lists each app in one line, and the usage guide becomes the user guide (`README.md`, `docs/README.md` moved to `docs/USER_GUIDE.md`).** The front page is a quick about, the apps one line each under a heading per kind, the install commands and its links, with the ecosystem map at the bottom. The user guide drops its app table (the front page owns the list) and holds updating, shortcuts, opening an app from code and troubleshooting. The test badge is stamped on the front page alone (`tests/run_tests.py` `READMES`).

@@ -111,7 +111,7 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         ],
         "notes": ["Grays stay as they are: a pixel below <b>Keep grays below</b> (the header) keeps its color."],
     }
-    DOCS_URL = DOCS_BASE_URL + "docs/color_swap.md"
+    DOCS_URL = DOCS_BASE_URL + "docs/tools/color_swap.md"
 
     tips = _ColorSwapSlotsInternal._tips()
 

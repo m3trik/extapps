@@ -108,7 +108,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
         ],
     }
 
-    DOCS_URL = DOCS_BASE_URL + "docs/look_match.md"
+    DOCS_URL = DOCS_BASE_URL + "docs/tools/look_match.md"
 
     #: One letter where a column is a tick (its header tooltip says what): the
     #: names need the width.

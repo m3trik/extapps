@@ -916,7 +916,7 @@ class RealityScanWorkflow(
         as a mesh-island *triangle* floor; historic RealityCapture CLI docs
         describe it as the minimal *camera count per alignment component*.
         Verify against a live RealityScan A/B before leaning on this stage for
-        floater cleanup (see TUNING.md).
+        floater cleanup (see the tuning guide).
         """
         self._notify("clean_mesh", 0.0)
         with self.qc.stage("clean_mesh") as st:

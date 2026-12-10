@@ -105,9 +105,9 @@ class MetashapeWorkflowSlots(FramesSourceMixin, PhotogrammetryPanelSlots):
     )
 
     # Metashape has a full page of its own (install, GUI controls, two-stage
-    # runs, presets, API) that links on to the shared TUNING.md, so it
-    # overrides the base's TUNING.md link.
-    DOCS_URL = DOCS_BASE_URL + "docs/metashape_workflow.md"
+    # runs, presets, API) that links on to the shared tuning guide, so it
+    # overrides the base's link.
+    DOCS_URL = DOCS_BASE_URL + "docs/tools/metashape_workflow.md"
     DOCS_LABEL = "The Metashape Workflow guide"
 
     # ------------------------------------------------------------------ hooks

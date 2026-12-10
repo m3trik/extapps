@@ -11,7 +11,7 @@ Usage:
 
 Why this exists at all, given CI already runs ``pytest test``: CI proves the
 suite green but publishes nothing, and ``pythontk.StatusBadge`` — the documented
-single writer for the ecosystem badge (m3trik/docs/TEST_BADGE_STANDARD.md) —
+single writer for the ecosystem badge (m3trik/docs/design/TEST_BADGE_STANDARD.md) —
 needs a caller. extapps was the only ecosystem-set package with no badge, so a
 reader comparing it against its siblings read "no tests" over 600 of them.
 
@@ -59,7 +59,7 @@ class _ExtappsTestRunnerInternal:
         """A pytest plugin that tallies cases the way the badge standard counts.
 
         Counts **individual test cases**, skips excluded from ``passed``
-        (m3trik/docs/TEST_BADGE_STANDARD.md). ``pytest-subtests`` emits an extra
+        (m3trik/docs/design/TEST_BADGE_STANDARD.md). ``pytest-subtests`` emits an extra
         report per subtest, tagged with a ``context``; those are filtered out so
         this tally matches what ``pytest test`` prints as its own totals rather
         than silently inflating the badge by the subtest count.

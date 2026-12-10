@@ -58,7 +58,7 @@ def main(argv=None) -> int:
                      help="Opt-in run template from the shared preset store. Lays "
                           "its SuGaR knobs (regularization, refinement_time, "
                           "surface_level, high_poly) over the defaults; explicit "
-                          "flags still win. See TUNING.md.")
+                          "flags still win. See the tuning guide.")
     preargs, _ = pre.parse_known_args(argv)
     if preargs.init_profile:
         ready = Profile.init_user_profile(preargs.profile)

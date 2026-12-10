@@ -11,7 +11,7 @@ flags.
 RealityScan's automation surface is deliberately thin: its strongest noise levers
 (image/depth downscale, depth-map filtering, a tight reconstruction region,
 masking) are GUI / per-project-Settings only and can't be reached from the CLI
-(see TUNING.md). So the panel exposes only RealityScan's CLI-reachable knobs — the quality
+(see the tuning guide). So the panel exposes only RealityScan's CLI-reachable knobs — the quality
 tier, the mesh-cleanup floor + simplify target — plus the shared input
 pre-processing (curate + equalize), which runs before RealityScan in the panel's own
 Python.

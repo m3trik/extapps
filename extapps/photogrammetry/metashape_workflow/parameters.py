@@ -156,7 +156,7 @@ PARAMS.update(
             maximum=400000,
             tooltip="Max detected feature points per photo (matchPhotos keypoint "
             "limit). 60000 is the verified robust-alignment baseline "
-            "(TUNING.md); Metashape's stock 40000 under-aligns low-texture "
+            "(the tuning guide); Metashape's stock 40000 under-aligns low-texture "
             "/ specular surfaces. Maps to --keypoint-limit.",
         ),
         "tiepoint_limit": AttributeSpec(

@@ -55,7 +55,7 @@ class RealityscanWorkflowSlots(FramesSourceMixin, PhotogrammetryPanelSlots):
         ],
         "notes": [
             "The rows are RealityScan's command-line knobs (quality, component floor, simplify) and the shared "
-            "pre-processing; its strongest noise levers are its own GUI settings (TUNING.md).",
+            "pre-processing; its strongest noise levers are its own GUI settings (the tuning guide).",
             "Needs RealityScan (found, $REALITYSCAN_EXE or the profile's apps.realityscan_exe). Deliverables "
             "publish to the synced output root.",
             "Headless: start RealityScan, sign in and enable <b>Workflow ▸ Real-time Assistance</b> (its REST "

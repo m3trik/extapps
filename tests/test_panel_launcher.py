@@ -367,7 +367,7 @@ class TestDocsLinks(unittest.TestCase):
     """A panel over an engine documented here links that page (logged at open, a
     clickable anchor in the log pane). Each is a GitHub blob URL into this repo,
     so a doc rename fails here rather than 404-ing for users. RealityScan /
-    Brush inherit the photogrammetry base's TUNING.md link; Metashape and
+    Brush inherit the photogrammetry base's tuning-guide link; Metashape and
     Substance point at their own pages."""
 
     APPS = (

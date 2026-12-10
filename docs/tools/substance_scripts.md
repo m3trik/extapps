@@ -15,7 +15,7 @@ Run a Substance 3D Painter script, a built-in one or your own: each is a Python 
 > Unlike the Substance Bridge, no scene is exported: the mesh file is used as it is.
 <!-- /help:substance_scripts -->
 
-Part of [extapps](../README.md): `extapps substance_scripts`. The Maya and Blender **Substance Bridge** run the same
+Part of [extapps](../../README.md): `extapps substance_scripts`. The Maya and Blender **Substance Bridge** run the same
 scripts on the scene, through the same engine (`SubstanceEngine`, vendored byte-identical from mayatk with its
 Painter plugin, `substance_rpc`).
 
@@ -33,9 +33,30 @@ Painter plugin, `substance_rpc`).
 - **Safe where Painter is not.** New Project with Save When Done never saves over a file (Painter's own save replaces
   one without asking), and no save is made inside an undo entry, where it would hang Painter's next mesh reload.
 
-## Reference
+## How it behaves
 
-### A script
+**The built-in scripts:**
+
+| Script | Runs on | Does |
+|---|---|---|
+| New Project | a new project from the mesh | `project.create` with its mesh maps; never saves over an existing file |
+| Update Mesh | the project made from the mesh | reloads it, paint kept where UVs match |
+| Bake Lighting to Diffuse | a project | bakes AO (and curvature) and lays it over Base Color as layers, the AO read as data (a half darkens by a half); a re-run replaces its own layers |
+| Bake Mesh Maps | a project | the ticked mesh maps, every texture set |
+| Export Textures | a project | every texture set through an export preset to its Export Dir; fails when Painter writes nothing, and names its presets when the one asked for is missing (16f and 32f are float: exr, tif) |
+
+**Which Painter Auto picks:**
+
+- **New Project:** a Painter with no project open, else a new one.
+- **Update Mesh:** the Painter whose project was made from the mesh.
+- **A project script:** the Painter holding the Project row's `.spp`, else one with none open (which opens it), else a
+  new one; with no Project named, the one Painter holding a project (several: you pick; none: nothing runs).
+
+A Painter the panel launches loads the plugin from a launch root (`SUBSTANCE_PAINTER_PLUGINS_PATH`) and touches nothing
+of yours; a send never installs the plugin. The plugin's server takes only local, token-bearing requests and refuses
+any a web page could send.
+
+## Scripting
 
 ```python
 """Bake Lighting to Diffuse: AO baked and laid over Base Color."""
@@ -52,28 +73,7 @@ offers `args.report(line)`, `args.progress(f, text)`, `args.check_cancel()` and 
 Painter is idle again, `undo=False` for one that reads the computed stack or saves (an export, a save after a bake).
 Your scripts live in `ptk.ScriptTemplate.user_dir("substance")`; a failing one logs its own traceback.
 
-### The built-in scripts
-
-| Script | Runs on | Does |
-|---|---|---|
-| New Project | a new project from the mesh | `project.create` with its mesh maps; never saves over an existing file |
-| Update Mesh | the project made from the mesh | reloads it, paint kept where UVs match |
-| Bake Lighting to Diffuse | a project | bakes AO (and curvature) and lays it over Base Color as layers, the AO read as data (a half darkens by a half); a re-run replaces its own layers |
-| Bake Mesh Maps | a project | the ticked mesh maps, every texture set |
-| Export Textures | a project | every texture set through an export preset to its Export Dir; fails when Painter writes nothing, and names its presets when the one asked for is missing (16f and 32f are float: exr, tif) |
-
-### Which Painter Auto picks
-
-- **New Project:** a Painter with no project open, else a new one.
-- **Update Mesh:** the Painter whose project was made from the mesh.
-- **A project script:** the Painter holding the Project row's `.spp`, else one with none open (which opens it), else a
-  new one; with no Project named, the one Painter holding a project (several: you pick; none: nothing runs).
-
-A Painter the panel launches loads the plugin from a launch root (`SUBSTANCE_PAINTER_PLUGINS_PATH`) and touches nothing
-of yours; a send never installs the plugin. The plugin's server takes only local, token-bearing requests and refuses
-any a web page could send.
-
-### From code
+From code:
 
 ```python
 from extapps import SubstanceScripts
@@ -83,3 +83,8 @@ result = engine.send(mesh="C:/meshes/crate.fbx", template="new_project",
                      params={"PAINTER_PROJECT": "C:/projects/crate.spp", "PAINTER_SAVE": True})
 status = engine.wait(result)   # {"state": "done", "report": [...], ...}
 ```
+
+## Links
+
+- [Scene Exporter](https://github.com/m3trik/tentacle/blob/main/docs/tools/scene_exporter.md), whose export the
+  Maya and Blender Substance Bridge send to Painter.

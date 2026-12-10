@@ -11,6 +11,8 @@ extapps compositor                  # one app (python -m extapps compositor work
 extapps --shortcut desktop          # a desktop shortcut (start_menu: the Start menu)
 ```
 
+## Opening an app
+
 The browser lists every app: search, filter by tag, and double-click to open one. The command opens no console window, and quits once its last window is closed or hidden.
 
 ## Updating and removing
@@ -47,5 +49,5 @@ python -c "from extapps.texture_maps.compositor import CompositorUI; CompositorU
 ## Links
 
 - **[extapps](https://github.com/m3trik/extapps#readme)**: every app and what it does.
-- **[Photogrammetry tuning](https://github.com/m3trik/extapps/blob/main/extapps/photogrammetry/TUNING.md)**: the per-engine presets the photogrammetry workflows run.
+- **[Photogrammetry tuning](https://github.com/m3trik/extapps/blob/main/docs/reference/photogrammetry_tuning.md)**: the per-engine presets the photogrammetry workflows run.
 - **[Contributing](https://github.com/m3trik/extapps/blob/main/AGENTS.md)**: setup, tests and conventions.

@@ -1,6 +1,6 @@
 # Color Swap
 
-![The key tag's green picked on the tools' map and moved to orange, every scratch and shade kept](images/color_swap.gif)
+![The key tag's green picked on the tools' map and moved to orange, every scratch and shade kept](../images/color_swap.gif)
 
 <!-- help:color_swap -->
 <!-- Generated from the panel's HELP_SPEC by m3trik/scripts/sync_tool_help.py: change the panel, never this block. -->
@@ -15,7 +15,7 @@ Recolor a base color map by color pairs, its texture kept.
 > Grays stay as they are: a pixel below **Keep grays below** (the header) keeps its color.
 <!-- /help:color_swap -->
 
-Part of [extapps](../README.md): `extapps color_swap`, or **Materials ▸ Tools ▸ Texture Maps (files) ▸ Color Swap**
+Part of [extapps](../../README.md): `extapps color_swap`, or **Materials ▸ Tools ▸ Texture Maps (files) ▸ Color Swap**
 in Maya and Blender.
 
 ## What sets it apart
@@ -31,7 +31,17 @@ in Maya and Blender.
   color maps, and **Use the Result in the Scene** points every texture that read the source at the saved result, in
   one undo step.
 
-## Reference
+## Scripting
 
-- The engine: pythontk's `ImgUtils.swap_colors` (`api.describe`, or `help()`); the app runs its two halves itself,
-  measuring with `swap_bands` and applying with `swap_hues`, so the preview and Save share one measure.
+```python
+import pythontk as ptk
+
+image, bands = ptk.ImgUtils.swap_colors(
+    "tools_BaseColor.png", [{"from": "#2E7D32", "to": "#F57C00"}]  # or (r, g, b) in 0-255
+)
+image.save("tools_BaseColor_orange.png")
+```
+
+A pair's `width` is its hue band's half-width in degrees (30 by default). The app measures with
+`ImgUtils.swap_bands` on its preview and applies with `ImgUtils.swap_hues` on the full map, so the preview and
+Save share one measure; `api.describe` gives every call.

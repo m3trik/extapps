@@ -14,12 +14,11 @@ overlap) are no-ops here so a UI that drives both engines can present the
 same surface without engine-specific branches.
 """
 import functools
-import logging
 import os
 import xml.etree.ElementTree as ET
 from typing import Any, Callable, Dict, List, Optional, Sequence, Union
 
-from pythontk import AppLauncher, AppSpec, Deprecation, ImgUtils, QcGate
+from pythontk import AppLauncher, AppSpec, ImgUtils, QcGate
 
 from .._workflow_engine import WorkflowEngine
 from ..profile import Profile
@@ -61,16 +60,6 @@ APP = AppSpec(
 #: Looked up only after the install scan: an install dir outranks whatever
 #: PATH (or the App Paths registry) happens to name.
 _EXE_NAMES = ("RealityScan.exe", "RealityCapture.exe")
-#: RealityCapture is RealityScan since 2.0: each variable's name before that,
-#: read (with a warning) while only it is set, until ``RETIRE_IN``.
-FORMER_ENV = {
-    "REALITYSCAN_EXE": "RC_EXE",
-    "REALITYSCAN_RSNODE": "RC_RSNODE",
-    "REALITYSCAN_RSNODE_URL": "RC_RSNODE_URL",
-}
-#: The release the RealityCapture spellings (variables, methods, keywords) go in.
-RETIRE_IN = "0.11.0"
-_RENAMED_ON = "2026-11-08"
 
 
 # Acceptance-gate defaults. RealityScan's report metric names differ from Metashape's;
@@ -120,26 +109,6 @@ class _RealityScanWorkflowInternal:
         except Exception:
             return "unknown"
 
-    @staticmethod
-    def env_name(name: str) -> str:
-        """The variable to read for *name*: its former RealityCapture name
-        (:data:`FORMER_ENV`) while only that one is set, said once, else *name*.
-        Set at all is what counts, so ``RC_EXE=`` still forces mock mode."""
-        former = FORMER_ENV.get(name)
-        if name in os.environ or not former or former not in os.environ:
-            return name
-        if former not in _RealityScanWorkflowInternal._warned_env:
-            _RealityScanWorkflowInternal._warned_env.add(former)
-            logging.getLogger(__name__).warning(
-                "%s is RealityCapture's name, read until extapps %s: set %s instead.",
-                former,
-                RETIRE_IN,
-                name,
-            )
-        return former
-
-    _warned_env: set = set()
-
 
 # ---------------------------------------------------------------------------
 # Workflow
@@ -176,35 +145,11 @@ class RealityScanWorkflow(
             return next(filter(None, map(AppLauncher.find_app, _EXE_NAMES)), None)
 
         return Profile.resolve_app(
-            RealityScanWorkflow.env_name("REALITYSCAN_EXE"),
+            "REALITYSCAN_EXE",
             "realityscan_exe",
             spec=APP,
             fallbacks=(_on_path,),
         )
-
-    @staticmethod
-    @Deprecation.symbol(
-        "RealityScanWorkflow.find_realityscan_exe", remove_in=RETIRE_IN, since=_RENAMED_ON
-    )
-    def find_realitycapture_exe() -> Optional[str]:
-        """Renamed :meth:`find_realityscan_exe` (RealityCapture is RealityScan since 2.0)."""
-        return RealityScanWorkflow.find_realityscan_exe()
-
-    @staticmethod
-    @Deprecation.symbol(
-        "RealityScanWorkflow.is_realityscan_available", remove_in=RETIRE_IN, since=_RENAMED_ON
-    )
-    def is_realitycapture_available() -> bool:
-        """Renamed :meth:`is_realityscan_available`."""
-        return RealityScanWorkflow.is_realityscan_available()
-
-    @staticmethod
-    @Deprecation.symbol(
-        "RealityScanWorkflow.get_realityscan_version", remove_in=RETIRE_IN, since=_RENAMED_ON
-    )
-    def get_realitycapture_version() -> str:
-        """Renamed :meth:`get_realityscan_version`."""
-        return RealityScanWorkflow.get_realityscan_version()
 
     @staticmethod
     def is_realityscan_available() -> bool:
@@ -237,8 +182,6 @@ class RealityScanWorkflow(
 
     PROJECT_EXT = "rcproj"
 
-    @Deprecation.parameter("rc_exe", new="realityscan_exe", remove_in=RETIRE_IN, since=_RENAMED_ON)
-    @Deprecation.parameter("rc_timeout_sec", new="timeout_sec", remove_in=RETIRE_IN, since=_RENAMED_ON)
     def __init__(
         self,
         project_path: str = "./realityscan_project",
@@ -294,11 +237,11 @@ class RealityScanWorkflow(
         # (drives headlessly from any session), else the CLI launcher (which
         # handles interactive vs. PsExec-into-console + RealityScan's Epic gate).
         if use_rsnode is None:
-            _env = os.environ.get(self.env_name("REALITYSCAN_RSNODE"))
+            _env = os.environ.get("REALITYSCAN_RSNODE")
             if _env is not None:
                 use_rsnode = _env.strip().lower() not in ("", "0", "false", "no")
         self._use_rsnode = use_rsnode
-        self._rsnode_url = rsnode_url or os.environ.get(self.env_name("REALITYSCAN_RSNODE_URL"))
+        self._rsnode_url = rsnode_url or os.environ.get("REALITYSCAN_RSNODE_URL")
 
         # Mock only with NOTHING to drive: a forced RSNode needs no local exe --
         # it is how a host without RealityScan (Linux; it is Windows-only)

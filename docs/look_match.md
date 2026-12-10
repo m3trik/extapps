@@ -11,7 +11,7 @@ Match a scene's lighting to a reference image, by eye and region by region, from
 4. **Render in WebXR** shows the real viewer, highlights included; **Save to Rig Library** hands the mix to Maya.
 <!-- /help:look_match -->
 
-Part of [extapps](README.md): `extapps look_match`. A mix saved to the rig library is applied, built and baked in
+Part of [extapps](../README.md): `extapps look_match`. A mix saved to the rig library is applied, built and baked in
 Maya's **Light Rigs** panel.
 
 ## What sets it apart

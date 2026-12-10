@@ -5,7 +5,7 @@
 <!-- help:webxr_preview -->
 <!-- Generated from the panel's HELP_SPEC by m3trik/scripts/sync_tool_help.py: change the panel, never this block. -->
 
-Publish a model to a live browser page and keep pushing: an open tab, a PC-tethered headset's too, swaps to each new version with no reload. On its own it previews **FBX** and **GLB** files; opened from Maya or Blender it pushes the scene too.
+Publish a model to a live browser page and keep pushing: an open tab, a PC-tethered headset's too, swaps to each new version with no reload. On its own it previews **FBX**, **GLB** and **USD** files; opened from Maya or Blender it pushes the scene too.
 
 1. Choose the **Source Files**, or from Maya or Blender a **Source**: Selected, Entire Scene or Visible Only.
 2. Click **Push to Preview**: a tab opens the first time; after that, push and look up.
@@ -20,7 +20,7 @@ Publish a model to a live browser page and keep pushing: an open tab, a PC-tethe
 > Closed the tab? **Open Preview Page** in the header menu brings it back.
 <!-- /help:webxr_preview -->
 
-Part of [extapps](README.md): `extapps webxr_preview`, or tentacle's Rendering menu (**WebXR Preview**) in Maya and
+Part of [extapps](../README.md): `extapps webxr_preview`, or tentacle's Rendering menu (**WebXR Preview**) in Maya and
 Blender, where it can push the scene.
 
 ## What sets it apart

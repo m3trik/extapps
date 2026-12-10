@@ -340,9 +340,8 @@ def main(argv=None) -> int:
                         "8192). NOTE: RealityScan's bake size is GUI/settings-controlled, "
                         "not CLI — this is RECORDED in QC but not applied; set it "
                         "once in RealityScan's texturing settings (it persists).")
-    p.add_argument("--realityscan-exe", "--rc-exe", dest="realityscan_exe", default=None,
-                   help="Override the RealityScan.exe path (--rc-exe: its "
-                        "RealityCapture name, read until extapps 0.11.0). "
+    p.add_argument("--realityscan-exe", dest="realityscan_exe", default=None,
+                   help="Override the RealityScan.exe path. "
                         "Default: REALITYSCAN_EXE env or standard install.")
     p.add_argument("--rsnode", choices=("auto", "on", "off"), default="auto",
                    help="RSNode REST transport (drives a running, signed-in "

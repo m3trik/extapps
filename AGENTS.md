@@ -6,7 +6,7 @@ Shared rules (packs; Claude Code loads them, other agents read them first): [doc
 
 **Role**: The standalone product: the host-free content-pipeline apps, each app's engine, panel (`.ui`) and Slots class together, on pythontk and uitk alone. Each is a uitk external app (`uitk.external_apps.in_process` entry points); tentacle's DCC menus open one BY NAME through uitk's `ExternalAppHandler`. Nothing imports extapps.
 
-**Nav**: [← root](../AGENTS.md) · [docs](docs/README.md) · **Deps**: [pythontk](../pythontk/AGENTS.md) · [uitk](../uitk/AGENTS.md) · **Opened by**: [tentacle](../tentacle/AGENTS.md) (by name, never an import)
+**Nav**: [← root](../AGENTS.md) · [user guide](docs/USER_GUIDE.md) · **Deps**: [pythontk](../pythontk/AGENTS.md) · [uitk](../uitk/AGENTS.md) · **Opened by**: [tentacle](../tentacle/AGENTS.md) (by name, never an import)
 
 ## API surface
 
@@ -58,7 +58,7 @@ ops and `run_combined`. The root re-exports every app's UI + Slots pair
 
 `python -m extapps [app]` (or the `extapps` gui-script); `--shortcut
 desktop|start_menu` writes a launcher. `__main__.py` only declares `HUB` (a
-`uitk.ExternalAppHub`). Usage: [docs](docs/README.md#launch-standalone). In Maya
+`uitk.ExternalAppHub`). Usage: [user guide](docs/USER_GUIDE.md#quick-start). In Maya
 and Blender, tentacle's menus open the apps by name. After editing
 `pyproject.toml` entry points, refresh an editable install's metadata
 (`pip install -e .`) so `ExternalAppHandler` reads the new table.

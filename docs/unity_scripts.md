@@ -14,7 +14,7 @@ Run built-in and your own C# editor scripts in a Unity project, each script's se
 > With Unity closed, a Source is still copied in. **Tools ▸ M3trik Scripts ▸ Pause** stops the connection.
 <!-- /help:unity_scripts -->
 
-Part of [extapps](README.md): `extapps unity_scripts`, or tentacle's Scene menu in Maya and Blender, where a script
+Part of [extapps](../README.md): `extapps unity_scripts`, or tentacle's Scene menu in Maya and Blender, where a script
 that takes an asset can be given the **Current Scene**: the Scope exported by that host's Scene Exporter, as a fresh
 Scene Exporter panel would export it, and copied into the project.
 

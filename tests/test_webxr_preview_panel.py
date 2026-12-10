@@ -357,9 +357,10 @@ class TestGlbRowsMirrorTheExporter(_PanelTestCase):
                 )
 
     def test_the_rows_default_to_the_exporters_defaults(self):
-        """Where the Scene Exporter starts each row (the off state), so a
-        fresh preview and a fresh export build the same texture pass. Pinned on
-        the registry, not a live panel -- a panel restores its last session."""
+        """Where a GLB made alone starts each row
+        (``ExportProfile.glb_defaults``: the Scene Exporter's off state, but
+        the container, the web's). Pinned on the registry, not a live panel --
+        a panel restores its last session."""
         from extapps.webxr_preview import parameters as params
 
         exporter = ptk.ExportProfile.glb_defaults()
@@ -1019,13 +1020,12 @@ class TestPushWiring(_PanelTestCase):
         self.assertEqual(self.sent, [])  # nothing was chosen, so nothing pushed
 
     def test_the_row_offers_the_types_the_bridge_accepts(self):
-        # A dialog that lets you pick a .obj only moves the refusal later.
-        from extapps.webxr_preview import parameters as params
-
+        # A dialog that lets you pick a .obj only moves the refusal later, and
+        # one that hides a .usdz keeps a delivery out.
         file_types = self._browse_option()._file_types
-        for pattern in params.SOURCE_FILE_TYPES:
-            with self.subTest(pattern=pattern):
-                self.assertIn(pattern, file_types)
+        for extension in ptk.FilePreviewBridge.SOURCE_EXTENSIONS:
+            with self.subTest(extension=extension):
+                self.assertIn(f"*{extension}", file_types)
 
     def test_a_chosen_file_does_not_prompt_again(self):
         self.slots.set_source_file(self.glb)

@@ -102,6 +102,24 @@ class TestWireMaterialsNullTexturePath(unittest.TestCase):
         self.assertIs(tex_obj.sRGB, False)  # normal maps load Linear
 
 
+class TestFindMaterialNeverGuesses(unittest.TestCase):
+    """Two Toolbag materials answering one manifest name alike: the first
+    was wired, silently (BACKLOG 2026-12-04). A tie wires neither, and the
+    log names both, as a warning; one candidate is still found."""
+
+    def test_a_tie_wires_neither_and_says_so(self):
+        mats = [_FakeMat("Steel_ncl1_1"), _FakeMat("Steel_ncl1_2")]
+        with mock.patch.object(tbh.ToolbagHelpers, "log") as log:
+            self.assertIsNone(tbh.ToolbagHelpers.find_material("Steel", mats))
+        logged = " ".join(str(c.args[0]) for c in log.call_args_list)
+        self.assertIn("Steel_ncl1_2", logged)
+        from extapps.marmoset_scripts.toolbag_log import ToolbagLog
+
+        level, _ = ToolbagLog.classify_log_line(logged)
+        self.assertEqual(level, "warning")
+        self.assertIs(tbh.ToolbagHelpers.find_material("Steel", mats[:1]), mats[0])
+
+
 class TestWireMaterialsWithoutAManifest(unittest.TestCase):
     """No manifest is the standalone panel's normal case, not a fault.
 

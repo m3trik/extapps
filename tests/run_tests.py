@@ -47,9 +47,9 @@ import pythontk as ptk
 from pythontk.core_utils.status_badge import StatusBadge
 
 TEST_DIR = Path(__file__).resolve().parent
-#: Both pages that carry the badge -- the front page (pyproject's ``readme``)
-#: and the usage guide -- show one count (TEST_BADGE_STANDARD).
-READMES = (TEST_DIR.parent / "README.md", TEST_DIR.parent / "docs" / "README.md")
+#: The page that carries the badge: the front page (pyproject's ``readme``).
+#: The user guide (``docs/USER_GUIDE.md``) carries none.
+READMES = (TEST_DIR.parent / "README.md",)
 
 
 class _ExtappsTestRunnerInternal:

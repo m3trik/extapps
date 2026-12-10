@@ -43,13 +43,8 @@ class RealityScanRunner(PyModuleRunner):
 
     @staticmethod
     def _remote_node_configured() -> bool:
-        from ._realityscan_workflow import RealityScanWorkflow
-
-        env = RealityScanWorkflow.env_name
-        flag = os.environ.get(env("REALITYSCAN_RSNODE"), "").strip().lower()
-        return flag not in ("", "0", "false", "no") and bool(
-            os.environ.get(env("REALITYSCAN_RSNODE_URL"))
-        )
+        flag = os.environ.get("REALITYSCAN_RSNODE", "").strip().lower()
+        return flag not in ("", "0", "false", "no") and bool(os.environ.get("REALITYSCAN_RSNODE_URL"))
 
     def _unavailable_message(self) -> str:
         return (

@@ -120,9 +120,13 @@ classifiers = [
 # pythontk 0.29.0: the Mesh Converter keeps a file's lights through
 # `MeshConvert.fbx_to_glb(strip_lights=False)`, a keyword 0.28.0 does not take
 # (TypeError on every conversion).
+# pythontk 0.31.0: the WebXR Preview's Source Files row offers what
+# `FilePreviewBridge.SOURCE_EXTENSIONS` lists, USD only from there, and the
+# Mesh Converter's GLB states the FBX's lights as glTF means them; an older
+# pythontk offers no USD file and writes the lights as before, unasked.
 # No host and no tentacle: extapps is a product nothing imports, and it imports
 # neither (tests/test_imports.py).
-dependencies = ["pythontk>=0.29.0", "uitk>=1.13.0", "qtpy"]
+dependencies = ["pythontk>=0.31.0", "uitk>=1.13.0", "qtpy"]
 
 # mesh pulls pythontk's PyMeshLab extra: it backs only the photogrammetry
 # mesh stages (measure / refine / bake via pythontk.MeshOps). Without it the

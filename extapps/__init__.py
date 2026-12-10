@@ -15,7 +15,7 @@ Hosts (tentacle's menus in Maya and Blender) open an app BY NAME through uitk's
 from pythontk.core_utils.module_resolver import bootstrap_package
 
 __package__ = "extapps"
-__version__ = "0.12.3"
+__version__ = "0.13.0"
 
 # Base of every panel's "detailed docs" link (``ParamPanelSlots.DOCS_URL`` on
 # the bridge panels, the compositor's intro, Substance's startup line): the
@@ -98,6 +98,11 @@ MOVED_NAMES = {
     # Every panel's help card is declared once, as data on its Slots class
     # (HELP_SPEC, DOCS_URL), where the photogrammetry panels built theirs in a
     # method and Look Match kept its link at module level.
+    # RealityCapture's spellings, read with a warning until 0.11.0 (2026-12-08):
+    # a former variable is no longer read, so nothing is left to name them.
+    "FORMER_ENV": ("removed: set REALITYSCAN_EXE, REALITYSCAN_RSNODE, REALITYSCAN_RSNODE_URL", "0.13.0"),
+    "RETIRE_IN": ("removed: the RealityCapture spellings are gone", "0.13.0"),
+    "RealityScanWorkflow.env_name": ("removed: read the REALITYSCAN_* variable itself", "0.13.0"),
     "look_match.DOCS_URL": ("extapps.LookMatchSlots.DOCS_URL", "0.12.0"),
     "GaussianSplatWorkflowSlots.help_spec": ("extapps.GaussianSplatWorkflowSlots.HELP_SPEC", "0.12.0"),
     "MetashapeWorkflowSlots.help_spec": ("extapps.MetashapeWorkflowSlots.HELP_SPEC", "0.12.0"),

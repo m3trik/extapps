@@ -25,7 +25,7 @@ classifiers = [
 # holds them to every name the apps call.
 # No host and no tentacle: extapps is a product nothing imports, and it imports
 # neither (tests/test_imports.py).
-dependencies = ["pythontk>=0.31.0", "uitk>=1.13.0", "qtpy"]
+dependencies = ["pythontk>=0.31.1", "uitk>=1.14.4", "qtpy"]
 
 # mesh pulls pythontk's PyMeshLab extra: it backs only the photogrammetry
 # mesh stages (measure / refine / bake via pythontk.MeshOps). Without it the

@@ -13,23 +13,21 @@ Convert and optimize texture maps in batches: DirectX and OpenGL normals, smooth
 > **Optimize** sizes maps for an engine; its options' **Dry run** reports the result and writes nothing.
 <!-- /help:converter -->
 
-Part of [extapps](../../README.md): `extapps converter`, or tentacle's Materials menu in Maya and Blender, where
-**Scope** also offers the textures of what you have selected.
+Part of [extapps](../../README.md): `extapps converter`, or tentacle's Materials menu in Maya and Blender.
 
 ## What sets it apart
 
 - **Optimize works to a delivery target.** Pick glTF, Unity, Unreal or Godot and each map gets that engine's
   container, bit depth and size ceiling; a packed map meant for another engine is left out. Less critical maps
   (roughness, AO, masks) can drop to a fraction of the size.
-- **A dry run shows the real size.** Each map is encoded, and its size before and after reported to the console, with
-  nothing written.
+- **A dry run shows the real size.** Each map is encoded, and its size before and after reported to the console.
 - **It reads each map's type from its file name**, the selected files read together as sets, so a mixed selection
   converts only what the button is for.
 
 ## How it behaves
 
-- **Conversions are written beside the source.** Optimize can write to a folder: a bare name makes one beside each
-  texture, a full path collects the whole run in one place.
+- **Optimize can write to a folder**: a bare name makes one beside each texture, a full path collects the whole run
+  in one place.
 - **Originals are kept**: Optimize moves each to an `old` folder, which its options can rename or turn off.
 - **Nothing is lost to a name clash.** Where two maps would land on one file, the run stops before it starts and
   names them.

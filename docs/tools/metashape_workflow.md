@@ -18,8 +18,7 @@ Drive Agisoft Metashape photogrammetry headless from the local install — proje
 > Needs Agisoft Metashape installed (auto-discovered, or set $METASHAPE\_EXE). Presets are shared with the headless run\_combined --preset.
 <!-- /help:metashape_workflow -->
 
-Part of [extapps](../../README.md): `extapps metashape_workflow`, or tentacle's Materials menu in Maya and Blender. Runs
-against Metashape's Python API when it is licensed, and falls back to a print-only mock mode otherwise.
+Part of [extapps](../../README.md): `extapps metashape_workflow`, or tentacle's Materials menu in Maya and Blender.
 
 ## What sets it apart
 
@@ -35,7 +34,8 @@ against Metashape's Python API when it is licensed, and falls back to a print-on
 
 ## How it behaves
 
-- **A real run needs a licensed Metashape Pro**, or a reachable license server, and its Python module:
+- **A real run needs a licensed Metashape Pro**, or a reachable license server. The panel runs Metashape's own
+  Python; scripting from yours also needs its Python module:
   `pip install "https://download.agisoft.com/Metashape-2.2.1-cp37.cp38.cp39.cp310.cp311-none-win_amd64.whl"`.
   Frame extraction from video needs `opencv-python`.
 - **Quality** (`--quality`, `balanced` by default) sets align and depth downscale and the face count: `draft` 4 and

@@ -15,7 +15,7 @@ Recolor a base color map by color pairs, its texture kept.
 > Grays stay as they are: a pixel below **Keep grays below** (the header) keeps its color.
 <!-- /help:color_swap -->
 
-Part of [extapps](../../README.md): `extapps color_swap`, or **Materials ▸ Tools ▸ Texture Maps (files) ▸ Color Swap**
+Part of [extapps](../../README.md): `extapps color_swap`, or tentacle's Materials menu
 in Maya and Blender.
 
 ## What sets it apart

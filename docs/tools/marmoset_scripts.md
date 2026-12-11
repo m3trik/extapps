@@ -23,8 +23,7 @@ Part of [extapps](../../README.md): `extapps marmoset_scripts`. tentacle's
 
 - **Your scripts run beside the bundled ones.** One in **My Scripts** replaces the bundled script of its name, here
   and in the Maya and Blender bridges.
-- **A script's rows come from the script.** Each `__KEY__` it names becomes a row in the panel, filled in when it
-  runs.
+- **A script's rows come from the script**, filled in when it runs.
 
 ## How it behaves
 

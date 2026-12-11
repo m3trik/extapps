@@ -18,20 +18,18 @@ Run a Substance 3D Painter script, a built-in one or your own: each is a Python 
 <!-- /help:substance_scripts -->
 
 Part of [extapps](../../README.md): `extapps substance_scripts`. The Maya and Blender **Substance Bridge** run the same
-scripts on the scene, through the same engine (`SubstanceEngine`, vendored byte-identical from mayatk with its
-Painter plugin, `substance_rpc`).
+scripts on the scene, through the same engine and Painter plugin.
 
 ## What sets it apart
 
 - **A script is a Python file Painter runs as written.** Its header, read without running it, gives its description
-  and its rows; `args` hands it their values and its progress, cancel and report. Copy a built-in to edit it and yours
-  runs in its place, here and in both bridges.
+  and its rows; `args` hands it their values and its progress, cancel and report.
 - **Any number of Painters, each found by its record.** Every Painter running the plugin records its port, a token
   and the project it holds (pythontk's `RpcInstances`), never a fixed port. Auto runs a script where it belongs, and a
   run refuses a project that changed under it.
-- **Your Painter only by your hand.** *Install in Painter* adds the plugin, switched off from Painter's **Python**
-  menu, with **Pause scripts** in its own menu. A Painter you opened runs a script only on your Run and only when it
-  is not busy; its edits are in Painter's undo history, one entry per step, named for the script.
+- **Your Painter only by your hand.** The plugin is switched off from Painter's **Python** menu, and paused from its
+  own menu (**Pause scripts**). A Painter you opened runs a script only on your Run and when it is not busy, each step one
+  undo entry named for the script.
 - **Safe where Painter is not.** New Project with Save When Done never saves over a file (Painter's own save replaces
   one without asking), and no save is made inside an undo entry, where it would hang Painter's next mesh reload.
 

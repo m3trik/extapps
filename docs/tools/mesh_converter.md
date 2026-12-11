@@ -25,9 +25,7 @@ Part of [extapps](../../README.md): `extapps mesh_convert`, or tentacle's Scene 
 
 ## How it behaves
 
-- **Each `.glb` is saved beside its FBX**, replacing an older one unless **Overwrite existing** is off.
-- **Draco compression** (off by default) makes a smaller file that takes slightly longer to open.
-- **FBX2glTF** is downloaded on the first run, after you agree to it.
+- **An older `.glb` is replaced** unless **Overwrite existing** is off.
 
 ## Scripting
 

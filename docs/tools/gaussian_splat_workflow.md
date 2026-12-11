@@ -23,15 +23,14 @@ Blender.
 ## What sets it apart
 
 - **From dataset to engine in one run.** **Train + Publish** clears the floating debris, then writes the splat for
-  Unity (`.spz`) and the web (`.sog`, with a viewer page that opens on its own).
+  Unity (`.spz`) and the web (`.sog`, with a self-contained viewer page).
 - **It takes what Metashape gives.** The COLMAP folder is the one Metashape's `--export-colmap` writes, so a capture
   becomes a mesh and a splat from one alignment.
 
 ## How it behaves
 
-- **Files stay on a local drive**, never in a synced folder: the checkpoints run to hundreds of megabytes.
+- **The output belongs on a local drive**, not in a synced folder: the checkpoints run to hundreds of megabytes.
 - **A trained splat can be published again** without training it twice (`--skip-brush --input-ply`).
-- **Brush installs itself.** Where it is missing, the first run offers to download it, then carries on.
 
 ## Scripting
 

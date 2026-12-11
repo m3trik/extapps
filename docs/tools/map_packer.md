@@ -26,8 +26,7 @@ Part of [extapps](../../README.md): `extapps packer`, or tentacle's Materials me
 
 ## How it behaves
 
-- **An incomplete set is skipped** unless **Missing Maps** says otherwise, and the console names what it lacked. Packed
-  anyway, a channel with no map stores the value that changes nothing: unoccluded, matte, non-metal, opaque.
+- **An incomplete set is skipped by default**, and the console names what it lacked. Packed anyway, a channel with no map stores the value that changes nothing: unoccluded, matte, non-metal, opaque.
 - **The result lands beside its sources**, and one is never written over.
 - **No alpha map, no alpha channel.** With **A** set to None the texture is saved as RGB, which game engines
   compress smaller.

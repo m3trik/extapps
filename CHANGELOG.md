@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026
+- **2026-12-11 -- Docs: the WebXR Preview's clip is recorded again: the room darker and warmer, the cabinet's door opening clean (`docs/images/webxr_preview.gif`).**
 - **2026-12-10 -- Fixed: the Brush Splat Workflow offers to install Brush where it is missing, then goes on with the run (`photogrammetry/gaussian_splat_workflow/slots.py` `_engine_ready`).** It logged an error and left the header menu's Download Brush to be found; opening the panel without Brush is no longer an error. Tests: `tests/test_gaussian_splat_workflow_panel.py` (red first).
 - **2026-12-10 -- Changed: a photogrammetry workflow that does not find its application says only how to point it there (`MISSING_ENGINE_MESSAGE`).**
 - **2026-12-10 -- Added: the Map Converter, the Map Packer and the Mesh Converter have a help card, under the header's `?` (`texture_maps/converter/slots.py`, `texture_maps/packer/slots.py`, `mesh_convert/slots.py` `HELP_SPEC`).**

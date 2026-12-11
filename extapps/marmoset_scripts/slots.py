@@ -27,6 +27,8 @@ import pythontk as ptk
 from qtpy import QtCore, QtWidgets
 from uitk import ParamPanelSlots
 
+from extapps import DOCS_BASE_URL
+
 from . import parameters as _params
 from ._marmoset_scripts import MarmosetScripts
 
@@ -78,6 +80,8 @@ class MarmosetScriptsSlots(ParamPanelSlots):
     # the script combo's context menu); only the help differs, so it's
     # declared as data. It says where this panel differs from the host
     # Marmoset Bridge, which a user may know first.
+    DOCS_URL = DOCS_BASE_URL + "docs/tools/marmoset_scripts.md"
+    DOCS_LABEL = "The Marmoset Scripts guide"
     HELP_SPEC = {
         "title": "Marmoset Scripts",
         "body": "Run a Marmoset Toolbag script on a model file from disk: the "

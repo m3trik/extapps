@@ -12,6 +12,8 @@ from typing import Callable, Dict, Iterable, List, Optional, Tuple
 
 import pythontk as ptk
 
+from extapps import DOCS_BASE_URL
+
 
 class MeshConvertSlots(ptk.LoggingMixin):
     """Switchboard slots for the Mesh Converter UI.
@@ -21,6 +23,19 @@ class MeshConvertSlots(ptk.LoggingMixin):
     engine's surface (``fbx_to_glb``, ``resolve_binary``, the GLB passes) is
     not the panel's. Reports what it converts through its logger, at INFO.
     """
+
+    HELP_SPEC = {
+        "title": "Mesh Converter",
+        "body": "Convert FBX files to GLB (binary glTF), one or many at a time.",
+        "steps": [
+            "Click <b>FBX to GLB</b> and select the files. Each <b>.glb</b> is saved beside its FBX.",
+        ],
+        "notes": [
+            "The first run offers to download FBX2glTF.",
+            "In Maya or Blender, the header menu's <b>From FBX references</b> converts the selected references' files.",
+        ],
+    }
+    DOCS_URL = DOCS_BASE_URL + "docs/tools/mesh_converter.md"
 
     def __init__(self, switchboard, **kwargs):
         self.sb = switchboard
@@ -58,7 +73,8 @@ class MeshConvertSlots(ptk.LoggingMixin):
         self._fbx_provider = fn
 
     def header_init(self, widget) -> None:
-        """Add the From-FBX-references toggle to the header menu."""
+        """Add the From-FBX-references toggle to the header menu, and the help card."""
+        widget.set_help_text(self.HELP_SPEC, url=self.DOCS_URL)
         widget.menu.add(
             "QCheckBox",
             setText="From FBX references",

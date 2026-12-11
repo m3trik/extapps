@@ -12,6 +12,8 @@ from typing import List
 import pythontk as ptk
 from pythontk import FileUtils, ImgUtils, MapFactory
 
+from extapps import DOCS_BASE_URL
+
 
 class PackerSlots(ptk.LoggingMixin):
     """Switchboard slots for ``packer.ui`` — RGBA channel packing and unpacking.
@@ -20,6 +22,19 @@ class PackerSlots(ptk.LoggingMixin):
     ``extract_channels``), called on that class rather than inherited: the
     panel is wiring, and the image library's surface is not the panel's.
     """
+
+    HELP_SPEC = {
+        "title": "Map Packer",
+        "body": "Pack grayscale maps into one texture's channels, or split a packed texture back into its maps.",
+        "steps": [
+            "Set <b>Mode</b>, then pick a <b>Preset</b> or choose the map each channel holds.",
+            "Click <b>Pack</b> (or <b>Unpack</b>) and select the textures; several sets can go in one run.",
+        ],
+        "notes": [
+            "<b>Missing Maps</b> decides what a set with a map missing does: it is skipped, or packed anyway.",
+        ],
+    }
+    DOCS_URL = DOCS_BASE_URL + "docs/tools/map_packer.md"
 
     channels = ["R", "G", "B", "A"]
     grayscale_types = [
@@ -110,6 +125,10 @@ class PackerSlots(ptk.LoggingMixin):
         # the ``*_init`` methods; cross-widget wiring that needs the whole UI
         # (presets, label colors, mode sync) runs once the UI is registered.
         self.ui.run_when_ready(self._initialize_ui)
+
+    def header_init(self, widget):
+        """The help card."""
+        widget.set_help_text(self.HELP_SPEC, url=self.DOCS_URL)
 
     def _set_channel_label_colors(self):
         """Set background color for each channel label."""

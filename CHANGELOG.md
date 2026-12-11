@@ -1,6 +1,11 @@
 # Changelog
 
 ## 2026
+- **2026-12-10 -- Fixed: the Brush Splat Workflow offers to install Brush where it is missing, then goes on with the run (`photogrammetry/gaussian_splat_workflow/slots.py` `_engine_ready`).** It logged an error and left the header menu's Download Brush to be found; opening the panel without Brush is no longer an error. Tests: `tests/test_gaussian_splat_workflow_panel.py` (red first).
+- **2026-12-10 -- Changed: a photogrammetry workflow that does not find its application says only how to point it there (`MISSING_ENGINE_MESSAGE`).**
+- **2026-12-10 -- Added: the Map Converter, the Map Packer and the Mesh Converter have a help card, under the header's `?` (`texture_maps/converter/slots.py`, `texture_maps/packer/slots.py`, `mesh_convert/slots.py` `HELP_SPEC`).**
+- **2026-12-10 -- Docs: every app has a page of its own, with a picture of its window, linked from the front page and its help card (`docs/tools/`).** Six had none, and the two photogrammetry workflows' help linked Metashape's.
+  - Tests: `tests/test_panel_launcher.py`.
 - **2026-12-10 -- Changed: extapps releases in `m3trik/push.ps1`'s cascade, after uitk (`pyproject.toml`).** Each pythontk or uitk release ratchets its floors, which were raised by hand, and releases it before tentacle; pythontk's pull requests run its suite before they merge.
 - **2026-12-10 -- Docs: the tool pages moved to `docs/tools/`, and `extapps/photogrammetry/TUNING.md` to `docs/reference/photogrammetry_tuning.md`.**
 - **2026-12-10 -- 0.13.0: the WebXR Preview takes a USD file, the Mesh Converter's GLB states an FBX's lights as glTF means them, and the RealityCapture spellings are gone (`pyproject.toml`, `extapps/__init__.py`).** On pythontk 0.31.0, the floor they need: an older one offers no USD file and writes the lights as before.

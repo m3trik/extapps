@@ -366,20 +366,19 @@ class TestLauncherMainBlocks(unittest.TestCase):
 class TestDocsLinks(unittest.TestCase):
     """A panel over an engine documented here links that page (logged at open, a
     clickable anchor in the log pane). Each is a GitHub blob URL into this repo,
-    so a doc rename fails here rather than 404-ing for users. RealityScan /
-    Brush inherit the photogrammetry base's tuning-guide link; Metashape and
-    Substance point at their own pages."""
+    so a doc rename fails here rather than 404-ing for users."""
 
     APPS = (
         "metashape_workflow",
         "realityscan_workflow",
         "gaussian_splat_workflow",
         "substance_scripts",
+        "marmoset_scripts",
         "unity_scripts",
         "webxr_preview",
     )
     #: Panels whose header help links their guide with no log line of its own (no ``DOCS_LABEL``).
-    CARD_ONLY = ("color_swap", "compositor", "look_match")
+    CARD_ONLY = ("color_swap", "compositor", "converter", "look_match", "mesh_convert", "packer")
 
     def test_each_link_names_a_file_in_this_repo(self):
         import extapps

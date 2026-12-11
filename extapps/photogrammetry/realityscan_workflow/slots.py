@@ -19,6 +19,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import List, Tuple
 
+from extapps import DOCS_BASE_URL
+
 from .._panel_slots import FramesSourceMixin, PhotogrammetryPanelSlots
 from ..profile import Profile
 from . import parameters as _params
@@ -64,6 +66,8 @@ class RealityscanWorkflowSlots(FramesSourceMixin, PhotogrammetryPanelSlots):
     }
 
     UI_NAME = "realityscan_workflow"
+    DOCS_URL = DOCS_BASE_URL + "docs/tools/realityscan_workflow.md"
+    DOCS_LABEL = "The RealityScan Workflow guide"
     LOG_TAG = "realityscan_workflow"
 
     ENGINE_LABEL = "RealityScan"
@@ -71,8 +75,7 @@ class RealityscanWorkflowSlots(FramesSourceMixin, PhotogrammetryPanelSlots):
     MISSING_ENGINE_MESSAGE = (
         "RealityScan not found. Point the panel at an install "
         "by any of: set $REALITYSCAN_EXE, set 'apps.realityscan_exe' in the photogrammetry "
-        "profile, or install it to the standard location. (No mock fallback — the "
-        "panel drives the real install.)"
+        "profile, or install it to the standard location."
     )
     NAME_PLACEHOLDER = "(basename for the .rsproj project + outputs)"
     NAME_TOOLTIP = "Project basename (--name). Outputs land in <output-root>/<name>/."

@@ -1,5 +1,7 @@
 # Substance Scripts
 
+![Substance Scripts: the script, its rows, the Painter it runs in and the log](../images/substance_scripts.png)
+
 <!-- help:substance_scripts -->
 <!-- Generated from the panel's HELP_SPEC by m3trik/scripts/sync_tool_help.py: change the panel, never this block. -->
 

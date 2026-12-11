@@ -203,10 +203,14 @@ class TestBrushViewerActions(unittest.TestCase):
         self.assertEqual(L.call_args.args[0], "/fake/brush.exe")
         self.assertEqual(L.call_args.kwargs["args"], [])
 
-    def test_launch_skipped_when_brush_missing(self) -> None:
+    def test_a_missing_brush_is_offered_and_not_launched(self) -> None:
         self.find_brush.return_value = None
-        with mock.patch("pythontk.AppLauncher.launch") as L:
+        with (
+            mock.patch("pythontk.AppLauncher.launch") as L,
+            mock.patch.object(self.slots.sb, "confirm", return_value=False) as confirm,
+        ):
             self.slots.open_brush_viewer()
+        confirm.assert_called_once()
         L.assert_not_called()
 
     # ---- open the result ---------------------------------------------------
@@ -289,6 +293,63 @@ class TestBrushInstallAction(unittest.TestCase):
         # identical objects, so use assertEqual.
         self.assertEqual(kw["on_line"], self.slots._append_output)
         self.assertEqual(kw["on_done"], self.slots._on_install_done)
+
+    # ---- a missing Brush asks, installs, continues ---------------------------
+    def _run_without_brush(self, yes: bool):
+        """Run Workflow pressed with no Brush, its offer answered *yes*; the install runner's start."""
+        self.slots.bridge.is_available = lambda: False
+        self.slots.bridge.is_running = lambda: False
+        self.slots._install_runner.is_running = lambda: False
+        with (
+            mock.patch.object(self.slots.sb, "confirm", return_value=yes) as confirm,
+            mock.patch.object(self.slots._install_runner, "start") as start,
+        ):
+            self.slots.b000()
+        confirm.assert_called_once()
+        return start
+
+    def test_run_offers_to_install_a_missing_brush(self) -> None:
+        self._run_without_brush(yes=True).assert_called_once()
+
+    def test_a_declined_offer_installs_nothing(self) -> None:
+        self._run_without_brush(yes=False).assert_not_called()
+
+    def test_the_run_continues_once_brush_is_installed(self) -> None:
+        self._run_without_brush(yes=True)
+        self.slots.bridge.is_available = lambda: True
+        with mock.patch.object(self.slots, "_resolve_input_argv", return_value=None) as run:
+            self.slots._name_edit.setText("splat")
+            self.slots._on_install_done(0)
+            self.assertEqual(run.call_count, 1)
+            self.slots._on_install_done(0)  # a later install of its own continues nothing
+            self.assertEqual(run.call_count, 1)
+
+    def test_a_failed_install_runs_nothing(self) -> None:
+        self._run_without_brush(yes=True)
+        with mock.patch.object(self.slots, "b000") as run:
+            self.slots._on_install_done(1)
+        run.assert_not_called()
+
+    def test_a_brush_exe_that_names_no_file_is_said_and_no_download_offered(self) -> None:
+        self.slots.bridge.is_available = lambda: False
+        with (
+            mock.patch.dict(os.environ, BRUSH_EXE="C:/gone/brush.exe"),
+            mock.patch.object(self.slots.sb, "confirm") as confirm,
+            mock.patch.object(self.slots.bridge.logger, "error") as error,
+        ):
+            self.slots.b000()
+        confirm.assert_not_called()
+        self.assertIn("C:/gone/brush.exe", error.call_args.args[0])
+
+    def test_opening_without_brush_is_no_error(self) -> None:
+        self.slots.bridge.is_available = lambda: False
+        with (
+            mock.patch.object(self.slots.bridge.logger, "error") as error,
+            mock.patch.object(self.slots.bridge.logger, "info") as info,
+        ):
+            self.slots._log_availability()
+        error.assert_not_called()
+        self.assertIn("Run Workflow offers", info.call_args_list[0].args[0])
 
     def test_cancel_run_cancels_inflight_install(self) -> None:
         self.slots._install_runner.is_running = lambda: True

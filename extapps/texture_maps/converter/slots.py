@@ -32,6 +32,8 @@ from pythontk import (
 )
 from qtpy import QtCore
 
+from extapps import DOCS_BASE_URL
+
 from ._converter import MapConverter
 
 
@@ -49,6 +51,22 @@ class ConverterSlots(ptk.LoggingMixin):
     #: ASCII on purpose: scope labels get interpolated into log output,
     #: and a cp1252 console raises UnicodeEncodeError on a stray "…".
     BROWSE_SCOPE = "Browse..."
+
+    HELP_SPEC = {
+        "title": "Map Converter",
+        "body": "Convert and optimize texture maps in batches: DirectX and OpenGL normals, smoothness and roughness, "
+        "spec/gloss to metal/rough, bump to normal.",
+        "steps": [
+            "Click a tool and select the maps. In Maya or Blender, the header menu's <b>Scope</b> takes them from what "
+            "is selected instead.",
+            "Each converted map is saved beside its source.",
+        ],
+        "notes": [
+            "<b>Optimize</b> sizes maps for an engine; its options' <b>Dry run</b> reports the result and writes "
+            "nothing.",
+        ],
+    }
+    DOCS_URL = DOCS_BASE_URL + "docs/tools/map_converter.md"
 
     def __init__(self, switchboard, **kwargs):
         self.sb = switchboard
@@ -154,7 +172,8 @@ class ConverterSlots(ptk.LoggingMixin):
             self.register_scope("Selected", fn)
 
     def header_init(self, widget):
-        """Add the global Scope combobox to the header menu."""
+        """Add the global Scope combobox to the header menu, and the help card."""
+        widget.set_help_text(self.HELP_SPEC, url=self.DOCS_URL)
         combo = widget.menu.add(
             "QComboBox",
             setObjectName="cmb_scope",

@@ -19,9 +19,11 @@ from __future__ import annotations
 import glob
 import os
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import Callable, List, Optional, Tuple
 
 from qtpy import QtWidgets
+
+from extapps import DOCS_BASE_URL
 
 from .._panel_slots import PhotogrammetryPanelSlots
 from ..profile import Profile
@@ -51,13 +53,15 @@ class GaussianSplatWorkflowSlots(PhotogrammetryPanelSlots):
         "notes": [
             "More training steps is the quality lever that costs no VRAM on an 8-10 GB card; more gaussian growth "
             "tends to run out of memory.",
-            "Needs Brush (found, or $BRUSH_EXE; the header menu's <b>Download Brush</b> fetches it). Train + Publish "
-            "also needs splat-transform (npm i -g @playcanvas/splat-transform).",
+            "Needs Brush: where it is missing, the first run offers to download it ($BRUSH_EXE names one of your own). "
+            "Train + Publish also needs splat-transform (npm i -g @playcanvas/splat-transform).",
             "Brush is a viewer too: the header menu opens it empty, or on the latest trained .ply.",
         ],
     }
 
     UI_NAME = "gaussian_splat_workflow"
+    DOCS_URL = DOCS_BASE_URL + "docs/tools/gaussian_splat_workflow.md"
+    DOCS_LABEL = "The Brush Splat Workflow guide"
     LOG_TAG = "gaussian_splat_workflow"
 
     ENGINE_LABEL = "Brush"
@@ -65,8 +69,7 @@ class GaussianSplatWorkflowSlots(PhotogrammetryPanelSlots):
     MISSING_ENGINE_MESSAGE = (
         "Brush not found. Use the header menu's 'Download Brush' to install it "
         "automatically, or set $BRUSH_EXE / install from "
-        "github.com/ArthurBrussee/brush. (No mock fallback — the panel drives the "
-        "real install.)"
+        "github.com/ArthurBrussee/brush."
     )
     NAME_PLACEHOLDER = "(basename for the splat .ply + exports)"
     NAME_TOOLTIP = "Project basename (--name). Outputs land in <output-root>/<name>/."
@@ -97,6 +100,8 @@ class GaussianSplatWorkflowSlots(PhotogrammetryPanelSlots):
         # installer even while no Brush exists (the training bridge refuses to
         # run when Brush is unavailable).
         self._install_runner = BrushInstallRunner()
+        # What a missing Brush held up, done once it is installed.
+        self._after_install: Optional[Callable[[], None]] = None
 
     def _build_source_rows(self) -> None:
         self._colmap_edit = self._insert_top_row(
@@ -176,15 +181,12 @@ class GaussianSplatWorkflowSlots(PhotogrammetryPanelSlots):
 
     def _launch_brush(self, args: List[str], what: str) -> None:
         """Fire-and-forget launch of the Brush GUI (the viewer keeps running
-        independently of the panel). Logs a missing-engine error when Brush
-        isn't found so the user can use Download Brush / set $BRUSH_EXE."""
-        exe = self.bridge.exe
-        if not exe:
-            self.bridge.logger.error(self.MISSING_ENGINE_MESSAGE)
+        independently of the panel)."""
+        if not self._engine_ready(lambda: self._launch_brush(args, what)):
             return
         from pythontk import AppLauncher
 
-        proc = AppLauncher.launch(exe, args=args)
+        proc = AppLauncher.launch(self.bridge.exe, args=args)
         if proc is None:
             self.bridge.logger.error(f"Failed to launch Brush {what}.")
         else:
@@ -224,6 +226,31 @@ class GaussianSplatWorkflowSlots(PhotogrammetryPanelSlots):
         ]
         return max(cands, key=os.path.getmtime) if cands else ""
 
+    def _log_availability(self) -> None:
+        if self.bridge.is_available():
+            super()._log_availability()
+        else:  # no error: the run that needs it asks
+            self.bridge.logger.info("Brush is not installed yet: Run Workflow offers to download it.")
+
+    def _engine_ready(self, then: Callable[[], None]) -> bool:
+        if self.bridge.is_available():
+            return True
+        if "BRUSH_EXE" in os.environ:  # it alone decides (Profile.resolve_app): a download would not be found
+            self.bridge.logger.error(f"$BRUSH_EXE names no file: {os.environ['BRUSH_EXE'] or '(empty)'}")
+        elif self._install_runner.is_running():
+            self.bridge.logger.warning("Brush download already in progress.")
+        elif self.sb.confirm(
+            "Brush, which trains and shows splats, is not installed. "
+            "Download it now (about 160 MB, from github.com/ArthurBrussee/brush)?",
+            yes="Download",
+            no="Not now",
+        ):
+            self._after_install = then
+            self.install_brush()
+        else:
+            self.bridge.logger.warning(self.MISSING_ENGINE_MESSAGE)
+        return False
+
     def install_brush(self) -> None:
         """Download + install Brush if it isn't already discoverable.
 
@@ -246,11 +273,15 @@ class GaussianSplatWorkflowSlots(PhotogrammetryPanelSlots):
                 [], on_line=self._append_output, on_done=self._on_install_done,
             )
         except Exception as e:  # noqa: BLE001
+            self._after_install = None
             self.bridge.logger.error(f"Could not start Brush download: {e}")
 
     def _on_install_done(self, code: int) -> None:
+        then, self._after_install = self._after_install, None
         if code == 0 and self.bridge.is_available():
             self.bridge.logger.info(f"Brush ready: {self.bridge.exe}")
+            if then is not None:
+                then()
         else:
             self.bridge.logger.error(
                 "Brush install did not complete — install manually "

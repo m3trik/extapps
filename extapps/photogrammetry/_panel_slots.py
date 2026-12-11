@@ -23,12 +23,10 @@ from __future__ import annotations
 
 import os
 import traceback
-from typing import List, Optional
+from typing import Callable, List, Optional
 
 from qtpy import QtCore, QtGui, QtWidgets
 from uitk import ParamPanelSlots
-
-from extapps import DOCS_BASE_URL
 
 from ._shared_params import PREPROCESS_MASTER_KEY, PREPROCESSING_KNOB_KEYS
 from .profile import IMAGE_EXTS, Profile
@@ -54,14 +52,6 @@ class PhotogrammetryPanelSlots(ParamPanelSlots):
     OUTPUT_FOLDER_TOOLTIP = "Open <output-root>/<name>/ — this run's outputs land here."
     # mode value -> one-line description logged when the run-mode combo changes.
     MODE_DESC: dict = {}
-
-    # Docs link logged at panel open (see ParamPanelSlots._show_docs_link).
-    # The tuning guide is the one page all three engines share -- the noise-control
-    # levers, where each lives (CLI-reachable vs GUI-only), and the shipped
-    # presets -- so it is the base's default; an engine with a page of its own
-    # (Metashape) overrides.
-    DOCS_URL = DOCS_BASE_URL + "docs/reference/photogrammetry_tuning.md"
-    DOCS_LABEL = "The tuning guide and shipped presets"
 
     PRESETS_ROOT = None  # semantic presets supply their own dirs via the store
 
@@ -285,6 +275,14 @@ class PhotogrammetryPanelSlots(ParamPanelSlots):
         """Hook: log engine-specific readiness detail after the exe line (e.g. a
         plugin / running-app / sign-in requirement). Default: none."""
 
+    def _engine_ready(self, then: Callable[[], None]) -> bool:
+        """Whether the engine is installed; else says how to get it. A panel that can install it asks, installs, and
+        calls *then* (what the user asked for) once it has."""
+        if self.bridge.is_available():
+            return True
+        self.bridge.logger.error(self.MISSING_ENGINE_MESSAGE)
+        return False
+
     def cancel_run(self) -> None:
         if self.bridge.is_running():
             self.bridge.logger.warning(f"Cancelling {self.ENGINE_LABEL} run…")
@@ -314,8 +312,7 @@ class PhotogrammetryPanelSlots(ParamPanelSlots):
                 f"A {self.ENGINE_LABEL} run is already in progress."
             )
             return
-        if not self.bridge.is_available():
-            self.bridge.logger.error(self.MISSING_ENGINE_MESSAGE)
+        if not self._engine_ready(self.b000):
             return
 
         name = self.resolved_project_name()

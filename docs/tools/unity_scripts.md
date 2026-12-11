@@ -1,5 +1,7 @@
 # Unity Scripts
 
+![Unity Scripts: the project, the script and its rows, and the log](../images/unity_scripts.png)
+
 <!-- help:unity_scripts -->
 <!-- Generated from the panel's HELP_SPEC by m3trik/scripts/sync_tool_help.py: change the panel, never this block. -->
 

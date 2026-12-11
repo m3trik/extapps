@@ -71,8 +71,7 @@ class MetashapeWorkflowSlots(FramesSourceMixin, PhotogrammetryPanelSlots):
     PRESET_ENGINE = "metashape"
     MISSING_ENGINE_MESSAGE = (
         "metashape.exe not found. Install Agisoft Metashape, or set "
-        "$METASHAPE_EXE to its path. (No mock fallback — the panel drives the "
-        "real install.)"
+        "$METASHAPE_EXE to its path."
     )
     NAME_PLACEHOLDER = "(basename for the .psx project + outputs)"
     NAME_TOOLTIP = (

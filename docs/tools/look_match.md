@@ -1,5 +1,7 @@
 # Look Match
 
+![Look Match: the reference beside the mix, and a slider for each light](../images/look_match.png)
+
 <!-- help:look_match -->
 <!-- Generated from the panel's HELP_SPEC by m3trik/scripts/sync_tool_help.py: change the panel, never this block. -->
 

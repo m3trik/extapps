@@ -1,5 +1,7 @@
 # Metashape Workflow
 
+![The Metashape Workflow: the project, its source frames, the run's settings and the log](../images/metashape_workflow.png)
+
 <!-- help:metashape_workflow -->
 <!-- Generated from the panel's HELP_SPEC by m3trik/scripts/sync_tool_help.py: change the panel, never this block. -->
 

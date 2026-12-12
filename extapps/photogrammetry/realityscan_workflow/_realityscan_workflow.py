@@ -760,7 +760,7 @@ class RealityScanWorkflow(
         if pct < min_aligned_pct:
             self.qc.warn(
                 f"align_photos_with_retry: aligned_pct {pct:.1f}% "
-                f"< {min_aligned_pct}% — no auto-retry available on RealityScan; "
+                f"< {min_aligned_pct}%; no auto-retry available on RealityScan; "
                 f"adjust input or RealityScan alignment settings and re-run."
             )
 
@@ -958,7 +958,7 @@ class RealityScanWorkflow(
         with self.qc.stage("simplify") as st:
             st["target_face_count"] = target_face_count
             if self._has_imported_mesh:
-                st["note"] = "imported mesh — simplify skipped to preserve authored topology."
+                st["note"] = "imported mesh: simplify skipped to preserve authored topology."
                 print("[simplify] skipped (imported mesh).")
                 return
             if self.mock_mode:

@@ -119,7 +119,7 @@ class SugarMeshWorkflow(WorkflowEngine, _SugarMeshWorkflowInternal):
     def get_sugar_info(self) -> str:
         if self.sugar_dir is None:
             return "SuGaR not found (set SUGAR_DIR env or install)"
-        env = self.env_bat or f"(no {self._ENV_SCRIPT} — env may be inactive)"
+        env = self.env_bat or f"(no {self._ENV_SCRIPT}: env may be inactive)"
         return f"SuGaR ({self.sugar_dir}) via {env}"
 
     @staticmethod
@@ -219,7 +219,7 @@ class SugarMeshWorkflow(WorkflowEngine, _SugarMeshWorkflowInternal):
                 raise RuntimeError(
                     f"SuGaR failed (exit {completed.returncode}). A vanilla-3DGS "
                     f"stall (~20 s/iter) usually means too many cameras for the "
-                    f"GPU or a busy GPU — cap the COLMAP export and free the GPU. "
+                    f"GPU or a busy GPU: cap the COLMAP export and free the GPU. "
                     f"See {log_path}."
                 )
 

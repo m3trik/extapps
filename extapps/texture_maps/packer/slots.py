@@ -630,7 +630,7 @@ class PackerSlots(ptk.LoggingMixin):
 
         if _key(output_path) in {_key(f) for f in files}:
             self.logger.warning(
-                f"Skipped {base_name} -- the output name {stem}.{ext} "
+                f"Skipped {base_name}: the output name {stem}.{ext} "
                 "is one of its own source maps. Set an affix that distinguishes it."
             )
             return False

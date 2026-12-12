@@ -343,7 +343,7 @@ def main(argv=None) -> int:
     p.add_argument("--frames-dir", default=None,
                    help="A single, already-prepared capture directory (images/). "
                         "When given, it is used as the sole source and "
-                        "--input-root subdir discovery is skipped — the "
+                        "--input-root subdir discovery is skipped: the "
                         "single-capture counterpart to --input-root (the UI panel "
                         "passes this; multi-session CLI runs use --input-root).")
     p.add_argument("--video", nargs="+", default=None, metavar="VIDEO",
@@ -351,7 +351,7 @@ def main(argv=None) -> int:
                         "(sharpest-per-second) into a single frames dir, which is "
                         "then used as the sole source. The video counterpart to "
                         "--frames-dir (mutually exclusive with it). Requires "
-                        "OpenCV in the running interpreter — absent in Metashape's "
+                        "OpenCV in the running interpreter: absent in Metashape's "
                         "bundled Python, so use the UI panel (it extracts first) "
                         "or run this under a normal Python; otherwise pre-extract "
                         "and pass --frames-dir.")
@@ -421,9 +421,9 @@ def main(argv=None) -> int:
                         "'refine' = after.")
     p.add_argument("--use-masks", action=argparse.BooleanOptionalAction,
                    default=bool(preset.get("mask_background", False)),
-                   help="Mask the background before alignment — Metashape "
+                   help="Mask the background before alignment, with Metashape "
                         "2.2's native AI masking when available, else rembg + "
-                        "generateMasks (needs rembg installed) — and apply the "
+                        "generateMasks (needs rembg installed), and apply the "
                         "masks at feature matching (filter_mask) so background "
                         "features can't drive the solve. A --preset with "
                         "mask_background set turns this on by default; "
@@ -489,7 +489,7 @@ def main(argv=None) -> int:
                         "sparse cloud, depth maps, model, texture) so a later run "
                         "can reopen it and re-run only the stages you want (e.g. "
                         "re-texture) without redoing alignment/depth. Default off "
-                        "(deliverables only — OBJ/texture/report/QC, no .psx). The "
+                        "(deliverables only: OBJ/texture/report/QC, no .psx). The "
                         "path is established at chunk creation so the dense data "
                         "actually persists.")
     p.add_argument("--align-downscale", type=int, default=qp["align"],
@@ -511,7 +511,7 @@ def main(argv=None) -> int:
     p.add_argument(
         "--texture-size", default=preset.get("texture_size", "auto"),
         help="Texture page resolution. 'auto' (default) derives it from the "
-             "source frames' long edge — next power-of-two, capped at 8192 "
+             "source frames' long edge: next power-of-two, capped at 8192 "
              "(4532px→8192, 3840→4096, 1920→2048); multi-view bake holds ~source "
              "detail so this avoids upscaling noise. Pass an int to force a size.",
     )

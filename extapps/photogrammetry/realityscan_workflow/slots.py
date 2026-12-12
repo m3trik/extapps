@@ -47,7 +47,7 @@ class RealityscanWorkflowSlots(FramesSourceMixin, PhotogrammetryPanelSlots):
     HELP_SPEC = {
         "title": "RealityScan Workflow",
         "body": (
-            "Drive RealityScan photogrammetry headless from the local install — project setup, source frames, and "
+            "Drive RealityScan photogrammetry headless from the local install: project setup, source frames, and "
             "tuning presets shared with the CLI."
         ),
         "steps": [
@@ -82,13 +82,13 @@ class RealityscanWorkflowSlots(FramesSourceMixin, PhotogrammetryPanelSlots):
     MODE_DESC = {
         "": "Full pipeline: align → mesh → texture → export → publish.",
         PhotogrammetryPanelSlots.PREP_PREVIEW_MODE:
-            "Prep preview: dry-run the input curation — survivor counts per "
-            "dedup threshold + the sharpness distribution. No RealityScan "
+            "Prep preview: dry-run the input curation (survivor counts per "
+            "dedup threshold + the sharpness distribution). No RealityScan "
             "launch, no files written; use it to tune the pre-processing "
             "knobs before a run.",
     }
     OUTPUT_FOLDER_TOOLTIP = (
-        "Open <output-root>/<name>/ — the exported mesh/texture, QC report, and "
+        "Open <output-root>/<name>/: the exported mesh/texture, QC report, and "
         "sidecar land here."
     )
 
@@ -130,7 +130,7 @@ class RealityscanWorkflowSlots(FramesSourceMixin, PhotogrammetryPanelSlots):
         self.bridge.logger.info(
             "Headless runs drive RealityScan through its RSNode REST bridge. If a "
             "run can't connect, launch RealityScan, sign in, and enable Workflow ▸ "
-            "Real-time Assistance — the CLI fallback works only in an interactive "
+            "Real-time Assistance: the CLI fallback works only in an interactive "
             "desktop session. A node on another host answers only on its own "
             "localhost: tunnel to it (ssh -L 8000:127.0.0.1:8000 <host>) and set "
             "$REALITYSCAN_RSNODE=1 + $REALITYSCAN_RSNODE_URL to the tunnel's local end."

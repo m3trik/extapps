@@ -45,7 +45,7 @@ class MetashapeWorkflowSlots(FramesSourceMixin, PhotogrammetryPanelSlots):
     HELP_SPEC = {
         "title": "Metashape Workflow",
         "body": (
-            "Drive Agisoft Metashape photogrammetry headless from the local install — project setup, source "
+            "Drive Agisoft Metashape photogrammetry headless from the local install: project setup, source "
             "frames, run mode, and tuning presets shared with the CLI."
         ),
         "steps": [
@@ -56,8 +56,8 @@ class MetashapeWorkflowSlots(FramesSourceMixin, PhotogrammetryPanelSlots):
             "Press <b>Run Workflow</b> and watch the log stream.",
         ],
         "notes": [
-            "Align-only / Refine-only stop after alignment and write only a QC report PDF + sidecar (no mesh) "
-            "— a fast A/B of input prep before a multi-hour full bake. Inspect them via the header menu's "
+            "Align-only / Refine-only stop after alignment and write only a QC report PDF + sidecar (no mesh): "
+            "a fast A/B of input prep before a multi-hour full bake. Inspect them via the header menu's "
             "'Open Output Folder'.",
             "Needs Agisoft Metashape installed (auto-discovered, or set $METASHAPE_EXE). Presets are shared "
             "with the headless run_combined --preset.",
@@ -78,7 +78,7 @@ class MetashapeWorkflowSlots(FramesSourceMixin, PhotogrammetryPanelSlots):
         "Project basename (--name). Outputs land in <output-root>/<name>/."
     )
     OUTPUT_FOLDER_TOOLTIP = (
-        "Open <output-root>/<name>/ — the QC report PDF + sidecar (and, for a "
+        "Open <output-root>/<name>/: the QC report PDF + sidecar (and, for a "
         "full run, the mesh/texture) land here. This is how you inspect an "
         "Align-only / Refine-only result."
     )
@@ -88,8 +88,8 @@ class MetashapeWorkflowSlots(FramesSourceMixin, PhotogrammetryPanelSlots):
                  "minutes vs a multi-hour bake).",
         "refine": "Refine only: stop after gradual-selection alignment refinement.",
         PhotogrammetryPanelSlots.PREP_PREVIEW_MODE:
-            "Prep preview: dry-run the input curation in the panel's Python — "
-            "survivor counts per dedup threshold + the sharpness distribution. "
+            "Prep preview: dry-run the input curation in the panel's Python ("
+            "survivor counts per dedup threshold + the sharpness distribution). "
             "No Metashape launch, no files written; use it to tune the "
             "pre-processing knobs before a run.",
     }

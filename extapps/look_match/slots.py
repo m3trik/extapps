@@ -337,7 +337,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
             setText="Also color temperature",
             setObjectName="chk_fit_kelvin",
             setChecked=False,
-            setToolTip="Fit the color temperature too -- one layer at a time: fitting "
+            setToolTip="Fit the color temperature too, one layer at a time: fitting "
             "several layers' colors at once trades one for another.",
         )
         menu.add(
@@ -1217,7 +1217,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
 
     def _show_trust(self) -> None:
         notes = [
-            "Preview: the baked layers summed -- within about 1% of WebXR on matte "
+            "Preview: the baked layers summed, within about 1% of WebXR on matte "
             "surfaces; metal reads 10-15% darker, and a specular scale shows only in a WebXR render."
         ]
         frame = self.frames.get("webxr")

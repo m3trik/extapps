@@ -5,7 +5,7 @@
 <!-- help:realityscan_workflow -->
 <!-- Generated from the panel's HELP_SPEC by m3trik/scripts/sync_tool_help.py: change the panel, never this block. -->
 
-Drive RealityScan photogrammetry headless from the local install — project setup, source frames, and tuning presets shared with the CLI.
+Drive RealityScan photogrammetry headless from the local install: project setup, source frames, and tuning presets shared with the CLI.
 
 1. Set a **Project Name** and a **Source** (a frames folder, or video clips to extract); an **Output Root** is optional.
 2. Choose a tuning **preset** or tweak the parameters, then press **Run Workflow**.

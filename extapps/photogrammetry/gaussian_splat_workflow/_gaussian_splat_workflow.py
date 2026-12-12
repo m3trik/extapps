@@ -203,7 +203,7 @@ class GaussianSplatWorkflow(WorkflowEngine, _GaussianSplatWorkflowInternal):
         if completed.returncode != 0:
             raise RuntimeError(
                 f"Brush failed (exit {completed.returncode}, label={label}). "
-                f"A negative/0xC... code usually means a GPU/VRAM crash — "
+                f"A negative/0xC... code usually means a GPU/VRAM crash: "
                 f"lower the gaussian budget or max_resolution. See {log_path}."
             )
         return completed.returncode

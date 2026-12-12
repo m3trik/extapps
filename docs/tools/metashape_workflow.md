@@ -5,7 +5,7 @@
 <!-- help:metashape_workflow -->
 <!-- Generated from the panel's HELP_SPEC by m3trik/scripts/sync_tool_help.py: change the panel, never this block. -->
 
-Drive Agisoft Metashape photogrammetry headless from the local install — project setup, source frames, run mode, and tuning presets shared with the CLI.
+Drive Agisoft Metashape photogrammetry headless from the local install: project setup, source frames, run mode, and tuning presets shared with the CLI.
 
 1. Set a **Project Name** and pick a **Source** (frames folder or video clip(s) to extract).
 2. Optionally set an **Output Root** (else the profile default).
@@ -13,7 +13,7 @@ Drive Agisoft Metashape photogrammetry headless from the local install — proje
 4. Choose a tuning **preset** (e.g. specular\_metal) and/or tweak the parameters.
 5. Press **Run Workflow** and watch the log stream.
 
-> Align-only / Refine-only stop after alignment and write only a QC report PDF + sidecar (no mesh) — a fast A/B of input prep before a multi-hour full bake. Inspect them via the header menu's 'Open Output Folder'.
+> Align-only / Refine-only stop after alignment and write only a QC report PDF + sidecar (no mesh): a fast A/B of input prep before a multi-hour full bake. Inspect them via the header menu's 'Open Output Folder'.
 
 > Needs Agisoft Metashape installed (auto-discovered, or set $METASHAPE\_EXE). Presets are shared with the headless run\_combined --preset.
 <!-- /help:metashape_workflow -->

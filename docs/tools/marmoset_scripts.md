@@ -5,7 +5,7 @@
 <!-- help:marmoset_scripts -->
 <!-- Generated from the panel's HELP_SPEC by m3trik/scripts/sync_tool_help.py: change the panel, never this block. -->
 
-Run a Marmoset Toolbag script on a model file from disk: the bundled ones set the model up for look-dev, and your own run beside them. No DCC required -- each click starts a new Toolbag.
+Run a Marmoset Toolbag script on a model file from disk: the bundled ones set the model up for look-dev, and your own run beside them. No DCC required: each click starts a new Toolbag.
 
 1. Pick a **Model File** (FBX, OBJ, USD, Alembic, glTF / GLB, or a mesh PLY).
 2. Choose a script: **import**, **lookdev** (the default: a sky and framing too) or one of yours, and set the rows it shows.

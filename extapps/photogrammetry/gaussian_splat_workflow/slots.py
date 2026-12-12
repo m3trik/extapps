@@ -74,7 +74,7 @@ class GaussianSplatWorkflowSlots(PhotogrammetryPanelSlots):
     NAME_PLACEHOLDER = "(basename for the splat .ply + exports)"
     NAME_TOOLTIP = "Project basename (--name). Outputs land in <output-root>/<name>/."
     OUTPUT_FOLDER_TOOLTIP = (
-        "Open <output-root>/<name>/ — the trained splat .ply (and, for Train + "
+        "Open <output-root>/<name>/: the trained splat .ply (and, for Train + "
         "Publish, the Unity .spz / web .sog + .html viewer) land here."
     )
     MODE_DESC = {
@@ -107,8 +107,8 @@ class GaussianSplatWorkflowSlots(PhotogrammetryPanelSlots):
         self._colmap_edit = self._insert_top_row(
             label="COLMAP Dir:",
             placeholder="(COLMAP dataset: images/ + sparse/0/)",
-            tooltip="The COLMAP dataset directory Brush trains from (--colmap-dir) "
-                    "— images/ + sparse/0/, e.g. from Metashape's --export-colmap.",
+            tooltip="The COLMAP dataset directory Brush trains from (--colmap-dir): "
+                    "images/ + sparse/0/, e.g. from Metashape's --export-colmap.",
             initial=self._initial_colmap,
             buttons=[("...", self._pick_colmap)],
         )
@@ -205,7 +205,7 @@ class GaussianSplatWorkflowSlots(PhotogrammetryPanelSlots):
         result = self._latest_result_splat()
         if not result:
             self.bridge.logger.error(
-                "No trained splat (.ply) found in the output folder yet — run the "
+                "No trained splat (.ply) found in the output folder yet: run the "
                 "workflow first."
             )
             return
@@ -266,7 +266,7 @@ class GaussianSplatWorkflowSlots(PhotogrammetryPanelSlots):
             return
         self.bridge.logger.info(
             "Downloading Brush from github.com/ArthurBrussee/brush "
-            "(~160 MB) — this can take a minute…"
+            "(~160 MB): this can take a minute…"
         )
         try:
             self._install_runner.start(
@@ -284,7 +284,7 @@ class GaussianSplatWorkflowSlots(PhotogrammetryPanelSlots):
                 then()
         else:
             self.bridge.logger.error(
-                "Brush install did not complete — install manually "
+                "Brush install did not complete: install manually "
                 "(github.com/ArthurBrussee/brush) or set $BRUSH_EXE."
             )
 

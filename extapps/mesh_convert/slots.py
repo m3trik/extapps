@@ -85,7 +85,7 @@ class MeshConvertSlots(ptk.LoggingMixin):
                 "the host DCC's currently selected reference nodes (provided by "
                 "the host integration) instead of opening a file browser. Tools "
                 "with other input types are unaffected. Imported geometry is "
-                "ignored — only nodes whose reference filename ends in .fbx "
+                "ignored: only nodes whose reference filename ends in .fbx "
                 "contribute."
             ),
         )
@@ -109,7 +109,7 @@ class MeshConvertSlots(ptk.LoggingMixin):
             if use_selected:
                 self.logger.warning(
                     "'From FBX references' is enabled but no FBX provider "
-                    "is wired up — falling back to file dialog."
+                    "is wired up: falling back to file dialog."
                 )
             paths = self.sb.file_dialog(
                 file_types=["*.fbx"],
@@ -170,7 +170,7 @@ class MeshConvertSlots(ptk.LoggingMixin):
             setText="Draco compression",
             setObjectName="chk_draco",
             setChecked=False,
-            setToolTip="Apply Draco mesh compression — smaller file, slightly slower decode.",
+            setToolTip="Apply Draco mesh compression: smaller file, slightly slower decode.",
         )
         widget.option_box.menu.add(
             "QCheckBox",
@@ -186,7 +186,7 @@ class MeshConvertSlots(ptk.LoggingMixin):
             setChecked=True,
             setToolTip=(
                 "After conversion, scan the GLB for materials flagged "
-                "transparent whose base-color alpha is fully opaque — the "
+                "transparent whose base-color alpha is fully opaque: the "
                 "classic Stingray/OpenPBR/Standard-Surface artifact where "
                 "an RGBA texture leaks through despite no opacity input.\n\n"
                 "Findings are printed to the console and summarized in a "
@@ -291,7 +291,7 @@ class MeshConvertSlots(ptk.LoggingMixin):
             f"<p><b>{total} material issue(s)</b> found across "
             f"{len(all_findings)} GLB file(s).</p>"
             "<p>These materials are flagged <b>transparent</b> in the GLB but "
-            "their base-color textures are fully opaque — renderers may "
+            "their base-color textures are fully opaque: renderers may "
             "disable depth-write (BLEND) or alpha-test as a no-op (MASK).</p>"
             "<p><b>Fix at source:</b> in Maya, ensure the color texture has "
             "no alpha channel (or convert palette PNGs to RGB), and verify "

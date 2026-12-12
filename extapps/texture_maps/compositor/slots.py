@@ -43,13 +43,13 @@ class _CompositorSlotsInternal:
             title="Source maps to combine",
             body="A folder of texture maps, or specific image files.",
             bullets=[
-                f"{TooltipFormat.hl('Add files…')} — pick one or more image files.",
-                f"{TooltipFormat.hl('Choose folder…')} — use every image in a folder.",
+                f"{TooltipFormat.hl('Add files…')}: pick one or more image files.",
+                f"{TooltipFormat.hl('Choose folder…')}: use every image in a folder.",
                 "Or type / paste a folder path directly.",
                 "Recent sources are in the option box (clock icon).",
             ],
             notes=[
-                "Maps are matched by filename suffix — e.g. "
+                "Maps are matched by filename suffix: e.g. "
                 "<i>_BaseColor</i>, <i>_Normal</i>, <i>_Roughness</i>."
             ],
         )
@@ -61,7 +61,7 @@ class _CompositorSlotsInternal:
             title="Destination directory",
             body="The folder where your combined maps are written.",
             bullets=[
-                f"{TooltipFormat.hl('Choose folder…')} — pick the output folder.",
+                f"{TooltipFormat.hl('Choose folder…')}: pick the output folder.",
                 "Or type / paste a folder path directly.",
                 "Recent destinations are in the option box (clock icon).",
             ],
@@ -642,11 +642,11 @@ class CompositorSlots(_CompositorSlotsInternal):
         widget.option_box.set_disable(
             settings_key="compositor_map_name",
             tooltip_on=(
-                "Prefix applied. Click to disable — the combined maps take the "
+                "Prefix applied. Click to disable: the combined maps take the "
                 "source folder's name (your prefix is held until you re-enable)."
             ),
             tooltip_off=(
-                "Prefix disabled — the combined maps take the source folder's "
+                "Prefix disabled: the combined maps take the source folder's "
                 "name. Click to re-apply."
             ),
         )
@@ -781,12 +781,12 @@ class CompositorSlots(_CompositorSlotsInternal):
             self.engine.logger.error(
                 "Unable to create masks from the source images.<br>"
                 "At least one map type needs a transparent or single-colour "
-                "background so the islands can be told apart —<br>"
+                "background so the islands can be told apart:<br>"
                 "re-export with padding/dilation off (or a transparent "
                 "background) instead of edge-to-edge."
             )
             self.ui.footer.finish_progress(
-                "Mask creation failed — see message panel for details."
+                "Mask creation failed: see message panel for details."
             )
         else:
             # Clickable link (LoggingMixin.log_link) so the user can jump

@@ -1,6 +1,6 @@
 [![License: LGPL v3](https://img.shields.io/badge/License-LGPL%20v3-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0.en.html)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2C%20Linux-lightgrey.svg)
-[![Tests](https://img.shields.io/badge/Tests-876%20passed-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-915%20passed-brightgreen.svg)](tests/)
 
 # extapps
 
@@ -31,7 +31,7 @@
 
 - **[WebXR Preview](https://github.com/m3trik/extapps/blob/main/docs/tools/webxr_preview.md)** (`webxr_preview`): shows a scene, or an FBX, GLB or USD file, in a browser or an XR headset, live.
 - **[Look Match](https://github.com/m3trik/extapps/blob/main/docs/tools/look_match.md)** (`look_match`): lights a baked scene to match a reference image.
-- **[Mesh Converter](https://github.com/m3trik/extapps/blob/main/docs/tools/mesh_converter.md)** (`mesh_convert`): converts FBX files to GLB in batches.
+- **[Mesh Converter](https://github.com/m3trik/extapps/blob/main/docs/tools/mesh_converter.md)** (`mesh_convert`): converts FBX files, and STEP or IGES CAD files, to GLB in batches.
 
 ## Install and run
 

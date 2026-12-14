@@ -89,7 +89,7 @@ class MapConverter:
         A full path (see :meth:`is_abs_dest`) is kept intact and normalized:
         it names one shared destination for the whole run, which is how a batch
         spread across several source folders gets collected into a single
-        output (or archive) folder — the capability the Material Updater's
+        output (or archive) folder — the capability the Material Converter's
         Output / Archive fields carried before optimization consolidated here.
         """
         text = (text or "").strip()

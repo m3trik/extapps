@@ -357,7 +357,7 @@ class ConverterSlots(ptk.LoggingMixin):
             ),
         )
         # Profile list + tooltips come from OutputTemplates (SSoT shared with
-        # game_shader / mat_updater / the compositor), so a profile added to the
+        # game_shader / mat_converter / the compositor), so a profile added to the
         # registry appears in every panel without touching any of them.
         #
         # The prefix is baked into the label rather than passed as prefix=:
@@ -1232,7 +1232,7 @@ class ConverterSlots(ptk.LoggingMixin):
         """Batch-prepare textures for a target PBR workflow using MapFactory.
 
         Workflow presets come from :class:`pythontk.MapRegistry` — the single
-        source of truth the Maya "Update Materials" tool also reads — so a named
+        source of truth the Material Converter also reads — so a named
         workflow yields identical settings in both tools. (This method used to
         carry its own copy of the configs, which had drifted from the registry.)
 

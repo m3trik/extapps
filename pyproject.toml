@@ -113,6 +113,7 @@ include = ["extapps*"]
 # per-engine subdirs (presets/<engine>/*.json) — presets are engine-scoped.
 "extapps.photogrammetry" = ["presets/*/*.json"]
 "extapps.texture_maps.packer" = ["presets/*.json"]
+"extapps.mesh_convert" = ["presets/*.json"]
 # Unity Scripts' C# scripts and the editor package it installs into a project
 # (data folders, not packages).
 # Substance Scripts' built-in scripts and the Painter plugin it vendors (its

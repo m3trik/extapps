@@ -46,4 +46,4 @@ ptk.MapOptimizer.optimize_map("C:/maps/rock_BaseColor.png", max_size=2048, outpu
 ## Links
 
 - [Map Packer](map_packer.md), which packs the converted maps into one texture.
-- [Material Updater](https://github.com/m3trik/tentacle/blob/main/docs/tools/mat_updater.md), which does the same to a scene's materials and rewires them.
+- [Material Converter](https://github.com/m3trik/tentacle/blob/main/docs/tools/mat_converter.md), which does the same to a scene's materials and rewires them.

@@ -96,6 +96,19 @@
        </widget>
       </item>
       <item>
+       <widget class="QCheckBox" name="chk_region">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>19</height>
+         </size>
+        </property>
+        <property name="text">
+         <string>Limit to Selection</string>
+        </property>
+       </widget>
+      </item>
+      <item>
        <widget class="CollapsableGroup" name="grp_swaps">
         <property name="font">
          <font>

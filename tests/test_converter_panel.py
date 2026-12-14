@@ -1575,7 +1575,7 @@ class TestConverterOptimize(unittest.TestCase):
 
 
     def test_absolute_new_folder_collects_maps_from_several_source_folders(self):
-        """The capability the Material Updater's Output Folder used to carry:
+        """The capability the Material Converter's Output Folder used to carry:
         one destination for a batch whose sources live in different folders."""
         out = os.path.join(self.test_dir, "collected")
         sources = []

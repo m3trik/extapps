@@ -22,12 +22,11 @@ Scene Exporter panel would export it, and copied into the project.
 
 ## What sets it apart
 
-- **A script runs in the editor you have open.** No batch Unity and no command line: the script runs in the editor
-  that has the project open, as one undo step named after it, and what it and the Console report comes back to the
-  panel's log.
+- **A script runs in the editor you have open**, never a batch Unity or the command line, as one undo step named
+  after it.
 - **A script that does not compile never enters your project.** Unity compiles a changed script on its own first,
-  into `Library/`; only one that compiles is written into `Assets/M3trikScripts`, and its compiler errors land in the
-  panel's log. Should Unity close in between, it puts the project back as it was on its next open.
+  into `Library/`; only one that compiles is written into `Assets/M3trikScripts`. Should Unity close in between, it
+  puts the project back as it was on its next open.
 - **Your editor by your hand.** The connection is a small embedded package (`com.m3trik.unity-scripts`, in the
   project's `Packages/`): it works offline, needs no git and travels with the project. **Tools ▸ M3trik Scripts ▸
   Pause** stops it for that project, and an editor in batch mode serves only when started with
@@ -44,8 +43,7 @@ Scene Exporter panel would export it, and copied into the project.
    with the script copies it wrote.
 3. Switch to Unity: the Console says the connection is serving the project.
 
-With Unity closed, a Source is still copied into the project and imported when it next opens; the script itself runs
-only while Unity is open.
+With Unity closed, a copied Source is imported when Unity next opens; the script itself runs only while Unity is open.
 
 **The built-in scripts:**
 

@@ -39,10 +39,10 @@ PARAMS: "dict[str, AttributeSpec]" = {
         preset=False,
         tooltip=(
             "What the script is given, copied into the project first:\n"
-            "• Current Scene — the host scene's Scope, exported by the Scene\n"
+            "• Current Scene: the host scene's Scope, exported by the Scene\n"
             "  Exporter as an FBX carrying the scene's records (lightmaps, shots,\n"
             "  audio, ...), with the Export rows below.\n"
-            "• File on Disk — the Model File, copied as it is."
+            "• File on Disk: the Model File, copied as it is."
         ),
     ),
     "ASSETS_SUBDIR": AttributeSpec(

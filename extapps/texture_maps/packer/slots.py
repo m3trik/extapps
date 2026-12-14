@@ -69,7 +69,7 @@ class PackerSlots(ptk.LoggingMixin):
     output_formats = ["PNG", "TGA", "JPG", "BMP", "TIFF", "EXR"]
 
     # Policy for a texture set whose requested maps aren't all resolvable --
-    # the registry's rules, so the Map Packer and the material updaters share
+    # the registry's rules, so the Map Packer and the material converters share
     # one vocabulary.
     MISSING_SKIP = ptk.MapRegistry.MISSING_SKIP  # default: don't write it
     MISSING_MULTI = ptk.MapRegistry.MISSING_MULTI  # only if 2+ channels resolved
@@ -630,7 +630,7 @@ class PackerSlots(ptk.LoggingMixin):
 
         if _key(output_path) in {_key(f) for f in files}:
             self.logger.warning(
-                f"Skipped {base_name} -- the output name {stem}.{ext} "
+                f"Skipped {base_name}: the output name {stem}.{ext} "
                 "is one of its own source maps. Set an affix that distinguishes it."
             )
             return False

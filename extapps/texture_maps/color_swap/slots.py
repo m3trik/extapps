@@ -8,11 +8,12 @@ pixels whose hue is near its From color so that their average lands on its To co
 
 A host opens it by name (its external-app handler) and hands it its context: where its textures live
 (:attr:`source_dir`), the selections a map can come from (:meth:`register_source`: the panel keeps the color maps
-among a selection's textures) and how the scene takes the result (:meth:`register_repoint`).
+among a selection's textures), the part of the map its selection reads (:meth:`register_region`: the swaps limited
+to a mesh, or to some of its faces) and how the scene takes the result (:meth:`register_repoint`).
 """
 import json
 import os
-from typing import Callable, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 import numpy as np
 import pythontk as ptk
@@ -72,15 +73,30 @@ class _ColorSwapSlotsInternal:
                 title="Output map",
                 body="Where Save writes the full-size result.",
                 bullets=[
-                    f"Fills with {hl('&lt;name&gt;_swapped')} beside the source.",
+                    f"Fills with {hl('&lt;name&gt;_swapped')} beside the source; left blank, Save writes that name.",
                     f"{hl('Option box')}: {hl('Choose…')}, {hl('Open this location')}.",
+                    f"Its {hl('disable')} button: Save writes over the source instead.",
                 ],
-                notes=["Never the source itself."],
+                notes=["Enabled, it never names the source."],
+            ),
+            "output_on": (
+                "Save writes the map named here. Click to disable: Save writes over the source instead "
+                "(the name is held until you re-enable)."
+            ),
+            "output_off": "Save writes over the source: the map as opened is replaced. Click to name a new map again.",
+            "region": TooltipFormat.fmt(
+                title="Limit to the selection",
+                body="The swaps move only the part of the map the host's selected faces read.",
+                bullets=[
+                    "Read when turned on: off and on again after the selection changes.",
+                    "The rest of the map is shown dimmed and saved as it is.",
+                ],
+                notes=["Faces whose UVs lie over the selection's change with it."],
             ),
             "use": TooltipFormat.fmt(
                 title="Use the result in the scene",
                 body="After Save, the scene's textures that read the source read the result.",
-                notes=["One undo step in the host."],
+                notes=["One undo step in the host.", "A source written over is read again: nothing to undo."],
             ),
             "floor": TooltipFormat.fmt(
                 title="Keep grays below",
@@ -107,9 +123,13 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
             "Open a map: drop it on the map view, or type its path and press Enter.",
             "<b>Add Swap</b>, then click the map on the color to move: it becomes the row's From.",
             "Set the row's <b>To</b>, and drag the line on the map to compare.",
-            "<b>Save</b> writes the full map beside the source; the source is never written over.",
+            "<b>Save</b> writes the full map beside the source, which stays as it is.",
         ],
-        "notes": ["Grays stay as they are: a pixel below <b>Keep grays below</b> (the header) keeps its color."],
+        "notes": [
+            "Grays stay as they are: a pixel below <b>Keep grays below</b> (the header) keeps its color.",
+            "Opened from Maya or Blender, <b>Limit to Selection</b> keeps the swaps to the selected mesh or faces.",
+            "To write over the source instead, disable the output field (the button beside it).",
+        ],
     }
     DOCS_URL = DOCS_BASE_URL + "docs/tools/color_swap.md"
 
@@ -125,10 +145,18 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
     DELAY = 120
     #: What the output map's name adds to the source's.
     SUFFIX = "_swapped"
+    #: What the output field shows while it is disabled.
+    OVERWRITES = "<Overwrites the Source>"
+    #: Saved data: where the output field's disable action keeps its state between sessions.
+    OUTPUT_KEY = "color_swap_output"
     #: The map types a host selection's textures are kept by (``MapFactory.resolve_map_type``): the color maps.
     COLOR_MAPS = ("Base_Color", "Diffuse")
     #: Saved data: where the panel keeps its swaps between sessions (in its own settings).
     SWAPS_KEY = "swaps"
+    #: How bright the map outside a region is shown (a share of its own brightness).
+    REGION_DIM = 0.35
+    #: The share of a region other faces may lie over before the panel says they change with it.
+    REGION_SHARED = 0.01
 
     def __init__(self, switchboard, **kwargs):
         self.sb = switchboard
@@ -142,6 +170,13 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         self._source_dir = kwargs.get("source_dir", "")
         self._sources: Dict[str, Callable[[], Iterable[str]]] = {}
         self._repoint: Optional[Callable[[str, str], int]] = None
+        self._region_label = "Selection"
+        self._region_provider: Optional[Callable[[str], Tuple[Any, Any]]] = None
+        self._region: Optional[Tuple[np.ndarray, np.ndarray]] = None  # its UV triangles, and every other face's
+        self._region_parts: Dict[Tuple[int, int], Tuple[np.ndarray, float]] = {}  # its mask, a map size each
+        self._swaps_restored = False  # the saved swaps are rows only from the first show: nothing is stored before
+        self._output_gate = None  # the output field's disable action: off, Save writes over the source
+        self._output_hint = ""  # the output field's own placeholder
         self._timer = QtCore.QTimer()
         self._timer.setSingleShot(True)
         self._timer.setInterval(self.DELAY)
@@ -173,6 +208,23 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         self._repoint = repoint
         self._sync()
 
+    def register_region(self, label: str, provider: Optional[Callable[[str], Tuple[Any, Any]]]) -> None:
+        """Offer **Limit to <label>**: the swaps limited to the part of the map the host's *label* reads (its
+        selected mesh, or faces).
+
+        ``provider(path)`` returns ``(triangles, others)``: the UV triangles (``(N, 3, 2)``, V up) of the faces
+        of that selection that read the map at *path*, and of every other face that reads it (so the part's
+        padding stops at theirs). Read when the box is turned on, so a host's CURRENT selection. It raises
+        ``ValueError`` saying why where it cannot tell (a map repeated across its faces, a tiled set); None
+        takes the offer away. A region is one scene's selection on one map: it goes when another map opens, and
+        is never saved with the swaps."""
+        if provider is not None and not callable(provider):
+            raise TypeError(f"Region {label!r} needs a callable provider, got {type(provider)}.")
+        self._region_label, self._region_provider = label, provider
+        self._lift_region()
+        self._show_preview()
+        self._schedule()
+
     # ---- setup ------------------------------------------------------------------------------------------------------
     def _initialize_ui(self):
         ui = self.ui
@@ -182,6 +234,10 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         ui.b001.setToolTip(self.tips["add"])
         ui.chk_use.setToolTip(self.tips["use"])
         ui.chk_use.setChecked(True)
+        ui.chk_region.setToolTip(self.tips["region"])
+        ui.chk_region.restore_state = False  # one scene's selection on one map: never the next session's
+        ui.chk_region.setChecked(False)
+        ui.chk_region.toggled.connect(self.limit_to_region)
         self.sb.IconManager.set_icon(ui.b001, "add", size=(14, 14))
         ui.image_view.hovered.connect(self._on_hover)
         ui.image_view.overlay_clicked.connect(self._on_click)
@@ -229,8 +285,20 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         choose = menu.add("QPushButton", setText="Choose…", setToolTip="Where the result is written.")
         choose.clicked.connect(self._choose_output)
         reveal = menu.add("QPushButton", setText="Open this location", setToolTip="Open its folder.")
-        reveal.clicked.connect(lambda: self._reveal(self.ui.txt001.text()))
+        reveal.clicked.connect(lambda: self._reveal(self._output_path()))
         widget.textEdited.connect(self._output_edited)
+        # Disabled, the field names no map and Save writes over the source; its name is held aside for the
+        # re-enable, and its menu is disabled with it. The sibling texture apps' fields disable the same way (the
+        # Converter's modifier and folder).
+        self._output_hint = widget.placeholderText()
+        widget.option_box.set_disable(
+            settings_key=self.OUTPUT_KEY,
+            tooltip_on=self.tips["output_on"],
+            tooltip_off=self.tips["output_off"],
+            on_toggled=self._hint_output,
+        )
+        self._output_gate = widget.option_box.find_option(self.sb.DisableOption)
+        self._hint_output()  # a state kept from the last session is not toggled: shown here
 
     def _build_source_menu(self, widget=None) -> None:
         """The source field's actions: Choose map…, one per host selection, Open this location."""
@@ -332,12 +400,15 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
             return False
         another = not self._is_source(path)
         self.path, self.image = path, image
+        if another:  # a region is the selection's part of the map it was read for
+            self._lift_region()
         self.ui.txt000.setText(path)
         if getattr(self, "_recent_sources", None) is not None:
             self._recent_sources.add_recent_value(path)
-        if another or not self.ui.txt001.text():  # an output typed for one map is never the next map's
-            stem, ext = os.path.splitext(path)
-            self.ui.txt001.setText(stem + self.SUFFIX + ext)
+        held = self._output_gate.held_value if self._output_gate is not None else None
+        if another or not (self.ui.txt001.text() or held):  # an output typed for one map is never the next map's
+            self.ui.txt001.setText(self._default_output())  # a disabled field's action holds it for the re-enable
+        self._hint_output()
         self._open_preview()
         self.ui.image_view.fit()
         said = f"{os.path.basename(path)}: {image.width} x {image.height}"
@@ -348,13 +419,8 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
 
     def _is_source(self, path: str) -> bool:
         """Whether *path* is the map that is open, by whatever name it is reached (a junction, a link, another
-        spelling of its folder): what Save must never write over."""
-        if not self.path or not path:
-            return False
-        try:
-            return os.path.samefile(path, self.path)
-        except OSError:  # one of them is not on disk (an output not written yet)
-            return os.path.normcase(os.path.abspath(path)) == os.path.normcase(os.path.abspath(self.path))
+        spelling of its folder): what Save writes over only where a person says so (:meth:`overwrite_source`)."""
+        return bool(self.path and path) and ptk.FileUtils.is_same_file(path, self.path)
 
     def _open_preview(self) -> None:
         if self.image is None:
@@ -363,8 +429,13 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         preview = self.image.convert("RGB")
         preview.thumbnail((size, size))
         self._preview = np.asarray(preview)
-        self.ui.image_view.set_image(self._preview)
+        self._show_preview()
         self.refresh()
+
+    def _show_preview(self) -> None:
+        """The map in the view, as opened: dimmed outside a region."""
+        if self._preview is not None:
+            self.ui.image_view.set_image(self._shown(self._preview))
 
     def _preview_size(self) -> int:
         try:
@@ -377,6 +448,85 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
             return float(self.ui.header.menu.spn_floor.value())
         except (AttributeError, RuntimeError):
             return 0.15
+
+    # ---- the region -------------------------------------------------------------------------------------------------
+    def limit_to_region(self, on: bool = True) -> bool:
+        """Limit the swaps to the host's region of the open map (read now: its current selection), or lift the
+        limit. Returns whether a region limits them: False, with the reason said, where the host has none."""
+        self._lift_region()
+        said = None
+        if on:
+            self._region = self._read_region()
+        if self._region is not None:
+            try:
+                mask, shared = self._region_part(*self._preview.shape[:2])
+            except Exception as error:  # noqa: BLE001 -- UVs no mask can be made of: said, and no limit kept
+                self._lift_region()
+                self._say(str(error))
+            else:
+                said = f"Limited to the {self._region_label.lower()}"  # short: the footer cuts a long line's middle
+                if shared > self.REGION_SHARED:
+                    said = f"{said}; faces over {shared:.0%} of it change too."
+                else:
+                    said = f"{said}: {mask.mean():.0%} of the map."
+        self._check_region(self._region is not None)
+        self._show_preview()
+        if said:
+            self._say(said)
+        self._schedule()
+        return self._region is not None
+
+    def _read_region(self) -> Optional[Tuple[np.ndarray, np.ndarray]]:
+        """The host's region of the open map, or None with the reason said."""
+        if self._region_provider is None:
+            self._say("No selection to limit to here.")
+            return None
+        if self.image is None or self._preview is None:
+            self._say("Open a map first.")
+            return None
+        try:
+            triangles, others = self._region_provider(self.path)
+        except Exception as error:  # noqa: BLE001 -- the host's refusal (a ValueError: its reason) or failure, said
+            self._say(str(error) or type(error).__name__)
+            return None
+        triangles = np.asarray(triangles, dtype=float).reshape(-1, 3, 2)
+        if not len(triangles):
+            self._say(f"No face of the {self._region_label.lower()} reads this map.")
+            return None
+        return triangles, np.asarray(() if others is None else others, dtype=float).reshape(-1, 3, 2)
+
+    def _lift_region(self) -> None:
+        self._region, self._region_parts = None, {}
+        self._check_region(False)
+
+    def _check_region(self, on: bool) -> None:
+        """The box as the region is, without reading the host again."""
+        box = getattr(self.ui, "chk_region", None)
+        if box is not None and box.isChecked() != on:
+            blocked = box.blockSignals(True)
+            box.setChecked(on)
+            box.blockSignals(blocked)
+
+    def _region_part(self, height: int, width: int) -> Tuple[Optional[np.ndarray], float]:
+        """``(mask, shared)`` of the region on a map of this size (:meth:`pythontk.ImgUtils.uv_region_mask`):
+        the preview's and the full map's are the same part of the layout. ``(None, 0.0)`` with no region."""
+        if self._region is None:
+            return None, 0.0
+        if (height, width) not in self._region_parts:
+            triangles, others = self._region
+            self._region_parts[(height, width)] = ptk.ImgUtils.uv_region_mask(
+                triangles, (height, width), others, return_shared=True
+            )
+        return self._region_parts[(height, width)]
+
+    def _shown(self, pixels: np.ndarray) -> np.ndarray:
+        """*pixels* (the preview, or its swapped copy) as the view shows them: dimmed outside a region."""
+        mask, _shared = self._region_part(*pixels.shape[:2])
+        if mask is None:
+            return pixels
+        shown = pixels.copy()
+        shown[~mask] = (shown[~mask] * self.REGION_DIM).astype(pixels.dtype)
+        return shown
 
     # ---- the swaps --------------------------------------------------------------------------------------------------
     def b001(self, widget=None):
@@ -497,8 +647,11 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
                 self.add_swap(swap["from"], swap.get("to"), swap.get("width"))
         for row in self._rows[:-1]:
             row["pick"].setChecked(False)
+        self._swaps_restored = True
 
     def _store_swaps(self) -> None:
+        if not self._swaps_restored:  # a host's hooks come before the first show: the saved swaps are not rows yet
+            return
         try:
             self.ui.settings.setValue(self.SWAPS_KEY, json.dumps(self.swaps()))
         except AttributeError:
@@ -517,12 +670,19 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
             return []
         from PIL import Image
 
-        return ptk.ImgUtils.swap_bands(Image.fromarray(self._preview), self.swaps(), min_saturation=self._floor())
+        mask, _shared = self._region_part(*self._preview.shape[:2])
+        return ptk.ImgUtils.swap_bands(
+            Image.fromarray(self._preview), self.swaps(), min_saturation=self._floor(), mask=mask
+        )
 
     def swapped(self, image=None, progress=None):
-        """*image* (default: the map as opened) with the swaps applied (:meth:`bands`), at its own size and mode."""
+        """*image* (default: the map as opened) with the swaps applied (:meth:`bands`), at its own size and mode;
+        inside the region alone, where one limits them."""
         source = self.image if image is None else image
-        return ptk.ImgUtils.swap_hues(source, self.bands(), min_saturation=self._floor(), progress=progress)
+        mask, _shared = self._region_part(source.height, source.width)
+        return ptk.ImgUtils.swap_hues(
+            source, self.bands(), min_saturation=self._floor(), progress=progress, mask=mask
+        )
 
     def refresh(self) -> None:
         """Redraw the preview: the original left of the wipe line, the swaps right of it."""
@@ -535,7 +695,8 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         from PIL import Image
 
         position = view.wipe_position()
-        view.set_wipe(np.asarray(self.swapped(Image.fromarray(self._preview))), 0.5 if position is None else position)
+        swapped = self._shown(np.asarray(self.swapped(Image.fromarray(self._preview))))
+        view.set_wipe(swapped, 0.5 if position is None else position)
 
     def _output_edited(self, *_args) -> None:
         self._sync()
@@ -552,37 +713,76 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
             self.ui.txt001.setText(path)
             self._output_edited()
 
+    def overwrites(self) -> bool:
+        """Whether Save writes over the map that is open: the output field is disabled (its option box's action)."""
+        return self._output_gate is not None and not self._output_gate.is_on
+
+    def overwrite_source(self, on: bool = True) -> None:
+        """Have Save write over the map that is open (*on*: the output field disabled, its name held aside) or the
+        map the field names again: what a click on the field's disable action does. Kept between sessions."""
+        if self._output_gate is not None:
+            self._output_gate.set_on(not on)
+
+    def _default_output(self) -> str:
+        """The output of the map that is open where none is named: ``<name>_swapped`` beside it, its type kept."""
+        stem, ext = os.path.splitext(self.path)
+        return stem + self.SUFFIX + ext if self.path else ""
+
+    def _hint_output(self, *_args) -> None:
+        """What the output field shows while it holds no name: the source it writes over (disabled), else the
+        default name Save writes."""
+        default = os.path.basename(self._default_output())
+        named = f"<{default}>" if default else self._output_hint
+        self.ui.txt001.setPlaceholderText(self.OVERWRITES if self.overwrites() else named)
+
+    def _output_path(self) -> str:
+        """Where Save writes: the map that is open while the output field is disabled, else the path the field
+        names, else (a blank field) the default beside the source."""
+        return self.path if self.overwrites() else self.ui.txt001.text().strip() or self._default_output()
+
     def save_output(self) -> Optional[str]:
-        """Save the result to the output field's path; then, with **Use the Result in the Scene** on, the host's
-        scene reads it where it read the source."""
-        written = self.save(self.ui.txt001.text().strip())
+        """Save the result to the output field's path (blank: ``<name>_swapped`` beside the source), or over the
+        source while that field is disabled (:meth:`overwrite_source`); then, with **Use the Result in the Scene**
+        on, the host's scene reads it where it read the source (a source written over: it reads the file again)."""
+        over = self.overwrites()
+        written = self.save(self._output_path(), overwrite=over)
         if written and self._repoint is not None and self.ui.chk_use.isChecked():
+            said = self._saved(written)
             try:
                 count = int(self._repoint(self.path, written) or 0)
             except Exception as error:  # noqa: BLE001 -- the host's refusal, said
-                self._say(f"Saved {os.path.basename(written)}; the scene kept the source: {error}")
+                self._say(f"{said}; the scene {'has not read it again' if over else 'kept the source'}: {error}")
                 return written
-            self._say(f"Saved {os.path.basename(written)}; {count} texture(s) in the scene now read it.")
+            self._say(f"{said}; {count} texture(s) in the scene {'read it again' if over else 'now read it'}.")
         return written
 
-    def save(self, path: str) -> Optional[str]:
-        """Write the full map with the swaps to *path*; never over the map it was opened from. Returns the path."""
+    def save(self, path: str, overwrite: bool = False) -> Optional[str]:
+        """Write the full map with the swaps to *path*, whole or not at all (a write that fails leaves what was
+        there); over the map it was opened from only with *overwrite*. Returns the path."""
         if self.image is None or not self.swaps():
             self._say("Nothing to save: open a map and add a swap.")
             return None
         if not path:
             self._say("Name the output map.")
             return None
-        if self._is_source(path):
-            self._say("Not over the source: name another output map.")
+        if self._is_source(path) and not overwrite:
+            self._say("Not over the source: name another output map, or disable the output field to write over it.")
             return None
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.WaitCursor)
         try:
+            from PIL import Image
+
+            extension = os.path.splitext(path)[1].lower()
+            kind = Image.registered_extensions().get(extension)
+            if kind is None:  # said before a pixel is swapped
+                raise ValueError(f"unknown file extension: {extension or 'none'}")
             os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
             # A large map is swapped a stripe of rows at a time: the bar follows it, and Esc stops it.
             with self.ui.footer.progress(total=100, text=f"Saving {os.path.basename(path)}") as update:
                 result = self.swapped(progress=lambda done, rows: update(int(100 * done / max(1, rows))))
-            result.save(path)
+            # Written beside the target and moved onto it: a write straight onto a file cuts it short first, and
+            # that file may be the source.
+            ptk.FileUtils.atomic_write(path, lambda part: result.save(part, format=kind))
         except ptk.OperationCancelled:
             self._say("Save canceled: nothing was written.")
             return None
@@ -591,8 +791,12 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
             return None
         finally:
             QtWidgets.QApplication.restoreOverrideCursor()
-        self._say(f"Saved {os.path.basename(path)}")
+        self._say(self._saved(path))
         return path
+
+    def _saved(self, path: str) -> str:
+        """What Save says it wrote: *path*, or the source it wrote over."""
+        return f"Saved {'over ' if self._is_source(path) else ''}{os.path.basename(path)}"
 
     # ---- state ------------------------------------------------------------------------------------------------------
     def _sync(self) -> None:
@@ -603,6 +807,10 @@ class ColorSwapSlots(_ColorSwapSlotsInternal, ptk.LoggingMixin):
         use = getattr(self.ui, "chk_use", None)
         if use is not None:
             use.setVisible(self._repoint is not None)
+        box = getattr(self.ui, "chk_region", None)
+        if box is not None:
+            box.setVisible(self._region_provider is not None)
+            box.setText(f"Limit to {self._region_label}")
 
     def _reveal(self, path: str) -> None:
         folder = path if os.path.isdir(path) else os.path.dirname(path)

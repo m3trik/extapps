@@ -86,7 +86,7 @@ class MarmosetScriptsSlots(ParamPanelSlots):
         "title": "Marmoset Scripts",
         "body": "Run a Marmoset Toolbag script on a model file from disk: the "
         "bundled ones set the model up for look-dev, and your own run beside "
-        "them. No DCC required -- each click starts a new Toolbag.",
+        "them. No DCC required: each click starts a new Toolbag.",
         "steps": [
             "Pick a <b>Model File</b> (FBX, OBJ, USD, Alembic, glTF / GLB, or a mesh PLY).",
             "Choose a script: <b>import</b>, <b>lookdev</b> (the default: a sky and framing too) or one of yours, "

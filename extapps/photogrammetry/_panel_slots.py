@@ -49,7 +49,7 @@ class PhotogrammetryPanelSlots(ParamPanelSlots):
     MISSING_ENGINE_MESSAGE = "Engine executable not found."
     NAME_PLACEHOLDER = "(basename for the project + outputs)"
     NAME_TOOLTIP = "Project basename (--name). Outputs land in <output-root>/<name>/."
-    OUTPUT_FOLDER_TOOLTIP = "Open <output-root>/<name>/ — this run's outputs land here."
+    OUTPUT_FOLDER_TOOLTIP = "Open <output-root>/<name>/: this run's outputs land here."
     # mode value -> one-line description logged when the run-mode combo changes.
     MODE_DESC: dict = {}
 

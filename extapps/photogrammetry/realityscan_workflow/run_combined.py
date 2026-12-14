@@ -176,13 +176,13 @@ def main(argv=None) -> int:
         "--frames-dir", default=None,
         help="A single, already-prepared capture directory (images/). When "
              "given, it is the sole source and --input-root subdir discovery is "
-             "skipped — the single-capture counterpart to --input-root (the UI "
+             "skipped: the single-capture counterpart to --input-root (the UI "
              "panel passes this; multi-session CLI runs use --input-root).",
     )
     p.add_argument(
         "--output-root", default=prof["realityscan_scratch_root"],
         help="Root for the RealityScan project + intermediate dirs. Defaults to the "
-             "profile's LOCAL scratch (scratch_root/realityscan_out) — RealityScan must not work "
+             "profile's LOCAL scratch (scratch_root/realityscan_out): RealityScan must not work "
              "in a cloud-sync folder. Publish the finished export separately.",
     )
     p.add_argument("--name", default="combined", help="Project basename.")
@@ -338,7 +338,7 @@ def main(argv=None) -> int:
     p.add_argument("--texture-size", default=preset.get("texture_size", "auto"),
                    help="'auto' (default) derives from source long edge (capped "
                         "8192). NOTE: RealityScan's bake size is GUI/settings-controlled, "
-                        "not CLI — this is RECORDED in QC but not applied; set it "
+                        "not CLI. This is RECORDED in QC but not applied; set it "
                         "once in RealityScan's texturing settings (it persists).")
     p.add_argument("--realityscan-exe", dest="realityscan_exe", default=None,
                    help="Override the RealityScan.exe path. "
@@ -355,14 +355,14 @@ def main(argv=None) -> int:
     p.add_argument("--publish-root", default=prof["realityscan_output_root"],
                    help="Synced output root for finished deliverables. RealityScan works "
                         "in local scratch (--output-root), then on success the "
-                        "deliverables (OBJ/MTL/textures/report/QC/logs — not the "
+                        "deliverables (OBJ/MTL/textures/report/QC/logs, not the "
                         ".rsproj) are copied to <publish-root>/<name>. Default: the "
                         "profile's realityscan_output_root.")
     p.add_argument("--no-publish", action="store_true",
                    help="Skip publishing deliverables to the synced output root "
                         "(leave them only in local scratch).")
     p.add_argument("--mock", action="store_true",
-                   help="Force mock mode — no RealityScan subprocess fired. "
+                   help="Force mock mode: no RealityScan subprocess fired. "
                         "Useful for validating plumbing on the real input set.")
     args = p.parse_args(argv)
 

@@ -350,14 +350,14 @@ class ConverterSlots(ptk.LoggingMixin):
                 "Delivery target. Drives each map's container and bit depth "
                 "from the profile's output template, and lets 'Clamp: Target' "
                 "use the profile's size budget.\n"
-                "Also skips packed maps belonging to another engine — an MSAO "
+                "Also skips packed maps belonging to another engine: an MSAO "
                 "mask map when targeting glTF. Loose maps are never skipped.\n"
                 "'None' processes every selected map with no target rules.\n"
-                "For WebXR pick 'glTF 2.0' — that is the WebXR material model."
+                "For WebXR pick 'glTF 2.0': that is the WebXR material model."
             ),
         )
         # Profile list + tooltips come from OutputTemplates (SSoT shared with
-        # game_shader / mat_updater / the compositor), so a profile added to the
+        # game_shader / mat_converter / the compositor), so a profile added to the
         # registry appears in every panel without touching any of them.
         #
         # The prefix is baked into the label rather than passed as prefix=:
@@ -383,7 +383,7 @@ class ConverterSlots(ptk.LoggingMixin):
                 "existing format; with a Target selected, WEBP is the web/XR "
                 "choice (lossless WebP is 10-30% under PNG at identical pixels).\n"
                 "KTX2 is the GPU-delivery container (Basis: UASTC for normals and "
-                "data maps, ETC1S for base color / emissive) -- it needs the toktx "
+                "data maps, ETC1S for base color / emissive). It needs the toktx "
                 "encoder, which is offered for install on first use."
             ),
         )
@@ -443,7 +443,7 @@ class ConverterSlots(ptk.LoggingMixin):
             setObjectName="cmb_lossy",
             setToolTip=(
                 "Lossy compression for WEBP / JPG output. Applied ONLY to "
-                "unpacked sRGB maps (base color, emissive) — normals, ORM/mask "
+                "unpacked sRGB maps (base color, emissive): normals, ORM/mask "
                 "maps and every linear map are written lossless regardless, "
                 "and each refusal is reported.\n"
                 "At q95 a base color deviates by at most 9/255; a normal map "
@@ -527,11 +527,11 @@ class ConverterSlots(ptk.LoggingMixin):
         menu.txt_modifier.option_box.set_disable(
             settings_key="converter_optimize_modifier",
             tooltip_on=(
-                "Modifier applied. Click to disable — the output keeps the "
+                "Modifier applied. Click to disable: the output keeps the "
                 "original name (your text is held until you re-enable)."
             ),
             tooltip_off=(
-                "Modifier disabled — the output keeps the original name. "
+                "Modifier disabled: the output keeps the original name. "
                 "Click to re-apply."
             ),
         )
@@ -553,11 +553,11 @@ class ConverterSlots(ptk.LoggingMixin):
         menu.txt_new_folder.option_box.set_disable(
             settings_key="converter_optimize_new_folder",
             tooltip_on=(
-                "Output folder in use. Click to disable — the map is written "
+                "Output folder in use. Click to disable: the map is written "
                 "beside the original (your path is held until you re-enable)."
             ),
             tooltip_off=(
-                "Output folder disabled — the map is written beside the "
+                "Output folder disabled: the map is written beside the "
                 "original. Click to re-apply."
             ),
         )
@@ -577,12 +577,12 @@ class ConverterSlots(ptk.LoggingMixin):
         menu.txt_old_folder.option_box.set_disable(
             settings_key="converter_optimize_old_folder",
             tooltip_on=(
-                "Originals archived. Click to disable — the original is left "
+                "Originals archived. Click to disable: the original is left "
                 "where it is, and is overwritten when nothing else moves the "
                 "output off it."
             ),
             tooltip_off=(
-                "Archiving disabled — the original is left where it is. Click "
+                "Archiving disabled: the original is left where it is. Click "
                 "to re-enable."
             ),
         )
@@ -594,8 +594,8 @@ class ConverterSlots(ptk.LoggingMixin):
             setObjectName="chk_dry_run",
             setChecked=False,
             setToolTip=(
-                "Report what each texture would become — resolution, bit "
-                "depth, file size before → after, and the output path — "
+                "Report what each texture would become (resolution, bit "
+                "depth, file size before → after, and the output path) "
                 "without writing, overwriting, or archiving anything.\n"
                 "The projected size comes from a real encode of the planned "
                 "result, so it's the size you'd actually get, not an estimate."
@@ -1232,7 +1232,7 @@ class ConverterSlots(ptk.LoggingMixin):
         """Batch-prepare textures for a target PBR workflow using MapFactory.
 
         Workflow presets come from :class:`pythontk.MapRegistry` — the single
-        source of truth the Maya "Update Materials" tool also reads — so a named
+        source of truth the Material Converter also reads — so a named
         workflow yields identical settings in both tools. (This method used to
         carry its own copy of the configs, which had drifted from the registry.)
 

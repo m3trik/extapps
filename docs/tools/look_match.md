@@ -13,15 +13,14 @@ Match a scene's lighting to a reference image, by eye and region by region, from
 4. **Render in WebXR** shows the real viewer, highlights included; **Save to Rig Library** hands the mix to Maya.
 <!-- /help:look_match -->
 
-Part of [extapps](../../README.md): `extapps look_match`. A mix saved to the rig library is applied, built and baked in
-Maya's **Light Rigs** panel.
+Part of [extapps](../../README.md): `extapps look_match`.
 
 ## What sets it apart
 
 - **A mix in milliseconds, not a bake.** Each light of a rig is baked once as a layer; light adds, so any mix of the
   layers, each weighted and tinted, is their sum, predicted while a weight is dragged and held up against the
-  reference. Against the WebXR viewer on a production scene the preview is within about 1% on matte surfaces; where
-  it cannot be (metal reads 10-15% darker), the line under the picture says so.
+  reference. Against the WebXR viewer on a production scene the preview is within about 1% on matte surfaces, and the
+  line under the picture says where it cannot be.
 - **Each region read as a person reads it.** A region is within tolerance or not, brighter or darker *on screen*
   (display values after the tone map: +40% reads 40% brighter), and its color off by a word, so a score names what to
   change.
@@ -29,7 +28,7 @@ Maya's **Light Rigs** panel.
   and change nothing until **Accept**, one undo step; Fit stays close to where the weights are and stops at good
   enough.
 - **The real viewer is the judge.** **Render in WebXR** renders the mix in the viewer the scene ships to, highlights
-  included, through a capture service of the panel's own that ends with it.
+  included.
 
 ## How it behaves
 
@@ -71,5 +70,5 @@ The same calls run from the command line: `python -m pythontk.core_utils.engines
 
 - [Look match](https://github.com/m3trik/pythontk/blob/main/docs/reference/look_match.md): the session file, the
   layers and how they are baked, rigs and fixtures.
-- [Light Rig](https://github.com/m3trik/tentacle/blob/main/docs/tools/light_rig.md), which applies, builds and bakes a
+- [Light Rigs](https://github.com/m3trik/tentacle/blob/main/docs/tools/light_rig.md), which applies, builds and bakes a
   saved mix in Maya.

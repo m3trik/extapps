@@ -5,8 +5,8 @@ splat engine, and the run templates (presets) that carry them.
 
 ## Presets
 
-A preset is an opt-in run template: a JSON file of run settings, picked with `--preset NAME` on a runner or from the
-Metashape panel. With no preset a runner uses its plain defaults; `--preset none` and `--preset default` are no-ops.
+A preset is an opt-in run template: a JSON file of run settings, picked with `--preset NAME` on a runner or from its
+panel. With no preset a runner uses its plain defaults; `--preset none` and `--preset default` are no-ops.
 
 - **Precedence**: an explicit flag beats a preset, and a preset beats the values `--quality` derives.
 - **Per engine**: each engine (`metashape`, `realityscan`, `gaussian_splat`, `sugar`) has its own presets, since a
@@ -14,7 +14,7 @@ Metashape panel. With no preset a runner uses its plain defaults; `--preset none
   keys each engine reaches.
 - **Two tiers** (a `pythontk.PresetStore`): the shipped presets in `extapps/photogrammetry/presets/<engine>/`, read
   only, under a user tier at `<user config>/uitk/extapps/photogrammetry_presets/<engine>/`, where a preset of the
-  same name wins. A preset saved from the Metashape panel lands in the user tier's `metashape/`.
+  same name wins. A preset saved from a panel lands in the user tier, under its engine.
 - **Keys**: an engine ignores keys it does not read; an unknown preset name is refused with the engine's list.
 
 ```powershell
@@ -56,8 +56,8 @@ the region; a higher face count on noisy depth only makes a finer mess.
 
 ## The levers
 
-The strongest noise controls are not all on the command line. RealityScan's in particular are per-project settings
-in its GUI: set them once there, and the runner drives the pipeline.
+The strongest noise controls are not all on the command line: RealityScan's are set in its GUI
+([below](#realityscan-set-the-dials-in-the-gui)).
 
 | Lever | Effect | Metashape | RealityScan |
 |:--|:--|:--|:--|
@@ -118,8 +118,8 @@ first runs `run_combined --prep-only` in its own Python (curation, equalization,
 on), then `metashape.exe -r` on the prepared frames with `--skip-curate --skip-equalize`. The prep's QC lands in
 `<name>_prep_qc.json`. Run headless, do the same by hand: `--prep-only` in a virtual environment, then the Metashape
 run on the folder it prints. A script that drives `MetashapeConnection` directly runs inside `metashape.exe` and
-skips the prep (its QC says `fallback: cv2_missing`). RealityScan and Brush run in the panel's Python, so their prep
-runs in process. Both image panels offer **Prep preview** (`--curate-preview`): the survivors per deduplication
+skips the prep (its QC says `fallback: cv2_missing`). RealityScan runs in the panel's Python, so its prep runs in
+process. Both image panels offer **Prep preview** (`--curate-preview`): the survivors per deduplication
 threshold and the sharpness distribution, with no engine run and no file written.
 
 ## RealityScan: set the dials in the GUI
@@ -131,7 +131,7 @@ once in its GUI (they persist per project), then run the pipeline through the ru
 2. **Reconstruction Settings ▸ Filtering strength**: High, or Ultra if detail allows. Medium leaves specular speckle.
 3. **Image downscale factor**: 2 for depth on noisy specular subjects, before trying 1.
 4. **Masks**: per-image masks, the background excluded. RealityScan reads `<image>_mask.png` beside each source
-   image; the runner's mask import does not copy them yet.
+   image; the runner's mask import does not copy them.
 
 `--clean-min-component N` passes `-setMinComponentSize` a triangle floor, but RealityCapture's command-line docs
 describe that command as a camera count per alignment component: compare both on a live run before relying on it.

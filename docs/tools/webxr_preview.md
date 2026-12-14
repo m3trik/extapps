@@ -25,14 +25,12 @@ Blender, where it can push the scene.
 
 ## What sets it apart
 
-- **Push, and the page keeps up.** An open tab polls the server and swaps each new version in with no reload,
-  keeping its view, so a change is checked where it will be seen: the push in the clip, export to page, took 12 s.
-- **What the page shows is what ships.** The GLB is built by the same chain as the Scene Exporter's GLB (pythontk's
-  `GlbPipeline`): its materials as the scene states them, its textures as the export writes them, and the baked
+- **Push, and the page keeps up.** An open tab swaps each new version in, keeping its view, so a change is checked
+  where it will be seen: the push in the clip, export to page, took 12 s.
+- **What the page shows is what ships.** The GLB is built by the same chain as the Scene Exporter's GLB: its materials as the scene states them, its textures as the export writes them, and the baked
   lightmaps bound to their objects (the clip: "all 31 baked objects bound").
-- **A link for anyone, a headset included.** **Sharing** publishes a view-only HTTPS link through a tunnel, which a
-  standalone headset's browser opens with no app installed (Tailscale's tailnet-only option instead reaches only the
-  tailnet's devices); it stays up across pushes until switched off.
+- **A link for anyone, a headset included.** The **Sharing** link goes through a tunnel, opens in a standalone
+  headset's browser with no app installed, and stays up across pushes until switched off.
 - **The page reads the scene.** It opens through a camera named `user_pos`, and the scripts the model asks for come
   with it: an articulated rig gets its grab and its sliders, a clip its playblast, a part per file its own switch.
 

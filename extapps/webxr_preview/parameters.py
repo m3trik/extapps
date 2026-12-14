@@ -77,11 +77,11 @@ _ROW_TOOLTIPS: Dict[str, str] = {
     "exactly as an exported GLB does: larger, and read by any importer.\n\n"
     "WebP is small on the wire but decodes to plain RGBA on the GPU: a "
     "measured 9.5 MB delivery became roughly 740 MB of video memory with "
-    "mipmaps, and on a headset that -- not the download -- caps how large a "
+    "mipmaps, and on a headset that, not the download, caps how large a "
     "scene can be previewed. KTX2 stays block-compressed on the GPU (ASTC on "
     "a standalone headset, BC7 on desktop); it costs encode time and needs "
     "KTX-Software's toktx, which this panel offers to install when it is "
-    "missing -- a push never quietly ships WebP instead. KTX2 + PNG/JPEG adds "
+    "missing: a push never quietly ships WebP instead. KTX2 + PNG/JPEG adds "
     "a standard copy of every map so the GLB also opens in Blender, Unreal or "
     "stock Unity.\n\n"
     "Only the containers a GLB can carry are offered: a scene-side type "
@@ -99,7 +99,7 @@ _ROW_TOOLTIPS: Dict[str, str] = {
     "Pick that template's ceiling here instead.",
     "secondary_max_size": "The Scene Exporter's Secondary Map Size row: a lower "
     "ceiling for the packed data maps (metallic-roughness and occlusion), "
-    "under the one Optimize Textures sets -- and applied with Optimize "
+    "under the one Optimize Textures sets, and applied with Optimize "
     "Textures OFF too, as a choice of its own. Color and normal maps keep "
     "the primary ceiling.",
     "uastc_rdo": "The Scene Exporter's KTX2 RDO row: rate-distortion "
@@ -119,12 +119,12 @@ _PROVIDER_TOOLTIPS: Dict[str, str] = {
     "the traffic. The panel offers to download cloudflared when it is missing; "
     "a machine that denies outbound connections by default must allow it once.",
     "tailscale_funnel": "Tailscale Funnel: a STABLE public link on your "
-    "machine's tailnet name -- bookmark it once in a headset -- with the HTTPS "
+    "machine's tailnet name (bookmark it once in a headset), with the HTTPS "
     "ending on this machine. Funnel must be enabled for the tailnet once; the "
     "first share offers to open the page that does it, and the link comes up "
     "by itself once it is enabled. Relayed, so a large push loads slower.\n\n"
-    "Each share's name takes minutes to reach public DNS -- measured 5.5, and "
-    "over 25 -- and leaves it when the share ends: until then no one else can "
+    "Each share's name takes minutes to reach public DNS (measured 5.5, and "
+    "over 25), and leaves it when the share ends: until then no one else can "
     "open the link. "
     "The panel says so in red and tells you when it opens. Guests need no "
     "Tailscale of their own. Three scenes at most share at once (ports 443, "
@@ -187,25 +187,25 @@ PARAMS: "dict[str, AttributeSpec]" = {
         # pushing from it asks. Saying so on the row is what makes the empty
         # panel usable without reading a tooltip to find that out.
         placeholder="Leave empty and Push will ask for files",
-        tooltip="The file to preview -- or several, separated by ; (Browse "
+        tooltip="The file to preview, or several, separated by ; (Browse "
         "picks as many as you select).\n\n"
-        "Several files are the PARTS of one scene -- a room, the props in it, "
-        "a character, each exported on its own: the page shows them together, "
+        "Several files are the PARTS of one scene (a room, the props in it, "
+        "a character, each exported on its own). The page shows them together, "
         "each at its authored place, so they line up as they do in the scene. "
         "View lists each part, to hide it; Export saves each under its own "
         "name.\n\n"
-        "An FBX or a USD runs the full build -- conversion, lightmaps, texture pass -- "
+        "An FBX or a USD runs the full build (conversion, lightmaps, texture pass), "
         "so what you see is what a target platform would receive.\n\n"
         "A GLB is published exactly as authored: no re-encode, no sidecar, no "
         "lightmap rewiring. Those passes exist to repair what a "
         "translation loses, and a finished GLB has already answered them. "
-        "That makes this a plain viewer too -- open a vendor's asset, or "
+        "That makes this a plain viewer too: open a vendor's asset, or "
         "re-open the GLB an exporter just wrote, on the same page and port a "
         "scene push uses.\n\n"
         "A lightmap manifest's maps are resolved against the files' own "
         "folders, so a bake that travelled with its asset needs nothing else.\n\n"
         "The + beside the field adds another SCENE: its own files, page and "
-        "server -- and, while Sharing is on, its own link -- live beside this "
+        "server (and, while Sharing is on, its own link) live beside this "
         "one. Push publishes every scene.",
     ),
     "INCLUDE_ANIMATION": AttributeSpec(
@@ -216,8 +216,8 @@ PARAMS: "dict[str, AttributeSpec]" = {
         section="Delivery",
         tooltip="Bake the scene's animation into the pushed GLB so the preview "
         "can play it. The page grows a clip picker and transport, an Export "
-        "menu Playblast item that records the selected clip -- or the whole "
-        "shot sequence -- to a movie beside the deliverable, and, when the "
+        "menu Playblast item that records the selected clip (or the whole "
+        "shot sequence) to a movie beside the deliverable, and, when the "
         "shots carry descriptions, View menu Clip descriptions to caption "
         "each as it plays.\n\n"
         "Off by default because baking samples every frame of the scene range, "
@@ -231,11 +231,11 @@ PARAMS: "dict[str, AttributeSpec]" = {
         default=True,
         section="Textures",
         tooltip="Embed the scene's textures in the export the preview builds "
-        "from, at the container and size the rows below set -- off, those "
+        "from, at the container and size the rows below set: off, those "
         "rows hide, with no image for them to set. A scene push only: a "
         "file (FBX or USD) already chose what it embeds.\n\n"
         "Unchecked is much smaller over the wire and skips the texture passes, "
-        "but the preview shows flat materials -- and it is not much faster: "
+        "but the preview shows flat materials, and it is not much faster: "
         "the conversion's cost is the animation it bakes over every node, not "
         "the images. Measured on a production assembly, a 12 MB textureless "
         "export converted in the same minutes as the 366 MB one.",
@@ -249,7 +249,7 @@ PARAMS: "dict[str, AttributeSpec]" = {
         section="Viewer",
         tooltip="Getting around in a headset on the thumbsticks: walk where you "
         "look, snap-turn, and aim a teleport.\n\n"
-        "Off, a session stays where it starts -- under the scene's start "
+        "Off, a session stays where it starts, under the scene's start "
         "camera (a camera named user_pos) when it has one: free to look round "
         "and step about the room, but not to go anywhere.\n\n"
         "Applies at once, without a push: a headset already in a session, a "
@@ -268,16 +268,16 @@ PARAMS: "dict[str, AttributeSpec]" = {
                 "Turntable",
                 "turntable",
                 "Rotate the model hands-free in the page. Lives on the pivot, "
-                "so it survives a push -- the model swaps underneath it and "
+                "so it survives a push: the model swaps underneath it and "
                 "keeps turning.",
             ),
             (
                 "Inspect",
                 "inspect",
-                "A profiler in the page (Inspect menu, Performance -- or press "
+                "A profiler in the page (Inspect menu, Performance, or press "
                 "i): frame time "
-                "against the display's budget -- the headset's own rate in a "
-                "session -- CPU and GPU time, draw calls, estimated GPU memory, "
+                "against the display's budget (the headset's own rate in a "
+                "session), CPU and GPU time, draw calls, estimated GPU memory, "
                 "what the file's bytes are, and how long it took to download, "
                 "parse and first draw. In a headset it shows beside the view "
                 "(B or Y).\n\n"
@@ -288,8 +288,8 @@ PARAMS: "dict[str, AttributeSpec]" = {
             (
                 "Export Image",
                 "snapshot",
-                "An Image item in the page's Export menu: saves the current view -- "
-                "the camera where you left it, the pose on screen -- as a PNG, "
+                "An Image item in the page's Export menu: saves the current view ("
+                "the camera where you left it, the pose on screen) as a PNG, "
                 "at the view's own size or rendered at 1080p / 1440p / 4K. The "
                 "page's overlays are not in it.\n\n"
                 "Lands beside the source file when there is one on disk, as "
@@ -313,20 +313,20 @@ PARAMS: "dict[str, AttributeSpec]" = {
         section="Sharing",
         tooltip="Share the preview at a link, through the provider picked here.\n\n"
         "Picking one brings the link up at once, copies it, and checks it "
-        "opens from outside, the way a guest's browser reaches it -- a link "
+        "opens from outside, the way a guest's browser reaches it: a link "
         "no one else can open is said in red, and checked again until it "
         "opens. Each scene the Source Files row's + adds is shared at a link "
         "of its own. It then stays up "
-        "across pushes, and every push logs it -- a guest's page picks each push "
+        "across pushes, and every push logs it: a guest's page picks each push "
         "up by itself, so the link is the same one each time. Off takes it down. "
         "The row's option box has Share Now (also a retry), Copy Link, Test "
         "Link, Copy Scene Link, Stop Sharing and Remember Sharing. It starts "
-        "Off each session -- a link is a door to this machine, and it opens "
-        "only when asked -- unless Remember Sharing keeps it: then it comes "
+        "Off each session (a link is a door to this machine, and it opens "
+        "only when asked), unless Remember Sharing keeps it: then it comes "
         "back as left and the link opens with the first push, never with the "
         "panel. A preset never carries it, and Reset to Defaults leaves it as "
         "it is.\n\n"
-        "A share is a link anyone can open in a browser -- desktop, phone, or "
+        "A share is a link anyone can open in a browser: desktop, phone, or "
         "a standalone headset, which gets its VR button because the link is "
         "HTTPS. It is VIEW-ONLY and LIVE: every push reaches it, and nothing a "
         "guest does writes to this machine. Each guest downloads the model and "
@@ -345,7 +345,7 @@ PARAMS: "dict[str, AttributeSpec]" = {
         "plus a secret path (https://<name>/<16 random characters>/), and "
         "nothing outside that path opens.\n\n"
         "The link is good for one share: the next has another, and the last "
-        "one opens nothing -- send a link for one review and it stops working "
+        "one opens nothing. Send a link for one review and it stops working "
         "when you share again. Cloudflare's address is random each share "
         "already; Tailscale's is your machine's name for good, and this is "
         "what makes its link disposable.\n\n"

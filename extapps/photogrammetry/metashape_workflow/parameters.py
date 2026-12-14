@@ -57,7 +57,7 @@ PARAMS.update(
             minimum=1,
             maximum=16,
             tooltip="Depth-map downscale (1 = Ultra). On specular / low-texture "
-            "surfaces, full-res depth over-fits and warps geometry — keep "
+            "surfaces, full-res depth over-fits and warps geometry: keep "
             "this at 2 there. Maps to --depth-downscale.",
         ),
         "depth_filter": AttributeSpec(

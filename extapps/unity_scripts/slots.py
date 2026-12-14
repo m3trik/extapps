@@ -83,7 +83,7 @@ class UnityScriptsSlots(ParamPanelSlots):
     OUTPUT_DIR_LABEL = "Unity Project:"
     OUTPUT_DIR_PLACEHOLDER = "(folder containing Assets/)"
     OUTPUT_DIR_TOOLTIP = (
-        "Path to the target Unity project -- the folder that contains the\n"
+        "Path to the target Unity project: the folder that contains the\n"
         "'Assets/' directory. Scripts run in the Unity editor that has it open,\n"
         "through the connection its menu installs; a Source is copied into\n"
         "Assets/<subfolder> first."

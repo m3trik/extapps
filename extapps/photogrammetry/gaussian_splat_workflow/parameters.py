@@ -41,7 +41,7 @@ PARAMS: "Dict[str, AttributeSpec]" = {
         default=1920,
         minimum=512,
         maximum=7680,
-        tooltip="Input long-edge cap. 1920 — A/B showed no gain from 3840 at the "
+        tooltip="Input long-edge cap. 1920: A/B showed no gain from 3840 at the "
         "gaussian budget an 8 GB GPU holds. Maps to --max-resolution.",
     ),
     "max_splats": AttributeSpec(

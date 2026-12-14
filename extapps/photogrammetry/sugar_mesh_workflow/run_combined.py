@@ -115,7 +115,7 @@ def main(argv=None) -> int:
     p.set_defaults(high_poly=preset.get("high_poly", sugar_cfg.get("high_poly", True)))
     p.add_argument("--gpu", type=int, default=0, help="GPU index for SuGaR.")
     p.add_argument("--mock", action="store_true",
-                   help="Force mock mode — no SuGaR subprocess; validate plumbing.")
+                   help="Force mock mode: no SuGaR subprocess; validate plumbing.")
     args = p.parse_args(argv)
 
     project_dir = os.path.join(args.output_root, args.name)

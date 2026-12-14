@@ -101,7 +101,7 @@
            </size>
           </property>
           <property name="toolTip">
-           <string>Source maps to combine — a folder of texture maps, or specific image files.</string>
+           <string>Source maps to combine: a folder of texture maps, or specific image files.</string>
           </property>
           <property name="placeholderText">
            <string>&lt;Source Directory or Images&gt;</string>

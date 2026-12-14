@@ -123,7 +123,7 @@ def main(argv=None) -> int:
                    help="Brush training steps (preset-derived from --quality).")
     p.add_argument("--max-resolution", type=int,
                    default=preset.get("max_resolution", gs_cfg.get("max_resolution", 1920)),
-                   help="Input long-edge cap. 1920 — A/B showed no gain from "
+                   help="Input long-edge cap. 1920: A/B showed no gain from "
                         "3840 at the gaussian budget an 8 GB GPU holds.")
     p.add_argument("--max-splats", type=int,
                    default=preset.get("max_splats", gs_cfg.get("max_splats", 10_000_000)),
@@ -203,7 +203,7 @@ def main(argv=None) -> int:
                    help="After publishing, open the generated .html viewer in your "
                         "default browser (needs the 'web' target; skipped in --mock).")
     p.add_argument("--mock", action="store_true",
-                   help="Force mock mode — no Brush/splat-transform subprocess; "
+                   help="Force mock mode: no Brush/splat-transform subprocess; "
                         "validate plumbing.")
     args = p.parse_args(argv)
 

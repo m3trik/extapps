@@ -31,7 +31,7 @@ Before writing anything, the shortcut is tried: extapps has to import in that Py
 
 ## Customizing
 
-Each app is a self-contained subpackage (its engine, panel and Slots class) on pythontk and uitk alone, registered as a uitk external app under the `uitk.external_apps.in_process` entry points. A host opens one by name: the host imports nothing of extapps, and extapps imports no host.
+Each app registers as a uitk external app (the `uitk.external_apps.in_process` entry points), so a host opens one by name and imports nothing of extapps.
 
 - **From a uitk host:** hosts that load uitk's `ExternalAppHandler` discover the apps automatically, and `sb.handlers.external_app.launch("compositor")` opens one.
 - **From Python:**
@@ -44,7 +44,7 @@ python -c "from extapps.texture_maps.compositor import CompositorUI; CompositorU
 
 - **Nothing seems to happen:** a program started from the desktop has no console, so its output goes to a log: `%LOCALAPPDATA%\uitk\extapps\extapps.log` on Windows (the previous run's is `extapps.log.1`); on Linux the desktop session's journal. An uncaught error also shows in a message box.
 - **No shortcut is written:** extapps does not import in that Python as the desktop starts it (it reaches the host only through `userSetup.py` or `Maya.env`), and the message says why. Install extapps into that Python with pip, or put the extapps folder on a `PYTHONPATH` saved in your user environment.
-- **An app needs its application:** the Metashape workflow needs the Agisoft Metashape Python module to be importable (installed alongside Metashape itself). Substance Scripts needs an Adobe Substance 3D Painter install (auto-detected) to launch one, or your own Painter with its plugin installed (*Install in Painter*).
+- **An app needs its application:** the Metashape workflow needs Agisoft Metashape installed (found on its own, or named by `METASHAPE_EXE`). Substance Scripts needs an Adobe Substance 3D Painter install (auto-detected) to launch one, or your own Painter with its plugin installed (*Install in Painter*).
 
 ## Links
 

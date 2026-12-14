@@ -5,7 +5,7 @@
 <!-- help:marmoset_scripts -->
 <!-- Generated from the panel's HELP_SPEC by m3trik/scripts/sync_tool_help.py: change the panel, never this block. -->
 
-Run a Marmoset Toolbag script on a model file from disk: the bundled ones set the model up for look-dev, and your own run beside them. No DCC required -- each click starts a new Toolbag.
+Run a Marmoset Toolbag script on a model file from disk: the bundled ones set the model up for look-dev, and your own run beside them. No DCC required: each click starts a new Toolbag.
 
 1. Pick a **Model File** (FBX, OBJ, USD, Alembic, glTF / GLB, or a mesh PLY).
 2. Choose a script: **import**, **lookdev** (the default: a sky and framing too) or one of yours, and set the rows it shows.
@@ -23,8 +23,7 @@ Part of [extapps](../../README.md): `extapps marmoset_scripts`. tentacle's
 
 - **Your scripts run beside the bundled ones.** One in **My Scripts** replaces the bundled script of its name, here
   and in the Maya and Blender bridges.
-- **A script's rows come from the script.** Each `__KEY__` it names becomes a row in the panel, filled in when it
-  runs.
+- **A script's rows come from the script**, filled in when it runs.
 
 ## How it behaves
 

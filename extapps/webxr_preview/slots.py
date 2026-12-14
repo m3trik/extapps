@@ -137,7 +137,7 @@ class WebXrPreviewSlots(ParamPanelSlots):
             "btn_open_page",
             "Open the preview in a browser tab.\n\n"
             "A push opens one for you when nothing is watching, so this is for "
-            "getting a second view -- or getting the page back after closing "
+            "getting a second view, or getting the page back after closing "
             "it without paying for another push.",
             "open_preview_page",
         ),
@@ -549,7 +549,7 @@ class WebXrPreviewSlots(ParamPanelSlots):
             guests = share["guests"]
             text += f" · shared at {share['url']} ({guests} guest{'s' * (guests != 1)})"
             if scene.reach is not None and not scene.reach.get("ok"):
-                text += " -- NOT reachable from outside"
+                text += " · NOT reachable from outside"
         elif scene.step is not None:
             text += f" · sharing once {scene.step.label} is enabled"
         elif armed:
@@ -583,7 +583,7 @@ class WebXrPreviewSlots(ParamPanelSlots):
         if server is not None and getattr(server, "url", None):
             return server
         self.panel_log(
-            "Nothing is being served yet — push once to start the server.",
+            "Nothing is being served yet: push once to start the server.",
             "warning",
         )
         return None
@@ -609,7 +609,7 @@ class WebXrPreviewSlots(ParamPanelSlots):
     #: The Source Files row's + : what it adds.
     ADD_SCENE_TIP = (
         "Add a scene: another set of files with its own page, its own server "
-        "and -- while Sharing is on -- its own link, all live at once. Push "
+        "and (while Sharing is on) its own link, all live at once. Push "
         "publishes every scene; the rows above it apply to them all."
     )
 
@@ -708,7 +708,7 @@ class WebXrPreviewSlots(ParamPanelSlots):
         container.deleteLater()
         self._renumber_scenes()
         self.panel_log(
-            f"{tag}removed{' -- its link no longer opens' if shared else ''}."
+            f"{tag}removed{': its link no longer opens' if shared else ''}."
         )
         self._refresh_param_visibility()
         self._refresh_status()
@@ -767,22 +767,22 @@ class WebXrPreviewSlots(ParamPanelSlots):
         (
             "Share Now",
             "btn_share_now",
-            "Bring the link up now, without a push -- and try again after a "
+            "Bring the link up now, without a push, and try again after a "
             "share failed. Picks Auto when the row is Off.",
             "share_link",
         ),
         (
             "Copy Link",
             "btn_copy_share_link",
-            "Copy the live link to the clipboard -- every scene's, one per line "
-            "-- bringing it up first when the row is on and it is not up.",
+            "Copy the live link to the clipboard (every scene's, one per line), "
+            "bringing it up first when the row is on and it is not up.",
             "copy_share_link",
         ),
         (
             "Test Link",
             "btn_test_share_link",
-            "Ask the live link for the page the way a guest's browser does -- "
-            "through public DNS, to the provider's public door -- and say whether "
+            "Ask the live link for the page the way a guest's browser does ("
+            "through public DNS, to the provider's public door), and say whether "
             "it answers, and how fast. A link no one else can open is said in red.",
             "check_share_link",
         ),
@@ -988,7 +988,7 @@ class WebXrPreviewSlots(ParamPanelSlots):
             return
         if choice == "off":
             self.panel_log(
-                "Nothing is being shared -- pick a provider in the Sharing row.",
+                "Nothing is being shared: pick a provider in the Sharing row.",
                 "warning",
             )
             return
@@ -1041,7 +1041,7 @@ class WebXrPreviewSlots(ParamPanelSlots):
             from qtpy import QtWidgets
 
             QtWidgets.QApplication.clipboard().setText(text)
-            return " -- copied to the clipboard"
+            return ", copied to the clipboard"
         except Exception:  # noqa: BLE001 - no clipboard is not a failed share
             return ""
 
@@ -1068,8 +1068,8 @@ class WebXrPreviewSlots(ParamPanelSlots):
                 else "no guest has it open right now"
             )
             self.panel_log(
-                f"{self._tag(scene)}Share link: {self._launch_link(info['url'])} "
-                f"-- {watching}."
+                f"{self._tag(scene)}Share link: {self._launch_link(info['url'])}, "
+                f"{watching}."
             )
             return
         self._share(choice, interactive=False, scene=scene)
@@ -1195,7 +1195,7 @@ class WebXrPreviewSlots(ParamPanelSlots):
             # Ran out, or the client stopped waiting: either way, not taken.
             self.panel_log(
                 f"{tag}Sharing stopped waiting on {step.label}'s one-time step. "
-                f"Enable it at {step.url}, then Share Now -- or just push again.",
+                f"Enable it at {step.url}, then Share Now, or just push again.",
                 "warning",
             )
             return
@@ -1225,7 +1225,7 @@ class WebXrPreviewSlots(ParamPanelSlots):
         shared = [scene for scene in self._scenes if scene.share_info() is not None]
         if not shared:
             self.panel_log(
-                "Nothing is being shared -- pick a provider in the Sharing row.",
+                "Nothing is being shared: pick a provider in the Sharing row.",
                 "warning",
             )
             return
@@ -1291,7 +1291,7 @@ class WebXrPreviewSlots(ParamPanelSlots):
         """A link that opens from outside, said in green."""
         when = " now" if now else ""
         route = (
-            ", via public DNS -- the same lookup their browser makes"
+            ", via public DNS: the same lookup their browser makes"
             if ping.get("route") == "public"
             else ""
         )
@@ -1321,7 +1321,7 @@ class WebXrPreviewSlots(ParamPanelSlots):
         if "public DNS" in error:
             text += (
                 " A new link's name takes time to reach public DNS: minutes for "
-                "Tailscale Funnel -- sometimes far longer -- every share. For a "
+                "Tailscale Funnel (sometimes far longer) every share. For a "
                 "link that opens in seconds, pick Cloudflare quick tunnel in the "
                 "Sharing row."
             )
@@ -1399,16 +1399,16 @@ class WebXrPreviewSlots(ParamPanelSlots):
         then = (
             "the link comes up by itself once it is enabled"
             if waiting
-            else "then Share Now -- or just push again"
+            else "then Share Now, or just push again"
         )
         self.panel_log(
             f"{self._tag(scene)}{step.label} needs a one-time "
-            f"step first: enable it at {step.url} -- {then}.",
+            f"step first: enable it at {step.url}, {then}.",
             "warning",
         )
         follows = ", and the link follows by itself" if waiting else ""
         if interactive and self.sb.confirm(
-            f"{step.label} is not enabled for your network yet -- it takes one "
+            f"{step.label} is not enabled for your network yet: it takes one "
             f"step in your browser{follows}. Open that page now?",
             yes="Open Page",
             no="Not Now",
@@ -1735,7 +1735,7 @@ class WebXrPreviewSlots(ParamPanelSlots):
         tag = self._tag(scene) if scene is not None else ""
         if not result:
             self.panel_log(
-                f"{tag}Preview failed — see the log above for details.", "error"
+                f"{tag}Preview failed: see the log above for details.", "error"
             )
             return
         lines = [

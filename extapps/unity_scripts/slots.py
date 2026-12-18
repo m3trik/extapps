@@ -455,7 +455,7 @@ class UnityScriptsSlots(ParamPanelSlots):
             else f"Update the connection in {os.path.basename(connection.project)} "
             f"(v{connection.installed_version()} to v{connection.bundled_version()})?"
         )
-        if self.sb.confirm(question, yes="Install" if state == "missing" else "Update", no="Not now"):
+        if self.sb.confirm(question, yes="Install" if state == "missing" else "Update", no="Not Now"):
             self.install_connection()
 
     # ------------------------------------------------------------------ Model File row

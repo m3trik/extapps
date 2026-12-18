@@ -1,6 +1,7 @@
 {
     "_meta": {
         "version": 1,
+        "partial": true,
         "description": "Light: real-time and far views."
     },
     "txt_cad_deviation": "0.1",

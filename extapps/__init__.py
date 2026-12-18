@@ -15,7 +15,7 @@ Hosts (tentacle's menus in Maya and Blender) open an app BY NAME through uitk's
 from pythontk.core_utils.module_resolver import bootstrap_package
 
 __package__ = "extapps"
-__version__ = "0.14.0"
+__version__ = "0.15.0"
 
 # Base of every panel's "detailed docs" link (``ParamPanelSlots.DOCS_URL`` on
 # the bridge panels, the compositor's intro, Substance's startup line): the
@@ -111,6 +111,10 @@ MOVED_NAMES = {
     # button, and its option box's switches are that page's checkboxes.
     "MeshConvertSlots.tb000": ("extapps.MeshConvertSlots.b000", "0.14.0"),
     "MeshConvertSlots.tb000_init": ("removed: the FBX switches are checkboxes on the FBX page", "0.14.0"),
+    # The Mesh Converter converts From a format To another: one Convert button
+    # runs the route the engine plans (ptk.MeshConvert.route).
+    "MeshConvertSlots.b001": ("extapps.MeshConvertSlots.b000", "0.15.0"),
+    "MeshConvertSlots.PAGES": ("removed: the conversions are ptk.MeshConvert.FORMATS and STEPS", "0.15.0"),
 }
 
 

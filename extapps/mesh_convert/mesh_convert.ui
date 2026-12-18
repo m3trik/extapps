@@ -28,7 +28,7 @@
    </property>
    <layout class="QVBoxLayout" name="verticalLayout">
     <property name="spacing">
-     <number>6</number>
+     <number>2</number>
     </property>
     <property name="leftMargin">
      <number>2</number>
@@ -74,225 +74,237 @@
      </widget>
     </item>
     <item>
-     <widget class="ToolBox" name="toolbox">
-      <property name="sizePolicy">
-       <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-        <horstretch>0</horstretch>
-        <verstretch>0</verstretch>
-       </sizepolicy>
-      </property>
-      <property name="currentIndex">
-       <number>0</number>
-      </property>
-      <property name="tabSpacing">
+     <layout class="QHBoxLayout" name="layout_route">
+      <property name="spacing">
        <number>2</number>
       </property>
-      <widget class="QWidget" name="page_fbx">
-       <attribute name="label">
-        <string>FBX to GLB</string>
-       </attribute>
-       <layout class="QVBoxLayout" name="layout_fbx">
-        <property name="spacing">
-         <number>2</number>
+      <item>
+       <widget class="ComboBox" name="cmb_from">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>19</height>
+         </size>
         </property>
-        <property name="leftMargin">
-         <number>1</number>
+        <property name="maximumSize">
+         <size>
+          <width>16777215</width>
+          <height>19</height>
+         </size>
         </property>
-        <property name="topMargin">
-         <number>1</number>
+       </widget>
+      </item>
+      <item>
+       <widget class="ComboBox" name="cmb_to">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>19</height>
+         </size>
         </property>
-        <property name="rightMargin">
-         <number>1</number>
+        <property name="maximumSize">
+         <size>
+          <width>16777215</width>
+          <height>19</height>
+         </size>
         </property>
-        <property name="bottomMargin">
-         <number>1</number>
-        </property>
-        <item>
-         <widget class="QCheckBox" name="chk_draco">
-          <property name="toolTip">
-           <string>Compress the meshes with Draco: a smaller file, a slower load.</string>
-          </property>
-          <property name="text">
-           <string>Draco Compression</string>
-          </property>
-          <property name="checked">
-           <bool>false</bool>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QCheckBox" name="chk_overwrite">
-          <property name="toolTip">
-           <string>Replace a .glb already beside the FBX. Off: that file is skipped.</string>
-          </property>
-          <property name="text">
-           <string>Overwrite Existing</string>
-          </property>
-          <property name="checked">
-           <bool>true</bool>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QCheckBox" name="chk_check_materials">
-          <property name="toolTip">
-           <string>After converting, name each material flagged transparent whose base color is fully opaque.</string>
-          </property>
-          <property name="text">
-           <string>Check Materials</string>
-          </property>
-          <property name="checked">
-           <bool>true</bool>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="PushButton" name="b000">
-          <property name="minimumSize">
-           <size>
-            <width>0</width>
-            <height>19</height>
-           </size>
-          </property>
-          <property name="maximumSize">
-           <size>
-            <width>16777215</width>
-            <height>19</height>
-           </size>
-          </property>
-          <property name="toolTip">
-           <string>Select FBX files; each converts to a .glb beside it. The first run offers to download FBX2glTF.</string>
-          </property>
-          <property name="text">
-           <string>Convert FBX Files</string>
-          </property>
-         </widget>
-        </item>
-       </layout>
-      </widget>
-      <widget class="QWidget" name="page_cad">
-       <attribute name="label">
-        <string>CAD to GLB</string>
-       </attribute>
-       <layout class="QVBoxLayout" name="layout_cad">
-        <property name="spacing">
-         <number>2</number>
-        </property>
-        <property name="leftMargin">
-         <number>1</number>
-        </property>
-        <property name="topMargin">
-         <number>1</number>
-        </property>
-        <property name="rightMargin">
-         <number>1</number>
-        </property>
-        <property name="bottomMargin">
-         <number>1</number>
-        </property>
-        <item>
-         <widget class="LineEdit" name="txt_cad_deviation">
-          <property name="minimumSize">
-           <size>
-            <width>0</width>
-            <height>19</height>
-           </size>
-          </property>
-          <property name="maximumSize">
-           <size>
-            <width>16777215</width>
-            <height>19</height>
-           </size>
-          </property>
-          <property name="text">
-           <string>0.02</string>
-          </property>
-          <property name="placeholderText">
-           <string>0.02</string>
-          </property>
-          <property name="prefix" stdset="0">
-           <string>Deviation mm:</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="LineEdit" name="txt_cad_angle">
-          <property name="minimumSize">
-           <size>
-            <width>0</width>
-            <height>19</height>
-           </size>
-          </property>
-          <property name="maximumSize">
-           <size>
-            <width>16777215</width>
-            <height>19</height>
-           </size>
-          </property>
-          <property name="text">
-           <string>8</string>
-          </property>
-          <property name="placeholderText">
-           <string>8</string>
-          </property>
-          <property name="prefix" stdset="0">
-           <string>Angle:</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="ComboBox" name="cmb_cad_up">
-          <property name="minimumSize">
-           <size>
-            <width>0</width>
-            <height>19</height>
-           </size>
-          </property>
-          <property name="maximumSize">
-           <size>
-            <width>16777215</width>
-            <height>19</height>
-           </size>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QCheckBox" name="chk_cad_verify">
-          <property name="toolTip">
-           <string>Measure each mesh against its part's exact surfaces and mesh a part past its deviation again, finer, until it is within. Slower.</string>
-          </property>
-          <property name="text">
-           <string>Refine to Deviation</string>
-          </property>
-          <property name="checked">
-           <bool>false</bool>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="PushButton" name="b001">
-          <property name="minimumSize">
-           <size>
-            <width>0</width>
-            <height>19</height>
-           </size>
-          </property>
-          <property name="maximumSize">
-           <size>
-            <width>16777215</width>
-            <height>19</height>
-           </size>
-          </property>
-          <property name="toolTip">
-           <string>Select STEP or IGES files; each converts into a folder beside it, the file's name plus _cad: the GLB, a mesh per part and a record of the assembly. The first run offers to install OpenCascade.</string>
-          </property>
-          <property name="text">
-           <string>Convert CAD Files</string>
-          </property>
-         </widget>
-        </item>
-       </layout>
-      </widget>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <widget class="QWidget" name="page_fbx">
+      <layout class="QVBoxLayout" name="layout_fbx">
+       <property name="spacing">
+        <number>2</number>
+       </property>
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+       <item>
+        <widget class="QCheckBox" name="chk_draco">
+         <property name="toolTip">
+          <string>Compress the meshes with Draco: a smaller file, a slower load.</string>
+         </property>
+         <property name="text">
+          <string>Draco Compression</string>
+         </property>
+         <property name="checked">
+          <bool>false</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="chk_overwrite">
+         <property name="toolTip">
+          <string>Replace a .glb already beside the FBX. Off: that file is skipped.</string>
+         </property>
+         <property name="text">
+          <string>Overwrite Existing</string>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="chk_check_materials">
+         <property name="toolTip">
+          <string>After converting, name each material flagged transparent whose base color is fully opaque.</string>
+         </property>
+         <property name="text">
+          <string>Check Materials</string>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <widget class="QWidget" name="page_cad">
+      <layout class="QVBoxLayout" name="layout_cad">
+       <property name="spacing">
+        <number>2</number>
+       </property>
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+       <item>
+        <widget class="LineEdit" name="txt_cad_deviation">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>19</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>19</height>
+          </size>
+         </property>
+         <property name="text">
+          <string>0.02</string>
+         </property>
+         <property name="placeholderText">
+          <string>0.02</string>
+         </property>
+         <property name="prefix" stdset="0">
+          <string>Deviation mm:</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="LineEdit" name="txt_cad_angle">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>19</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>19</height>
+          </size>
+         </property>
+         <property name="text">
+          <string>8</string>
+         </property>
+         <property name="placeholderText">
+          <string>8</string>
+         </property>
+         <property name="prefix" stdset="0">
+          <string>Angle:</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="ComboBox" name="cmb_cad_up">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>19</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>19</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="chk_cad_verify">
+         <property name="toolTip">
+          <string>Measure each mesh against its part's exact surfaces and mesh a part past its deviation again, finer, until it is within. Slower.</string>
+         </property>
+         <property name="text">
+          <string>Refine to Deviation</string>
+         </property>
+         <property name="checked">
+          <bool>false</bool>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <widget class="ComboBox" name="cmb_preset">
+      <property name="minimumSize">
+       <size>
+        <width>0</width>
+        <height>19</height>
+       </size>
+      </property>
+      <property name="maximumSize">
+       <size>
+        <width>16777215</width>
+        <height>19</height>
+       </size>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="PushButton" name="b000">
+      <property name="minimumSize">
+       <size>
+        <width>0</width>
+        <height>38</height>
+       </size>
+      </property>
+      <property name="maximumSize">
+       <size>
+        <width>16777215</width>
+        <height>38</height>
+       </size>
+      </property>
+      <property name="text">
+       <string>Convert</string>
+      </property>
      </widget>
     </item>
     <item>
@@ -319,12 +331,6 @@
    <class>Header</class>
    <extends>QLabel</extends>
    <header>uitk.widgets.header</header>
-  </customwidget>
-  <customwidget>
-   <class>ToolBox</class>
-   <extends>QToolBox</extends>
-   <header>uitk.widgets.toolBox</header>
-   <container>1</container>
   </customwidget>
   <customwidget>
    <class>PushButton</class>

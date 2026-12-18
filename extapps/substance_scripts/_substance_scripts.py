@@ -90,14 +90,6 @@ class SubstanceScripts(SubstanceEngine):
     def _scene_base_name() -> str:
         return "untitled"
 
-    @classmethod
-    def _recorded_export_path(cls) -> Optional[str]:
-        return None
-
-    @classmethod
-    def _record_export_path(cls, fbx_path: str) -> None:
-        """No scene to record on: the mesh file is the panel's row."""
-
     @staticmethod
     def mesh_types() -> List[str]:
         """The mesh files Painter makes a project from, for a file picker."""

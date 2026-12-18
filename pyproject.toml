@@ -25,7 +25,7 @@ classifiers = [
 # holds them to every name the apps call.
 # No host and no tentacle: extapps is a product nothing imports, and it imports
 # neither (tests/test_imports.py).
-dependencies = ["pythontk>=0.31.3", "uitk>=1.14.6", "qtpy"]
+dependencies = ["pythontk>=0.32.0", "uitk>=1.15.0", "qtpy"]
 
 # mesh pulls pythontk's PyMeshLab extra: it backs only the photogrammetry
 # mesh stages (measure / refine / bake via pythontk.MeshOps). Without it the
@@ -113,7 +113,7 @@ include = ["extapps*"]
 # per-engine subdirs (presets/<engine>/*.json) — presets are engine-scoped.
 "extapps.photogrammetry" = ["presets/*/*.json"]
 "extapps.texture_maps.packer" = ["presets/*.json"]
-"extapps.mesh_convert" = ["presets/*.json"]
+"extapps.mesh_convert" = ["presets/*/*.json"]  # a folder per source format (presets/<format>/*.json)
 # Unity Scripts' C# scripts and the editor package it installs into a project
 # (data folders, not packages).
 # Substance Scripts' built-in scripts and the Painter plugin it vendors (its

@@ -1,6 +1,7 @@
 {
     "_meta": {
         "version": 1,
+        "partial": true,
         "description": "Closest to the surfaces: close-ups and renders."
     },
     "txt_cad_deviation": "0.005",

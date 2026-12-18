@@ -140,6 +140,13 @@ class _PanelCase(unittest.TestCase):
             "the view never caught up",
         )
 
+    def answer(self, **answers):
+        """Answer the panel's dialogs: ``answer(confirm=True)``,
+        ``answer(input_dialog="a name")``. Yields the doubles by name."""
+        return mock.patch.multiple(
+            self.slots.sb, **{name: mock.Mock(return_value=value) for name, value in answers.items()}
+        )
+
     def row(self, name):
         return self.slots._rows[name]
 
@@ -448,7 +455,7 @@ class TestEditingRegions(_PanelCase):
         self.assertTrue(self.ui.frm_region_tools.isVisibleTo(self.ui))
         self.assertFalse(self.ui.b_solve.isVisibleTo(self.ui))
         self.ui.b_draw_rect.click()
-        with mock.patch.object(QtWidgets.QInputDialog, "getText", return_value=("bench", True)):
+        with self.answer(input_dialog="bench"):
             self.draw_rect((4, 4), (16, 20))
         self.assertEqual(self.target_names(), ["left", "right", "bench"])
         self.settle()
@@ -469,14 +476,14 @@ class TestEditingRegions(_PanelCase):
         self.assertEqual(self.slots.match.target.region("left wall").weight, 3.0)
         table.item(row, self.slots.REGION_NAME).setText("right")  # taken
         self.assertEqual(self.target_names(), ["left wall", "right"])
-        with mock.patch.object(QtWidgets.QMessageBox, "question", return_value=QtWidgets.QMessageBox.Yes):
+        with self.answer(confirm=True):
             self.ui.b_region_delete.click()
         self.assertEqual(self.target_names(), ["right"])
         self.assertIsNone(self.slots.region)
 
     def test_painted_regions_follow_their_layer_after_a_reload(self):
         self.ui.b_edit_regions.click()
-        with mock.patch.object(QtWidgets.QMessageBox, "question", return_value=QtWidgets.QMessageBox.Yes), mock.patch.object(
+        with self.answer(confirm=True), mock.patch.object(
             type(self.slots), "_reveal"
         ):
             self.ui.b_paint.click()
@@ -496,10 +503,40 @@ class TestEditingRegions(_PanelCase):
         self.assertEqual(self.ui.tbl_regions.rowCount(), 2)
 
 
+class TestAsking(_PanelCase):
+    """Every question goes through the panel's own prompt."""
+
+    def test_the_answer_is_named_and_enter_never_destroys(self):
+        for destroys, enter in ((False, "Move"), (True, "Cancel")):
+            with self.subTest(destroys=destroys), self.answer(confirm=True):
+                self.assertTrue(self.slots._confirm("Take <b>?", "Move", destroys=destroys))
+                self.slots.sb.confirm.assert_called_once_with(
+                    "Take &lt;b&gt;?", yes="Move", no="Cancel", default=enter
+                )
+
+    def test_a_region_or_a_mix_left_unnamed_is_not_made(self):
+        mixes = os.path.join(self.folder, "mixes")
+        saved = os.listdir(mixes)
+        with self.answer(input_dialog=None):
+            self.slots.save_mix_as()
+            self.slots._on_shape_drawn("rect", [(0.1, 0.1), (0.5, 0.5)])
+            self.ui.b_save_rig.click()
+            self.assertEqual(self.slots.sb.input_dialog.call_count, 3)
+        self.assertEqual([r.name for r in self.slots.match.target.regions], ["left", "right"])
+        self.assertEqual(os.listdir(mixes), saved)
+
+    def test_a_failure_shows_the_errors_words_as_text(self):
+        with self.answer(message_box="Ok"):
+            self.slots._show_failure("The WebXR render failed", RuntimeError("no <canvas>"))
+            text = self.slots.sb.message_box.call_args.args[0]
+        self.assertIn("The WebXR render failed", text)
+        self.assertIn("no &lt;canvas&gt;", text)
+
+
 class TestSaving(_PanelCase):
     def test_save_as_writes_a_mix_and_lists_it(self):
         self.cell("key", self.slots.WEIGHT).setData(QtCore.Qt.EditRole, 0.8)
-        with mock.patch.object(QtWidgets.QInputDialog, "getText", return_value=("brighter key", True)):
+        with self.answer(input_dialog="brighter key"):
             self.slots.save_mix_as()
         path = os.path.join(self.folder, "mixes", "brighter key.json")
         self.assertAlmostEqual(ptk.LightMix.load(path).weight("key"), 0.8)
@@ -510,9 +547,7 @@ class TestSaving(_PanelCase):
         """The store spells a name its own way ("warm.v2 (final)" saves as
         ``warm_v2 _final_.json``): the footer says the name saved, not the one
         typed."""
-        with mock.patch.object(
-            QtWidgets.QInputDialog, "getText", return_value=("warm.v2 (final)", True)
-        ):
+        with self.answer(input_dialog="warm.v2 (final)"):
             self.slots.save_mix_as()
         path = os.path.join(self.folder, "mixes", "warm_v2 _final_.json")
         self.assertTrue(os.path.isfile(path))
@@ -539,7 +574,7 @@ class TestSaving(_PanelCase):
         self.assertEqual(self.ui.cmb_b.findText("Mix: start"), -1)
 
     def test_save_to_the_rig_library_writes_a_rig_maya_applies(self):
-        with mock.patch.object(QtWidgets.QInputDialog, "getText", return_value=("panel_test_rig", True)):
+        with self.answer(input_dialog="panel_test_rig"):
             self.ui.b_save_rig.click()
         rig = ptk.LightRigPayload.library().load("panel_test_rig")
         self.assertEqual(ptk.LightRigPayload.validate(rig).errors, [])
@@ -552,9 +587,7 @@ class TestSaving(_PanelCase):
         rig = self.slots.match.to_rig(self.slots.match.mix)
         said = "fill: L_PATTERN was left out: a gobo has no light statement term."
         rig.setdefault("source", {}).update(notices=[said], unbuilt=["glow"])
-        with mock.patch.object(self.slots.match, "to_rig", return_value=rig), mock.patch.object(
-            QtWidgets.QInputDialog, "getText", return_value=("panel_test_rig_said", True)
-        ):
+        with mock.patch.object(self.slots.match, "to_rig", return_value=rig), self.answer(input_dialog="panel_test_rig_said"):
             self.ui.b_save_rig.click()
         text = self.ui.footer.statusText()
         self.assertIn("panel_test_rig_said", text)
@@ -613,9 +646,7 @@ class TestUpdatingLayers(_PanelCase):
         target = self.slots.match.target
         with mock.patch.object(ptk.AppLauncher, "run", side_effect=launch) as run, mock.patch.object(
             ptk.LookCapture, "spawn", return_value=(process, "http://127.0.0.1:5998/")
-        ), mock.patch.object(ptk.LookCapture, "client", return_value=_Client()), mock.patch.object(
-            QtWidgets.QMessageBox, "question", return_value=QtWidgets.QMessageBox.Yes
-        ):
+        ), mock.patch.object(ptk.LookCapture, "client", return_value=_Client()), self.answer(confirm=True):
             self.ui.b_update.click()
             self.assertTrue(_wait(lambda: "update" not in self.slots._tasks, 30))
         argv = json.loads(run.call_args.kwargs["env"]["PYTHONTK_ARGV"])
@@ -641,9 +672,7 @@ class TestUpdatingLayers(_PanelCase):
             ptk.AppLauncher, "run", return_value=mock.Mock(returncode=0, stdout="", stderr="")
         ), mock.patch.object(ptk.LookCapture, "spawn", return_value=(process, "http://127.0.0.1:5994/")), mock.patch.object(
             ptk.LookCapture, "client", return_value=mock.Mock()
-        ), mock.patch.object(
-            QtWidgets.QMessageBox, "question", return_value=QtWidgets.QMessageBox.Yes
-        ), mock.patch.object(
+        ), self.answer(confirm=True), mock.patch.object(
             ptk.LookLoop, "rebake", lambda loop, names, folder: {"layers": {"fill": {"notices": [said]}}}
         ):
             self.ui.b_update.click()
@@ -667,9 +696,7 @@ class TestUpdatingLayers(_PanelCase):
             ptk.AppLauncher, "run", return_value=mock.Mock(returncode=0, stdout="", stderr="")
         ), mock.patch.object(ptk.LookCapture, "spawn", return_value=(process, "http://127.0.0.1:5995/")), mock.patch.object(
             ptk.LookCapture, "client", return_value=mock.Mock()
-        ), mock.patch.object(
-            QtWidgets.QMessageBox, "question", return_value=QtWidgets.QMessageBox.Yes
-        ), mock.patch.object(
+        ), self.answer(confirm=True), mock.patch.object(
             ptk.LookLoop, "rebake", lambda loop, names, folder: release.wait(10) and {}
         ):
             self.ui.b_update.click()
@@ -712,9 +739,7 @@ class TestUpdatingLayers(_PanelCase):
             ptk.AppLauncher, "run", return_value=mock.Mock(returncode=0, stdout="", stderr="")
         ), mock.patch.object(ptk.LookCapture, "spawn", return_value=(process, "http://127.0.0.1:5992/")), mock.patch.object(
             ptk.LookCapture, "client", return_value=mock.Mock()
-        ), mock.patch.object(
-            QtWidgets.QMessageBox, "question", return_value=QtWidgets.QMessageBox.Yes
-        ), mock.patch.object(
+        ), self.answer(confirm=True), mock.patch.object(
             ptk.LookLoop, "rebake", lambda loop, names, folder: release.wait(10) and {}
         ), mock.patch.object(
             ptk.JobQueue, "lease", lambda queue, seconds: (renewals.append(seconds), real_lease(queue, seconds))

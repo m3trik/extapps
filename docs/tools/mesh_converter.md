@@ -1,25 +1,34 @@
 # Mesh Converter
 
-![The Mesh Converter on its CAD to GLB page: a deviation, an angle, the up axis and Convert CAD Files](../images/mesh_converter.png)
+![The Mesh Converter set From FBX To GLB: its three switches, Presets and Convert](../images/mesh_converter.png)
 
 <!-- help:mesh_convert -->
 <!-- Generated from the panel's HELP_SPEC by m3trik/scripts/sync_tool_help.py: change the panel, never this block. -->
 
-Convert FBX files and CAD files (STEP, IGES) to GLB (binary glTF), one or many at a time.
+Convert mesh files, one or many.
 
-**FBX to GLB**
+**From and To**
 
-- Click **Convert FBX Files** and select the files. Each **.glb** is saved beside its FBX.
-- The first run offers to download FBX2glTF.
+- **From** is what the files are, **To** what each becomes: **FBX** to GLB; **CAD** and **USD** to GLB or FBX; **GLB** to FBX.
+- Only From's settings show, with its own **Presets**.
 
-**CAD to GLB**
+**FBX**
 
-- **Deviation**: how far a mesh may stand from the exact surfaces, in mm. Several (**0.005, 0.1**) make one GLB of LOD levels.
-- **Angle**: the largest turn between facets on a curve: one, or one per deviation.
-- **Refine to Deviation** measures each mesh and meshes a part past it again, finer.
-- Click **Convert CAD Files** and select the files. Each converts into a **\_cad** folder beside it.
-- The header menu's **Presets** hold Hero, Standard, Realtime and your own.
-- The first run offers to install OpenCascade.
+- Each **.glb** lands beside its FBX; the first run offers FBX2glTF.
+
+**CAD**
+
+- Reads STEP (.step, .stp) and IGES (.iges, .igs).
+- **Deviation**: mm from the exact surfaces; several (**0.005, 0.1**) are LODs.
+- **Angle**: the largest turn between facets: one, or one per deviation.
+- **Refine to Deviation** remeshes a part past it, finer.
+- Each converts into a **\_cad** folder beside it, with an assembly record.
+- **Presets**: Hero, Standard, Realtime and your own.
+- The first run offers OpenCascade.
+
+**USD and GLB**
+
+- Each converts beside it; USD's first run offers usd-core.
 
 > In Maya or Blender, the header menu's **From FBX references** converts the selected references' files.
 <!-- /help:mesh_convert -->
@@ -28,31 +37,39 @@ Part of [extapps](../../README.md): `extapps mesh_convert`, or tentacle's Scene 
 
 ## What sets it apart
 
+- **A CAD or USD file becomes an FBX in one step.** From and To list the routes the engine declares
+  (`ptk.MeshConvert.route`): CAD and USD reach FBX through GLB, the GLB between them never left beside your files.
 - **It repairs what FBX2glTF gets wrong.** Grayscale textures keep their roughness and metallic values, and the
   file's lights arrive with the intensity glTF means.
 - **It checks the result.** **Check materials** warns of a material flagged transparent whose texture is fully
   opaque, which renderers draw in the wrong order.
 - **A CAD file's detail is a deviation you type.** **Deviation** is how far a mesh may stand from the exact
   surfaces, in mm; **Angle** is the largest turn between facets on a curve. Hero, Standard and Realtime are presets
-  of the two, in the header menu beside your own.
+  of the two, above Convert beside your own.
 - **Several deviations are its LOD levels.** `0.005, 0.1` meshes each level from the exact surfaces, not from a
-  finer mesh, into one GLB of `MSFT_lod` groups, `<part>_LOD<n>`.
+  finer mesh, into one file of LOD groups, `<part>_LOD<n>`: `MSFT_lod` in a GLB, an LodGroup in an FBX.
 - **It measures what it meshes.** **Refine to Deviation** measures each mesh against its part's exact surfaces and
   meshes a part past its deviation again, finer.
 
 ## How it behaves
 
-- **Each conversion is a page**: its settings stand over its Convert button, and the window follows the page.
-- **An older `.glb` is replaced** unless **Overwrite Existing** is off.
+- **From and To, at the top, pick the conversion.** From lists what the engine reads, To what From's files can
+  become (`ptk.MeshConvert.sources()`, `targets()`), so a route the engine adds shows here. Only From's settings
+  show, and the window stands at them; Convert's tooltip names where each file goes and what a first run installs.
+- **Presets are From's own**, in the row above Convert: CAD's built-ins are Hero, Standard and Realtime, and a preset
+  you save holds only From's settings.
+- **An FBX's older `.glb` is replaced** unless **Overwrite Existing** is off; every other route replaces its file.
 - **A blank Deviation or Angle takes the Standard value**, which the field shows; a pin on either keeps a value
   you use again.
 - **Angle takes one value for every level, or one per deviation**, in the order the deviations are typed.
 - **A CAD file converts into `<name>_cad` beside it**: the GLB (named by its deviation, `<name>_0-02mm.glb`, or
   `<name>_lods.glb` for several), a mesh per part, and `<name>.cad.json`, the record of the assembly (each part's
-  placements, size, part number and properties).
-- **The GLB is in meters, +Y up.** STEP and IGES state no up axis, so **Up Axis** names the file's.
-- **In Maya or Blender, Scene > Import > Import CAD** converts the file you pick with these settings and imports
-  the GLB; its option box opens this page.
+  placements, size, part number and properties). To FBX adds `<name>_0-02mm.fbx` beside the GLB.
+- **A USD or GLB file converts beside it**, as `<name>.glb` or `<name>.fbx`.
+- **The GLB is in meters, +Y up; the FBX in centimeters, Y up.** STEP and IGES state no up axis, so **Up Axis**
+  names the file's.
+- **In Maya or Blender, Scene > Tools > Convert > Mesh Converter** opens this panel, and **Scene > Import > Import
+  CAD** converts the file you pick with its CAD settings and imports the GLB.
 
 ## Scripting
 
@@ -62,6 +79,7 @@ import pythontk as ptk
 ptk.MeshConvert.fbx_to_glb("C:/models/crate.fbx", overwrite=True)
 ptk.MeshConvert.cad_to_glb("C:/models/pump.step", profiles=ptk.CadImport.levels([0.005, 0.1]))  # needs pythontk[cad]
 ptk.MeshConvert.cad_to_glb("C:/models/pump.step", profiles=("hero", "realtime"))  # the named profiles
+ptk.MeshConvert.convert("C:/models/pump.step", "fbx", cad_to_glb={"profiles": ("hero",)})  # any route, by its steps
 ```
 
 ## Links

@@ -16,6 +16,7 @@ runs off the UI thread (``uitk.BackgroundTask``). A standalone panel
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import os
 import threading
@@ -631,15 +632,15 @@ class LookMatchSlots(_LookMatchSlotsInternal):
     def save_mix_as(self) -> None:
         if self.match is None:
             return
-        name, ok = QtWidgets.QInputDialog.getText(self.ui, "Save Mix As", "Mix name:")
-        name = ptk.StrUtils.to_legal_filename(name.strip()) if ok and name and name.strip() else ""
+        name = self.sb.input_dialog("Save Mix As", "Mix name:", parent=self.ui)
+        name = ptk.StrUtils.to_legal_filename(name) if name else ""
         if not name:
             return
         store = self._mix_store()
         # The name the store files it under (its own spelling rules), which is
         # what the list and the footer show.
         name = store.sanitize_preset_name(name)
-        if store.exists(name) and not self._confirm(f"{name} exists. Replace it?"):
+        if store.exists(name) and not self._confirm(f"{name} exists. Replace it?", "Replace", destroys=True):
             return
         try:
             path = str(store.save(name, self.match.mix.to_dict()))
@@ -663,11 +664,15 @@ class LookMatchSlots(_LookMatchSlotsInternal):
         name = os.path.splitext(os.path.basename(path))[0]
         trash = ptk.FileUtils.trash_name()
         permanent = not ptk.FileUtils.can_trash(path)
-        if not self._confirm(
-            f"Delete {name} permanently? The {trash} will not take it, so this cannot be undone."
-            if permanent
-            else f"Move {name} to the {trash}?"
-        ):
+        if permanent:
+            sure = self._confirm(
+                f"Delete {name} permanently? The {trash} will not take it, so this cannot be undone.",
+                "Delete",
+                destroys=True,
+            )
+        else:
+            sure = self._confirm(f"Move {name} to the {trash}?", "Move")
+        if not sure:
             return
         try:
             gone = self._mix_store().delete(name, trash=not permanent)
@@ -683,9 +688,17 @@ class LookMatchSlots(_LookMatchSlotsInternal):
             f"Deleted {name}." if permanent else f"Moved {name} to the {trash}.", level="success"
         )
 
-    def _confirm(self, text: str) -> bool:
-        answer = QtWidgets.QMessageBox.question(self.ui, "Look Match", text)
-        return answer == QtWidgets.QMessageBox.Yes
+    def _confirm(self, question: str, yes: str, destroys: bool = False) -> bool:
+        """Whether to go ahead with the plain-text *question*. The button *yes*
+        says what happens; Enter presses it, unless it *destroys* what cannot
+        be brought back."""
+        return self.sb.confirm(
+            html.escape(question), yes=yes, no="Cancel", default="Cancel" if destroys else yes
+        )
+
+    def _show_failure(self, title: str, error: Exception) -> None:
+        """What failed, and the error's own words (as text: they may hold tags)."""
+        self.sb.message_box(f"<b>{title}</b><br>{html.escape(str(error))}", "Ok")
 
     # ------------------------------------------------------------------ the mix table
     def _names_shown(self) -> List[str]:
@@ -1486,7 +1499,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
                 path = task.result()
             except Exception as error:
                 self.ui.footer.finish_progress("The WebXR render failed.")
-                QtWidgets.QMessageBox.warning(self.ui, "Look Match", f"The WebXR render failed:\n\n{error}")
+                self._show_failure("The WebXR render failed", error)
                 return
             if session != self.session:  # rendered for a session no longer open
                 self.ui.footer.finish_progress("")
@@ -1583,8 +1596,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
             return
         names = {r.name for r in self.match.target.regions}
         default = next(f"region {i}" for i in range(1, len(names) + 2) if f"region {i}" not in names)
-        name, ok = QtWidgets.QInputDialog.getText(self.ui, "New Region", "Region name:", text=default)
-        name = name.strip() if ok and name else ""
+        name = self.sb.input_dialog("New Region", "Region name:", text=default, parent=self.ui)
         if not name:
             return
         kind = ptk.LookRegion.SHAPES[key].kind
@@ -1631,7 +1643,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
             self.ui.footer.setStatusText("Pick the region to delete.", level="warning")
             return
         name = self.region
-        if not self._confirm(f"Delete region {name}?"):
+        if not self._confirm(f"Delete region {name}?", "Delete", destroys=True):
             return
         self.match.target.remove(name)
         self._owners.pop(name, None)
@@ -1645,7 +1657,8 @@ class LookMatchSlots(_LookMatchSlotsInternal):
         if not self._confirm(
             "Paint the reference's area regions in an image editor?\n\n"
             "Each becomes a color on a marker layer (ref_markers.png, with a guide): "
-            "repaint the layer, save it (transparent), then Reload. Lines and quads keep their shapes."
+            "repaint the layer, save it (transparent), then Reload. Lines and quads keep their shapes.",
+            "Paint",
         ):
             return
         try:
@@ -1710,7 +1723,8 @@ class LookMatchSlots(_LookMatchSlotsInternal):
         if not loop.queue.alive() and not self._confirm(
             f"Bake {len(names)} layers again from the scene as saved?\n\n"
             f"A Maya opens minimized to bake them (about 45 s a layer) and closes "
-            f"{int(self.LEASE_S // 60)} minutes after the last."
+            f"{int(self.LEASE_S // 60)} minutes after the last.",
+            "Bake",
         ):
             return
         session, module, scene = self.session, worker.get("module"), loop.scene
@@ -1749,7 +1763,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
                 baked = task.result() or {}
             except Exception as error:
                 self.ui.footer.finish_progress("Updating the layers failed.")
-                QtWidgets.QMessageBox.warning(self.ui, "Look Match", f"Updating the layers failed:\n\n{error}")
+                self._show_failure("Updating the layers failed", error)
                 self._sync_update_button()
                 return
             if session != self.session:  # another session since: its button is free again
@@ -1794,8 +1808,8 @@ class LookMatchSlots(_LookMatchSlotsInternal):
         if self.match is None:
             return
         default = self.ui.cmb_mix.currentText() or "look_match"
-        name, ok = QtWidgets.QInputDialog.getText(self.ui, "Save to Rig Library", "Rig name:", text=default)
-        name = ptk.StrUtils.to_legal_filename(name.strip()) if ok and name and name.strip() else ""
+        name = self.sb.input_dialog("Save to Rig Library", "Rig name:", text=default, parent=self.ui)
+        name = ptk.StrUtils.to_legal_filename(name) if name else ""
         if not name:
             return
         try:
@@ -1804,7 +1818,9 @@ class LookMatchSlots(_LookMatchSlotsInternal):
             self.ui.footer.setStatusText(f"Could not build a rig from this mix: {error}", level="error")
             return
         store = ptk.LightRigPayload.library()
-        if name in store.list() and not self._confirm(f"The library has a rig named {name}. Replace it?"):
+        if name in store.list() and not self._confirm(
+            f"The library has a rig named {name}. Replace it?", "Replace", destroys=True
+        ):
             return
         try:
             store.save(name, rig)

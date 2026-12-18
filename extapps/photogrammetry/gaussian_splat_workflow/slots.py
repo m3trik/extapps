@@ -243,7 +243,7 @@ class GaussianSplatWorkflowSlots(PhotogrammetryPanelSlots):
             "Brush, which trains and shows splats, is not installed. "
             "Download it now (about 160 MB, from github.com/ArthurBrussee/brush)?",
             yes="Download",
-            no="Not now",
+            no="Not Now",
         ):
             self._after_install = then
             self.install_brush()

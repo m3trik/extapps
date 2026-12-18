@@ -111,6 +111,10 @@ MOVED_NAMES = {
     # button, and its option box's switches are that page's checkboxes.
     "MeshConvertSlots.tb000": ("extapps.MeshConvertSlots.b000", "0.14.0"),
     "MeshConvertSlots.tb000_init": ("removed: the FBX switches are checkboxes on the FBX page", "0.14.0"),
+    # The Mesh Converter converts From a format To another: one Convert button
+    # runs the route the engine plans (ptk.MeshConvert.route).
+    "MeshConvertSlots.b001": ("extapps.MeshConvertSlots.b000", "0.15.0"),
+    "MeshConvertSlots.PAGES": ("removed: the conversions are ptk.MeshConvert.FORMATS and STEPS", "0.15.0"),
 }
 
 

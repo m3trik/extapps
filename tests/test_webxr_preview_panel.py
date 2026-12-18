@@ -779,18 +779,29 @@ class TestTextureToolGate(_PanelTestCase):
             self.assertTrue(self.slots._texture_tool_ready(self.KTX2))
         self.assertEqual(self.answers, [])
 
-    def test_a_declined_install_stops_the_push_with_the_fix(self):
+    def test_a_failed_install_stops_the_push_with_the_fix(self):
         error = FileNotFoundError(
             "toktx not found; install KTX-Software from https://…"
         )
         with mock.patch("pythontk.ImgUtils.ensure_ktx2_encoder", side_effect=error):
             self.assertFalse(self.slots._texture_tool_ready(self.KTX2))
-        # The refusal names the manual install, so it IS the message.
-        self.assertEqual(self.answers, [str(error)])
+        self.assertEqual(len(self.answers), 1)
+        self.assertIn("KTX-Software is not installed", self.answers[0])
+        self.assertNotIn("https://", self.answers[0], "the page is a button")
 
-    def test_a_declined_install_leaves_its_install_page_in_the_log(self):
-        """The dialog is a toast gone in seconds; the log keeps the install
-        page, as a link."""
+    def test_a_declined_install_stops_the_push_and_says_no_more(self):
+        def _decline(prompt=None):
+            self.assertFalse(prompt("Download it?"))
+            raise FileNotFoundError("declined. Get it from https://example.com/")
+
+        self.slots.sb.message_box = lambda *a, **k: self.answers.append(a[1:]) or "Not Now"
+        with mock.patch("pythontk.ImgUtils.ensure_ktx2_encoder", side_effect=_decline):
+            self.assertFalse(self.slots._texture_tool_ready(self.KTX2))
+        self.assertEqual(self.answers, [("Download", "Not Now")])
+
+    def test_a_failed_install_leaves_its_install_page_in_the_log(self):
+        """The dialog is gone once answered; the log keeps the install page, as
+        a link."""
         page = "https://github.com/KhronosGroup/KTX-Software/releases"
         error = FileNotFoundError(f"toktx not found; install KTX-Software from {page}.")
         with mock.patch("pythontk.ImgUtils.ensure_ktx2_encoder", side_effect=error):

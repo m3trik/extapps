@@ -29,18 +29,6 @@ from pythontk.core_utils.engines.textures.map_registry import MapRegistry, WF
 
 from extapps.texture_maps.converter.slots import ConverterSlots
 
-# Check if Qt (PySide6/PyQt) is available via qtpy (for b012 tests)
-try:
-    from qtpy import QtWidgets  # noqa: F401
-
-    QT_AVAILABLE = True
-except Exception:
-    QT_AVAILABLE = False
-
-skip_if_no_qt = unittest.skipUnless(
-    QT_AVAILABLE, "Qt not available - b012 tests require QInputDialog"
-)
-
 
 class _Reported:
     """What a panel run reports: the engine's prints and the panel's own log lines.
@@ -227,80 +215,66 @@ class TestMapConverterTextureFactory(unittest.TestCase):
     # Test b012 - Batch PBR Workflow Preparation
     # -------------------------------------------------------------------------
 
-    @skip_if_no_qt
-    @patch("qtpy.QtWidgets.QInputDialog.getItem")
-    def test_b012_standard_pbr_workflow(self, mock_dialog):
+    def test_b012_standard_pbr_workflow(self):
         """Test b012 with standard PBR workflow."""
         self.mock_sb.file_dialog.return_value = self.texture_paths[
             :5
         ]  # Subset of textures
-        mock_dialog.return_value = (WF.STD, True)
+        self.mock_sb.list_input_dialog.return_value = [WF.STD]
 
         # Run batch workflow
         self.converter.b012()
 
         # Verify dialog was shown
-        mock_dialog.assert_called_once()
+        self.mock_sb.list_input_dialog.assert_called_once()
         self.mock_sb.file_dialog.assert_called_once()
 
-    @skip_if_no_qt
-    @patch("qtpy.QtWidgets.QInputDialog.getItem")
-    def test_b012_unity_urp_workflow(self, mock_dialog):
+    def test_b012_unity_urp_workflow(self):
         """Test b012 with Unity URP workflow."""
         self.mock_sb.file_dialog.return_value = self.texture_paths
-        mock_dialog.return_value = (WF.URP, True)
+        self.mock_sb.list_input_dialog.return_value = [WF.URP]
 
         self.converter.b012()
 
-        mock_dialog.assert_called_once()
+        self.mock_sb.list_input_dialog.assert_called_once()
 
-    @skip_if_no_qt
-    @patch("qtpy.QtWidgets.QInputDialog.getItem")
-    def test_b012_unity_hdrp_workflow(self, mock_dialog):
+    def test_b012_unity_hdrp_workflow(self):
         """Test b012 with Unity HDRP workflow (MSAO)."""
         self.mock_sb.file_dialog.return_value = self.texture_paths
-        mock_dialog.return_value = (WF.HDRP, True)
+        self.mock_sb.list_input_dialog.return_value = [WF.HDRP]
 
         self.converter.b012()
 
-        mock_dialog.assert_called_once()
+        self.mock_sb.list_input_dialog.assert_called_once()
 
-    @skip_if_no_qt
-    @patch("qtpy.QtWidgets.QInputDialog.getItem")
-    def test_b012_unreal_workflow(self, mock_dialog):
+    def test_b012_unreal_workflow(self):
         """Test b012 with Unreal Engine workflow."""
         self.mock_sb.file_dialog.return_value = self.texture_paths
-        mock_dialog.return_value = (WF.UE, True)
+        self.mock_sb.list_input_dialog.return_value = [WF.UE]
 
         self.converter.b012()
 
-        mock_dialog.assert_called_once()
+        self.mock_sb.list_input_dialog.assert_called_once()
 
-    @skip_if_no_qt
-    @patch("qtpy.QtWidgets.QInputDialog.getItem")
-    def test_b012_gltf_workflow(self, mock_dialog):
+    def test_b012_gltf_workflow(self):
         """Test b012 with glTF 2.0 workflow."""
         self.mock_sb.file_dialog.return_value = self.texture_paths
-        mock_dialog.return_value = (WF.GLTF, True)
+        self.mock_sb.list_input_dialog.return_value = [WF.GLTF]
 
         self.converter.b012()
 
-        mock_dialog.assert_called_once()
+        self.mock_sb.list_input_dialog.assert_called_once()
 
-    @skip_if_no_qt
-    @patch("qtpy.QtWidgets.QInputDialog.getItem")
-    def test_b012_godot_workflow(self, mock_dialog):
+    def test_b012_godot_workflow(self):
         """Test b012 with Godot workflow."""
         self.mock_sb.file_dialog.return_value = self.texture_paths
-        mock_dialog.return_value = (WF.GODOT, True)
+        self.mock_sb.list_input_dialog.return_value = [WF.GODOT]
 
         self.converter.b012()
 
-        mock_dialog.assert_called_once()
+        self.mock_sb.list_input_dialog.assert_called_once()
 
-    @skip_if_no_qt
-    @patch("qtpy.QtWidgets.QInputDialog.getItem")
-    def test_b012_specular_glossiness_workflow(self, mock_dialog):
+    def test_b012_specular_glossiness_workflow(self):
         """Test b012 with Specular/Glossiness workflow."""
         spec_gloss_textures = [
             os.path.join(self.test_files_dir, "material_Specular.png"),
@@ -308,27 +282,23 @@ class TestMapConverterTextureFactory(unittest.TestCase):
             os.path.join(self.test_files_dir, "material_Diffuse.png"),
         ]
         self.mock_sb.file_dialog.return_value = spec_gloss_textures
-        mock_dialog.return_value = (WF.SPEC, True)
+        self.mock_sb.list_input_dialog.return_value = [WF.SPEC]
 
         self.converter.b012()
 
-        mock_dialog.assert_called_once()
+        self.mock_sb.list_input_dialog.assert_called_once()
 
-    @skip_if_no_qt
-    @patch("qtpy.QtWidgets.QInputDialog.getItem")
-    def test_b012_user_cancels_workflow_selection(self, mock_dialog):
+    def test_b012_user_cancels_workflow_selection(self):
         """Test b012 handles user canceling workflow selection."""
         self.mock_sb.file_dialog.return_value = self.texture_paths
-        mock_dialog.return_value = ("Unity URP", False)  # User canceled
+        self.mock_sb.list_input_dialog.return_value = []  # User canceled
 
         # Should return early
         result = self.converter.b012()
 
         self.assertIsNone(result)
 
-    @skip_if_no_qt
-    @patch("qtpy.QtWidgets.QInputDialog.getItem")
-    def test_b012_empty_texture_selection(self, mock_dialog):
+    def test_b012_empty_texture_selection(self):
         """Test b012 handles empty texture selection."""
         self.mock_sb.file_dialog.return_value = None
 
@@ -336,21 +306,17 @@ class TestMapConverterTextureFactory(unittest.TestCase):
         result = self.converter.b012()
 
         self.assertIsNone(result)
-        mock_dialog.assert_not_called()
+        self.mock_sb.list_input_dialog.assert_not_called()
 
-    @skip_if_no_qt
-    @patch("qtpy.QtWidgets.QInputDialog.getItem")
-    def test_b012_unknown_workflow(self, mock_dialog):
+    def test_b012_unknown_workflow(self):
         """Test b012 handles unknown workflow gracefully."""
         self.mock_sb.file_dialog.return_value = self.texture_paths
-        mock_dialog.return_value = ("Unknown Workflow", True)
+        self.mock_sb.list_input_dialog.return_value = ["Unknown Workflow"]
 
         # Should handle gracefully
         self.converter.b012()
 
-    @skip_if_no_qt
-    @patch("qtpy.QtWidgets.QInputDialog.getItem")
-    def test_b012_multiple_texture_sets(self, mock_dialog):
+    def test_b012_multiple_texture_sets(self):
         """Test b012 processes multiple texture sets correctly."""
         # Create second texture set
         set2_textures = []
@@ -371,27 +337,23 @@ class TestMapConverterTextureFactory(unittest.TestCase):
         all_textures = self.texture_paths[:3] + set2_textures
 
         self.mock_sb.file_dialog.return_value = all_textures
-        mock_dialog.return_value = (WF.STD, True)
+        self.mock_sb.list_input_dialog.return_value = [WF.STD]
 
         # Should process both sets
         self.converter.b012()
 
-    @skip_if_no_qt
     @patch("pythontk.core_utils.engines.textures.map_factory.MapFactory.prepare_maps")
-    @patch("qtpy.QtWidgets.QInputDialog.getItem")
-    def test_b012_handles_factory_errors(self, mock_dialog, mock_prepare):
+    def test_b012_handles_factory_errors(self, mock_prepare):
         """Test b012 handles TextureMapFactory errors gracefully."""
         self.mock_sb.file_dialog.return_value = self.texture_paths
-        mock_dialog.return_value = (WF.STD, True)
+        self.mock_sb.list_input_dialog.return_value = [WF.STD]
         mock_prepare.side_effect = Exception("Factory processing error")
 
         # Should catch and report error, not crash
         self.converter.b012()
 
-    @skip_if_no_qt
     @patch("extapps.texture_maps.converter.slots.MapFactory.prepare_maps")
-    @patch("qtpy.QtWidgets.QInputDialog.getItem")
-    def test_b012_config_comes_from_registry(self, mock_dialog, mock_prepare):
+    def test_b012_config_comes_from_registry(self, mock_prepare):
         """b012 sources its workflow config from MapRegistry (SSoT), not a private copy.
 
         Guards against the two tools drifting: the config handed to
@@ -399,7 +361,7 @@ class TestMapConverterTextureFactory(unittest.TestCase):
         the description, plus the panel's default output format).
         """
         self.mock_sb.file_dialog.return_value = self.texture_paths
-        mock_dialog.return_value = (WF.URP, True)
+        self.mock_sb.list_input_dialog.return_value = [WF.URP]
         mock_prepare.return_value = []
 
         self.converter.b012()
@@ -413,17 +375,15 @@ class TestMapConverterTextureFactory(unittest.TestCase):
 
         self.assertEqual(passed, expected)
 
-    @skip_if_no_qt
-    @patch("qtpy.QtWidgets.QInputDialog.getItem")
-    def test_b012_offers_registry_workflow_names(self, mock_dialog):
+    def test_b012_offers_registry_workflow_names(self):
         """The workflow picker is populated from MapRegistry, so both tools list
         the same named workflows."""
         self.mock_sb.file_dialog.return_value = self.texture_paths
-        mock_dialog.return_value = (WF.STD, True)
+        self.mock_sb.list_input_dialog.return_value = [WF.STD]
 
         self.converter.b012()
 
-        offered = mock_dialog.call_args.args[3]
+        offered = self.mock_sb.list_input_dialog.call_args.args[0]
         self.assertEqual(
             sorted(offered), sorted(MapRegistry().get_workflow_presets())
         )
@@ -482,9 +442,7 @@ class TestMapConverterEdgeCases(unittest.TestCase):
         finally:
             shutil.rmtree(temp_dir)
 
-    @skip_if_no_qt
-    @patch("qtpy.QtWidgets.QInputDialog.getItem")
-    def test_b012_with_missing_texture_files(self, mock_dialog):
+    def test_b012_with_missing_texture_files(self):
         """Test b012 handles missing texture files."""
         fake_paths = [
             "/nonexistent/texture1.png",
@@ -492,7 +450,7 @@ class TestMapConverterEdgeCases(unittest.TestCase):
         ]
 
         self.mock_sb.file_dialog.return_value = fake_paths
-        mock_dialog.return_value = (WF.STD, True)
+        self.mock_sb.list_input_dialog.return_value = [WF.STD]
 
         # Should handle gracefully
         self.converter.b012()
@@ -1074,7 +1032,7 @@ class TestConverterOptimize(unittest.TestCase):
 
     def test_a_ktx2_run_offers_the_encoder_and_stops_when_declined(self):
         """No toktx: the run offers the managed install (the panels' rule) and,
-        declined, writes nothing -- the message is the fix. Added: 2026-09-19"""
+        declined, writes nothing. Added: 2026-09-19"""
         path = self._texture(name="rock_Normal_OpenGL.png")
         self.converter._get_texture_paths = Mock(return_value=[path])
         declined = FileNotFoundError("KTX2 encoding requires 'toktx' ...")
@@ -1086,7 +1044,7 @@ class TestConverterOptimize(unittest.TestCase):
         ) as optimize:
             self.converter.tb000(self._widget(file_type="ktx2", old=""))
         optimize.assert_not_called()
-        self.mock_sb.message_box.assert_called_with(str(declined))
+        self.mock_sb.tool_offer.return_value.refused.assert_called_once_with(str(declined))
 
     def test_the_rdo_rows_reach_the_ktx2_encode(self):
         """Optimize's RDO and RDO Dictionary rows reach the encoder of a KTX2

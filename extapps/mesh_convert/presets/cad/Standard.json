@@ -1,6 +1,7 @@
 {
     "_meta": {
         "version": 1,
+        "partial": true,
         "description": "A general-purpose mesh: what the fields open on."
     },
     "txt_cad_deviation": "0.02",

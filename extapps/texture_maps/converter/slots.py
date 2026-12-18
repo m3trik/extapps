@@ -315,14 +315,10 @@ class ConverterSlots(ptk.LoggingMixin):
     def _ktx2_ready(self) -> bool:
         """Settle a missing KTX2 encoder before a KTX2 run, offering the managed
         install -- the panels' rule: a missing tool is an install offer, never
-        a dead end in a log.  The refusal is the fix-shaped message naming the
-        manual install, so it IS the dialog."""
+        a dead end in a log."""
+        offer = self.sb.tool_offer("KTX-Software")
         return ImgUtils.settle_ktx2_encoder(
-            prompt=self.sb.confirm,
-            refused=self.sb.message_box,
-            installed=lambda path: self.sb.message_box(
-                f"Installed KTX-Software (toktx): <hl>{path}</hl>"
-            ),
+            prompt=offer, refused=offer.refused, installed=offer.installed
         )
 
     #: KTX2 RDO dictionary sizes for the Optimize menu (``toktx --uastc_rdo_d``),
@@ -1251,18 +1247,17 @@ class ConverterSlots(ptk.LoggingMixin):
         registry = MapRegistry()
         workflow_names = list(registry.get_workflow_presets())
 
-        from qtpy.QtWidgets import QInputDialog
-
-        workflow, ok = QInputDialog.getItem(
-            None,
+        picked = self.sb.list_input_dialog(
+            workflow_names,
             "Select PBR Workflow",
             "Choose target workflow:",
-            workflow_names,
-            0,
-            False,
+            parent=self.ui,
+            multi=False,
+            selected=workflow_names[:1],
         )
-        if not ok:
+        if not picked:
             return
+        workflow = picked[0]
 
         # Resolve to a full MapFactory config (applies aliases, derives
         # resize/convert_format). Drop the human-readable description and keep

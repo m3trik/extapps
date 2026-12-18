@@ -1125,13 +1125,12 @@ class WebXrPreviewSlots(ParamPanelSlots):
                 self.panel_log(f"{tag}Already shared at {link}.")
                 return
             scene.server.unshare()
+        offer = self.sb.tool_offer("Tunnel client") if interactive else None
         provider = ptk.ShareTunnel.settle(
             choice,
-            prompt=self.sb.confirm if interactive else (lambda _question: False),
-            refused=lambda text: self._refused(f"{tag}Not shared: {text}", interactive),
-            installed=lambda path: self.sb.message_box(
-                f"Installed the tunnel client: <hl>{path}</hl>"
-            ),
+            prompt=offer or (lambda _question: False),
+            refused=lambda text: self._refused(f"{tag}Not shared: {text}", offer),
+            installed=offer.installed if offer else None,
         )
         if provider is None:
             return
@@ -1415,13 +1414,13 @@ class WebXrPreviewSlots(ParamPanelSlots):
         ):
             webbrowser.open(step.url)
 
-    def _refused(self, text: str, interactive: bool = True) -> None:
+    def _refused(self, text: str, offer=None) -> None:
         """A tool is missing and was not installed: the fix-shaped message in
-        the log -- where its install page stays, as a link -- and, when
-        *interactive*, in a dialog too, which is gone in seconds."""
+        the log -- where its install page stays, as a link -- and, where the
+        user was asked, through their *offer* (its page a button)."""
         self.panel_log(text, "warning")
-        if interactive:
-            self.sb.message_box(text)
+        if offer is not None:
+            offer.refused(text)
 
     def stop_sharing(self) -> None:
         """Stop Sharing: the row to Off, which takes every link down."""
@@ -1569,15 +1568,11 @@ class WebXrPreviewSlots(ParamPanelSlots):
         """
         if not self._encodes_ktx2(glb_options):
             return True
-        # Declined, or the install failed: the refusal is the fix-shaped
-        # message naming the manual install, so it IS the dialog -- and stays
-        # in the log, where its install page is a link.
+        offer = self.sb.tool_offer("KTX-Software")
         return ptk.ImgUtils.settle_ktx2_encoder(
-            prompt=self.sb.confirm,
-            refused=self._refused,
-            installed=lambda path: self.sb.message_box(
-                f"Installed KTX-Software (toktx): <hl>{path}</hl>"
-            ),
+            prompt=offer,
+            refused=lambda text: self._refused(text, offer),
+            installed=offer.installed,
         )
 
     # ------------------------------------------------------------------ b000 — the push

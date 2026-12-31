@@ -796,8 +796,8 @@ class RealityScanWorkflow(
                 st["dropped_kwargs"] = dict(kwargs)
 
     def import_masks(self, masks_dir: str, mask_source: str = "alpha"):
-        """RealityScan accepts per-image masks named ``<image>.png`` next to the
-        source images. This helper copies / symlinks masks from
+        """RealityScan accepts per-image masks next to the source images, named by the
+        image's full file name (``DSC_0001.jpg.mask.png``). This helper copies / symlinks masks from
         ``masks_dir`` into a layout RealityScan will discover on next ``-add``.
         v1 implementation is a stub; wire when masking is enabled.
         """

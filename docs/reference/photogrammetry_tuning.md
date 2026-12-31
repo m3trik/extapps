@@ -97,7 +97,8 @@ alignment also varied from run to run (613 to 812 cameras): re-run when it fragm
 ## Input pre-processing
 
 The culling and exposure settings run before structure from motion, in both engines' runners and the panels; a
-preset can set any of them.
+preset can set any of them. Taking frames out of a video is the panels' and the Metashape runner's (`--video`): the
+RealityScan runner takes frames only.
 
 | Key | Flag | Effect |
 |:--|:--|:--|
@@ -107,7 +108,7 @@ preset can set any of them.
 | `keep_per_cluster` | `--keep-per-cluster` | the sharpest frames kept per near-duplicate cluster |
 | `equalize_strength` | `--equalize-strength` | exposure match across captures, 0 to 1, with two or more captures; one transform per capture, so lighting within a capture survives |
 | `equalize_reference` | `--equalize-reference` | the target: `first`, `median` or `global` |
-| `video_window_sec` | `--video-window-sec` | the window the sharpest frame is taken from in a video: 1.0 for a slow orbit, 0.25 to 0.5 for fast handheld moves. A new extraction clears the clip's earlier frames first |
+| `video_window_sec` | `--video-window-sec` (Metashape runner) | the window the sharpest frame is taken from in a video: 1.0 for a slow orbit, 0.25 to 0.5 for fast handheld moves. A new extraction clears the clip's earlier frames first |
 
 **With no preset, input reaches the engine nearly as shot**: only the sharpness guard runs, plus gentle equalization
 across several captures. Deduplication, the percentile cut, triage, camera pose deduplication and Metashape's
@@ -120,7 +121,8 @@ on), then `metashape.exe -r` on the prepared frames with `--skip-curate --skip-e
 run on the folder it prints. A script that drives `MetashapeConnection` directly runs inside `metashape.exe` and
 skips the prep (its QC says `fallback: cv2_missing`). RealityScan runs in the panel's Python, so its prep runs in
 process. Both image panels offer **Prep preview** (`--curate-preview`): the survivors per deduplication
-threshold and the sharpness distribution, with no engine run and no file written.
+threshold and the sharpness distribution, with no engine run and no frame copied; its figures are
+kept in `<name>_prep_qc.json`.
 
 ## RealityScan: set the dials in the GUI
 
@@ -130,8 +132,8 @@ once in its GUI (they persist per project), then run the pipeline through the ru
 1. **Reconstruction Region**: a tight box around the subject, the biggest single win against floaters.
 2. **Reconstruction Settings ▸ Filtering strength**: High, or Ultra if detail allows. Medium leaves specular speckle.
 3. **Image downscale factor**: 2 for depth on noisy specular subjects, before trying 1.
-4. **Masks**: per-image masks, the background excluded. RealityScan reads `<image>_mask.png` beside each source
-   image; the runner's mask import does not copy them.
+4. **Masks**: per-image masks, the background excluded. RealityScan reads a mask beside its image, by the
+   image's full file name (`DSC_0001.jpg.mask.png`); the runner's mask import does not copy them.
 
 `--clean-min-component N` passes `-setMinComponentSize` a triangle floor, but RealityCapture's command-line docs
 describe that command as a camera count per alignment component: compare both on a live run before relying on it.

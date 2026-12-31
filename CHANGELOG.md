@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026
+- **2026-12-31 -- Docs: the photogrammetry page says which runner takes a video, what Prep preview writes and how RealityScan names a mask (`docs/reference/photogrammetry_tuning.md`).**
 - **2026-12-24 -- Fixed: each `--log` test run writes a log of its own (`tests/run_tests.py`).** One fixed `run_tests.log` held only the run that ended last. Test (red first): `tests/test_run_tests.py`.
 - **2026-12-24 -- Changed: Map Compositor's folding log is uitk's `LogPane` (`texture_maps/compositor/compositor.ui`).** Names, saved values and look are the same. Needs the uitk whose `LogPane` has `outputMinimumHeight`.
   - Fixed: Map Packer's `b000` had a maximum height under its minimum.

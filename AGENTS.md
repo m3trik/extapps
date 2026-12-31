@@ -4,7 +4,7 @@
 Shared rules (packs; Claude Code loads them, other agents read them first): [docs](.claude/rules/docs.md) · [principles](.agents/packs/principles.md) · [python](.agents/packs/python.md)
 <!-- /packs -->
 
-**Role**: The standalone product: the host-free content-pipeline apps, each app's engine, panel (`.ui`) and Slots class together, on pythontk and uitk alone. Each is a uitk external app (`uitk.external_apps.in_process` entry points), opened by name (Hard rules).
+**Role**: The standalone product: the host-free content-pipeline apps, each app's engine, panel and Slots class together, on pythontk and uitk alone. Each is a uitk external app (`uitk.external_apps.in_process` entry points), opened by name (Hard rules).
 
 **Nav**: [← root](../AGENTS.md) · [user guide](docs/USER_GUIDE.md) · **Deps**: [pythontk](../pythontk/AGENTS.md) · [uitk](../uitk/AGENTS.md) · **Opened by**: [tentacle](../tentacle/AGENTS.md) (by name, never an import)
 
@@ -14,7 +14,7 @@ Searched live (`api.search`; MCP `api_search`), never a committed file — rules
 
 ## Scope
 
-Belongs here: a host-free app, whole (no host half, needs no DCC to run; a host may open it in process and inject behavior): its app- or SDK-specific engine (Metashape, RealityScan, Brush, Painter, Toolbag), its `.ui`, Slots class and launcher. Not here: a tool with a host half, or one that needs a DCC to run (tentacle's panel over mayatk / blendertk); CLI-only utilities (`m3trik/scripts/`); a generic primitive (`pythontk`; generic Qt: `uitk`).
+Belongs here: a host-free app, whole (no host half, needs no DCC to run; a host may open it in process and inject behavior): its app- or SDK-specific engine (Metashape, RealityScan, Brush, Painter, Toolbag), its panel, Slots class and launcher. Not here: a tool with a host half, or one that needs a DCC to run (tentacle's panel over mayatk / blendertk); CLI-only utilities (`m3trik/scripts/`); a generic primitive (`pythontk`; generic Qt: `uitk`).
 
 ## Hard rules
 
@@ -34,16 +34,18 @@ Each app is a self-contained subpackage:
 ```
 extapps/<app>/
   __init__.py   # DEFAULT_INCLUDE: launcher -> <App>UI, slots -> <App>Slots (+ its engine)
-  <app>.ui      # Qt Designer file; its stem is the entry-point name users' settings live under
+  <app>.ui      # Qt Designer file; its stem is the entry-point name users' settings live under (none where the Slots class brings its window: uitk's `ParamPanelSlots`, by its `UI_NAME`)
   slots.py      # the Slots class: a plain class, or uitk's ParamPanelSlots (uitk names from `uitk`)
   launcher.py   # <App>UI, a `_panel_launcher.PanelLauncher` (data only)
 ```
+
+A script panel that runs on a file opens with `_model_file_row.ModelFileRow`.
 
 Apps sharing a domain layer group under an umbrella (docstring-only
 `__init__.py`): `texture_maps/` (compositor / converter / packer / color_swap) and
 `photogrammetry/` (metashape / realityscan / gaussian_splat + the CLI-only sugar_mesh,
 sharing `Profile` / `WorkflowEngine` / `PrepStagesMixin` / `_panel_slots` /
-`_process_runner` / `_shared_params` and `presets/`; app discovery is one chain,
+`_process_runner` / `_run_cli` / `_shared_params` and `presets/`; app discovery is one chain,
 `Profile.resolve_app`). Behavior lives on classes; config data stays flat (an
 app's `parameters.py`: `PARAMS` + a `uitk.ParamRegistry`). Exempt: `@register`
 ops and `run_combined`. The root re-exports every app's UI + Slots pair

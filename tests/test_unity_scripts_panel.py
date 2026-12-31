@@ -575,13 +575,13 @@ class TestUnityScriptsPanel(_PanelCase):
         self.assertTrue({"ASSETS_SUBDIR", "ASSET_NAME", "PLACE_IN_SCENE", "FRAME_SELECTION"} <= keys, keys)
         self.assertNotIn("PREFAB_FOLDER", keys)
         self.assertNotIn("SOURCE", keys, "File on Disk alone is no choice")
-        self.assertFalse(self.slots._model_row.isHidden())
+        self.assertFalse(self.slots._model.widget.isHidden())
 
     def test_a_project_only_script_shows_no_source(self):
         self._select("ReimportFolder")
         self.assertIsNone(self.slots._active_source())
         self.assertEqual(self.slots._relevant_param_keys(), {"ASSETS_SUBDIR"})
-        self.assertTrue(self.slots._model_row.isHidden())
+        self.assertTrue(self.slots._model.widget.isHidden())
 
     def test_the_scripts_menu_copies_one_to_edit(self):
         self.assertIsNotNone(self.slots.user_scripts_dir)
@@ -669,7 +669,7 @@ class TestUnityScriptsHostsTheScene(_PanelCase):
         self.assertEqual(self.slots._active_source(), "scene")
         keys = self.slots._relevant_param_keys()
         self.assertTrue({"SOURCE", "SCOPE"} <= keys, keys)
-        self.assertTrue(self.slots._model_row.isHidden(), "nothing is picked")
+        self.assertTrue(self.slots._model.widget.isHidden(), "nothing is picked")
 
     def test_file_on_disk_hides_the_hosts_rows(self):
         self.slots.engine = self.engine
@@ -677,7 +677,7 @@ class TestUnityScriptsHostsTheScene(_PanelCase):
         keys = self.slots._relevant_param_keys()
         self.assertNotIn("SCOPE", keys)
         self.assertIn("SOURCE", keys)
-        self.assertFalse(self.slots._model_row.isHidden())
+        self.assertFalse(self.slots._model.widget.isHidden())
 
     def test_a_project_only_script_takes_no_scene(self):
         self.slots.engine = self.engine

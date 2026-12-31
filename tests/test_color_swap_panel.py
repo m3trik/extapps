@@ -161,15 +161,8 @@ class TestColorSwapPanel(unittest.TestCase):
         os.makedirs(real)
         source = os.path.join(real, "a_BaseColor.png")
         Image.new("RGB", (2, 1), (46, 84, 47)).save(source)
-        try:
-            if os.name == "nt":
-                import _winapi
-
-                _winapi.CreateJunction(real, alias)
-            else:
-                os.symlink(real, alias)
-        except OSError as error:
-            self.skipTest(f"no link can be made here: {error}")
+        if ptk.TestSandbox.link_folder(alias, real) is None:
+            self.skipTest("no folder link can be made here")
         self.assertTrue(self.slots.open(source))
         self.slots.add_swap("#2F5430", "#D9701E")
         self.assertIsNone(self.slots.save(os.path.join(alias, "a_BaseColor.png")))

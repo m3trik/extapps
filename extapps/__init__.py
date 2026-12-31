@@ -4,8 +4,9 @@
 
 A product, not a library: no package imports it, and it imports no host (no
 Maya, no Blender) and no tentacle -- only pythontk and uitk. Each app is a
-self-contained subpackage (``<app>.ui``, ``slots.py``, ``launcher.py``, and its
-engine where it has one of its own) registered via the
+self-contained subpackage (``slots.py``, ``launcher.py``, ``<app>.ui`` unless its
+Slots class brings the window (uitk's ``ParamPanelSlots``), and its engine where
+it has one of its own) registered via the
 ``uitk.external_apps.in_process`` entry-point group (see ``pyproject.toml``).
 Hosts (tentacle's menus in Maya and Blender) open an app BY NAME through uitk's
 ``ExternalAppHandler`` -- no host-side knowledge required; ``python -m extapps``
@@ -107,11 +108,11 @@ MOVED_NAMES = {
     "GaussianSplatWorkflowSlots.help_spec": ("extapps.GaussianSplatWorkflowSlots.HELP_SPEC", "0.12.0"),
     "MetashapeWorkflowSlots.help_spec": ("extapps.MetashapeWorkflowSlots.HELP_SPEC", "0.12.0"),
     "RealityscanWorkflowSlots.help_spec": ("extapps.RealityscanWorkflowSlots.HELP_SPEC", "0.12.0"),
-    # The Mesh Converter is a page per conversion: FBX to GLB is the FBX page's
+    # The File Converter is a page per conversion: FBX to GLB is the FBX page's
     # button, and its option box's switches are that page's checkboxes.
     "MeshConvertSlots.tb000": ("extapps.MeshConvertSlots.b000", "0.14.0"),
     "MeshConvertSlots.tb000_init": ("removed: the FBX switches are checkboxes on the FBX page", "0.14.0"),
-    # The Mesh Converter converts From a format To another: one Convert button
+    # The File Converter converts From a format To another: one Convert button
     # runs the route the engine plans (ptk.MeshConvert.route).
     "MeshConvertSlots.b001": ("extapps.MeshConvertSlots.b000", "0.15.0"),
     "MeshConvertSlots.PAGES": ("removed: the conversions are ptk.MeshConvert.FORMATS and STEPS", "0.15.0"),

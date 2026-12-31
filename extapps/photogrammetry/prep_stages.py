@@ -3,17 +3,17 @@
 """Shared, SDK-agnostic pipeline stages for the photogrammetry engines.
 
 ``curate_input_set`` (dHash + sharpness culling), ``equalize_exposures``
-(cross-set exposure/WB matching) and the ``_export_usdz_sidecar`` export
-helper are identical for RealityScan and Metashape — they only call
-:mod:`pythontk` primitives plus the engine's QC log. Keeping them in one
-mixin both engines inherit makes the documented RealityScan↔Metashape "same public
+(cross-set exposure/WB matching), ``generate_masks`` (rembg background masks)
+and the ``_export_usdz_sidecar`` export helper are identical for RealityScan
+and Metashape — they only call :mod:`pythontk` primitives plus the engine's QC
+log. Keeping them in one mixin both engines inherit makes the documented RealityScan↔Metashape "same public
 method shape" contract structural (the two cannot drift apart again) and
 unifies their QC payloads.
 
 Host requirements: ``self.qc`` (a ``pythontk.QcLog``), ``self.project_path``
-(str), and ``self._notify(stage, fraction)`` (supplied by
-:class:`~extapps.photogrammetry._progress_notify.ProgressNotifyMixin`, which both
-engines also inherit).
+(str), ``self.mock_mode`` (bool), and ``self._notify(stage, fraction)``
+(supplied by :class:`~extapps.photogrammetry._progress_notify.ProgressNotifyMixin`,
+which both engines also inherit).
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from .profile import IMAGE_EXTS
 
 
 class PrepStagesMixin:
-    """Curate / equalize / export-sidecar stages shared by both photogrammetry engines."""
+    """Curate / equalize / mask / export-sidecar stages shared by both photogrammetry engines."""
 
     @staticmethod
     def _next_power_of_two(n: int) -> int:
@@ -431,3 +431,51 @@ class PrepStagesMixin:
                 )
             print(f"Equalized {len(source_dirs)} dirs -> {output_root}")
             return out_dirs or list(source_dirs)
+
+    def generate_masks(
+        self,
+        source_dir: str,
+        masks_dir: Optional[str] = None,
+        model_name: str = "u2net",
+    ) -> Optional[str]:
+        """Run rembg on ``source_dir``: one alpha mask per image, suffixed ``_mask``.
+
+        A mock run records the stage and never reaches rembg, whose first use
+        downloads a model.
+
+        Parameters:
+            source_dir: Folder of images to mask.
+            masks_dir: Where the masks go (default ``<project>/masks``).
+            model_name: The rembg model.
+
+        Returns:
+            The masks folder to hand to ``import_masks``, or ``None`` when rembg
+            is unavailable or nothing was written.
+        """
+        self._notify("generate_masks", 0.0)
+        masks_dir = masks_dir or os.path.join(self.project_path, "masks")
+        with self.qc.stage("generate_masks") as st:
+            st["source_dir"] = source_dir
+            st["masks_dir"] = masks_dir
+            st["model"] = model_name
+            if self.mock_mode:
+                print(f"[mock] generate_masks('{source_dir}', model={model_name})")
+                return masks_dir
+            try:
+                from pythontk import MaskGenerator
+            except ImportError:
+                self.qc.warn("MaskGenerator not importable (pythontk missing?)")
+                print("MaskGenerator import failed.")
+                return None
+            gen = MaskGenerator(model_name=model_name)
+            if not gen.is_available():
+                self.qc.warn(
+                    "rembg+PIL not installed; install with "
+                    "`pip install rembg pillow` to enable masks."
+                )
+                print("rembg not installed; skipping mask generation.")
+                return None
+            written = gen.generate_masks(source_dir, masks_dir)
+            st["count"] = len(written)
+            print(f"Generated {len(written)} masks -> {masks_dir}")
+            return masks_dir if written else None

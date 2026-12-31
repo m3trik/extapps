@@ -40,65 +40,32 @@ from pathlib import Path
 
 from ._gaussian_splat_workflow import GaussianSplatWorkflow
 from ._splat_publish import SplatPublishWorkflow
-from ..profile import Profile, QUALITY_TIERS
+from .._run_cli import RunCli
 
 
+@RunCli.entry
 def main(argv=None) -> int:
-    for _s in (sys.stdout, sys.stderr):
-        try:
-            _s.reconfigure(encoding="utf-8", errors="replace")
-        except Exception:
-            pass
-
-    # Pre-parse --profile so the active profile can supply argparse defaults;
-    # explicit CLI flags below still override the profile values.
-    pre = argparse.ArgumentParser(add_help=False)
-    pre.add_argument("--profile", default=None,
-                     help="Path to a photogrammetry profile JSON. Default: "
-                          "$PHOTOGRAMMETRY_PROFILE / user-config / packaged.")
-    pre.add_argument("--init-profile", action="store_true",
-                     help="Write an editable example profile to the user-config "
-                          "location (or --profile path) and exit.")
-    pre.add_argument("--quality", choices=QUALITY_TIERS, default=None,
-                     help="Quality preset (profile default if omitted) → Brush "
-                          "total-steps: draft 7k / balanced 30k / max 50k. More "
-                          "steps is a VRAM-free quality lever on an 8-10 GB card. "
-                          "Explicit --total-steps wins.")
-    pre.add_argument("--preset", default=None,
-                     help="Opt-in run template from the shared preset store (e.g. "
-                          "a splat-tuning template). Lays its knobs (total_steps, "
-                          "max_resolution, max_splats, sh_degree) over the defaults; "
-                          "explicit flags still win. See the tuning guide.")
-    preargs, _ = pre.parse_known_args(argv)
-    if preargs.init_profile:
-        ready = Profile.init_user_profile(preargs.profile)
-        print(f"Profile ready at: {ready}  (edit it, or point --profile / "
-              "$PHOTOGRAMMETRY_PROFILE elsewhere; existing files are left intact)")
-        return 0
-    prof = Profile.get_profile(preargs.profile)
+    cli = RunCli(
+        "gaussian_splat",
+        argv,
+        quality_help="Quality preset (profile default if omitted) → Brush "
+                     "total-steps: draft 7k / balanced 30k / max 50k. More "
+                     "steps is a VRAM-free quality lever on an 8-10 GB card. "
+                     "Explicit --total-steps wins.",
+        preset_help="Opt-in run template from the shared preset store (e.g. "
+                    "a splat-tuning template). Lays its knobs (total_steps, "
+                    "max_resolution, max_splats, sh_degree) over the defaults; "
+                    "explicit flags still win. See the tuning guide.",
+    )
+    prof, preset = cli.profile, cli.preset
     gs_cfg = prof.get("gsplat", {})
     publish_cfg = prof.get("publish", {})
-    try:
-        preset = Profile.get_preset(preargs.preset, "gaussian_splat")
-    except ValueError as e:
-        print(f"error: {e}", file=sys.stderr)
-        return 2
-    if preset:
-        print(f"[preset] '{preargs.preset}' applied over defaults "
-              f"(explicit flags still override).")
     # Quality preset -> Brush training steps. More steps costs time, not VRAM,
     # so 'max' trains longer (50k) for higher fidelity on a VRAM-capped GPU.
     # Precedence: explicit --total-steps > --preset total_steps > explicit
     # --quality tier > profile gsplat.total_steps > profile-quality tier.
-    quality = preargs.quality or prof.get("quality", "balanced")
-    if quality not in QUALITY_TIERS:
-        # argparse validates only CLI-passed values — a typo'd profile quality
-        # would otherwise KeyError.
-        print(f"error: unknown quality {quality!r} (from profile); expected "
-              f"one of {list(QUALITY_TIERS)}.", file=sys.stderr)
-        return 2
-    brush_steps = {"draft": 7000, "balanced": 30000, "max": 50000}[quality]
-    if preargs.quality is None:
+    brush_steps = {"draft": 7000, "balanced": 30000, "max": 50000}[cli.quality()]
+    if cli.args.quality is None:
         # No explicit --quality: a USER-SET gsplat.total_steps wins over the
         # tier table. The packaged default ships None ("derive from tier") —
         # keying on mere presence made the profile-quality tier unreachable
@@ -110,7 +77,7 @@ def main(argv=None) -> int:
             brush_steps = int(profile_steps)
     brush_steps = preset.get("total_steps", brush_steps)
 
-    p = argparse.ArgumentParser(description=__doc__, parents=[pre])
+    p = cli.parser(__doc__)
     p.add_argument("--colmap-dir", default=None,
                    help="COLMAP dataset dir (images/ + sparse/0/), e.g. from "
                         "Metashape's --export-colmap. Required for Brush; omit "

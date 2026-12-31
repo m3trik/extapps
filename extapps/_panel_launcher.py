@@ -3,7 +3,7 @@
 """The one launcher every extapps panel is.
 
 Each app's ``launcher.py`` used to hand-write the same shell -- build a
-Switchboard from ``<app>.ui`` + the app's Slots class, set the frameless
+Switchboard from the app's window + its Slots class, set the frameless
 chrome, style it, configure the header, title it -- eleven copies of one
 recipe. The frameless-window fix once landed in three of them and the other
 eight kept the bug for a release (``CODE_STANDARD.md`` section 6). The recipe
@@ -15,8 +15,9 @@ lives here once; a ``<Tool>UI`` declares only what differs, as data::
 Everything else is derived from where the subclass lives, so there is nothing
 to restate:
 
-* the ``.ui`` is ``<app dir>/<app>.ui`` beside the launcher module, and the
-  loaded window is ``sb.loaded_ui.<app>``;
+* the window is ``sb.loaded_ui.<app>``, from ``<app dir>/<app>.ui`` beside the
+  launcher module, or from the Slots class where there is no such file (uitk's
+  ``ParamPanelSlots`` brings the parameter panels' one layout);
 * the Slots class is the one the app's bootstrap root already names --
   ``DEFAULT_INCLUDE["slots"]`` in ``extapps/<app>/__init__.py``, resolved from
   the sibling ``slots`` module.
@@ -168,9 +169,10 @@ class PanelLauncher(_PanelLauncherInternal):
         # uitk names no app: the Preset Editor learns this folder's label here.
         PresetEditor.register_app_label(*cls.PRESETS_FOLDER)
         package, name, folder = cls._tool()
+        layout = os.path.join(folder, f"{name}.ui")
         sb = Switchboard(
             *args,
-            ui_source=os.path.join(folder, f"{name}.ui"),
+            ui_source=layout if os.path.isfile(layout) else None,
             slot_source=cls._slots_class(package),
             **kwargs,
         )

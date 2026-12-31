@@ -29,8 +29,6 @@ Part of [extapps](../../README.md): `extapps metashape_workflow`, or tentacle's 
 - **One preset store for the panel and the command line.** A preset is a semantic run template (`preview`, `high`,
   `specular_metal`, or one you save) that `run_combined --preset` reads too, layered over the quality tiers: an
   explicit flag beats a preset, and a preset beats the tier's values.
-- **Mock mode for development and CI.** With Metashape missing or unlicensed, the whole pipeline runs as prints
-  (`MetashapeWorkflow(..., mock_mode=True)` forces it), so a run can be checked without a license.
 
 ## How it behaves
 

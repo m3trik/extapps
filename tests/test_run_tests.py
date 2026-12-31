@@ -242,6 +242,17 @@ class PatternFilterTest(unittest.TestCase):
         _, stamp = self._run()
         stamp.assert_called_once()
 
+    def test_two_logged_runs_write_a_log_each(self):
+        """One fixed ``run_tests.log`` held only the run that ended last."""
+        store = ptk.TempArtifacts("extapps_run_log", policy="scoped")
+        self.addCleanup(store.cleanup)
+        folder = Path(store.dir_path())
+        with mock.patch.object(rt, "TEST_DIR", folder):
+            for pid in (1, 2):
+                with mock.patch.object(rt.os, "getpid", return_value=pid):
+                    self._run(log=True)
+        self.assertEqual(len(list((folder / "temp_tests").iterdir())), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

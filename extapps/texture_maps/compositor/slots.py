@@ -147,8 +147,7 @@ class CompositorSlots(_CompositorSlotsInternal):
         # links (no internal navigation; web anchors -- the intro's docs link
         # -- open in the browser), so anchorClicked here only needs to serve
         # the completion message's action://open output-dir link.
-        if hasattr(self.ui.txt003, "anchorClicked"):
-            self.ui.txt003.anchorClicked.connect(self._on_log_link_clicked)
+        self.sb.Signals.rewire(self.ui.txt003, anchorClicked=self._on_log_link_clicked)
 
         self.ui.txt003.setText(
             TooltipFormat.fmt(**self.HELP_SPEC)

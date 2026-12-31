@@ -795,39 +795,6 @@ class RealityScanWorkflow(
                 st["dropped_args"] = list(args)
                 st["dropped_kwargs"] = dict(kwargs)
 
-    def generate_masks(
-        self,
-        source_dir: str,
-        masks_dir: Optional[str] = None,
-        model_name: str = "u2net",
-    ) -> Optional[str]:
-        """Run rembg on ``source_dir`` → write per-image alpha masks.
-        Identical contract to MetashapeWorkflow.generate_masks; same
-        pythontk helper, so DRY by construction.
-        """
-        self._notify("generate_masks", 0.0)
-        masks_dir = masks_dir or os.path.join(self.project_path, "masks")
-        with self.qc.stage("generate_masks") as st:
-            st["source_dir"] = source_dir
-            st["masks_dir"] = masks_dir
-            st["model"] = model_name
-            try:
-                from pythontk import MaskGenerator
-            except ImportError:
-                self.qc.warn("MaskGenerator not importable (pythontk missing?)")
-                return None
-            gen = MaskGenerator(model_name=model_name)
-            if not gen.is_available():
-                self.qc.warn(
-                    "rembg+PIL not installed; install with "
-                    "`pip install rembg pillow` to enable masks."
-                )
-                return None
-            written = gen.generate_masks(source_dir, masks_dir)
-            st["count"] = len(written)
-            print(f"Generated {len(written)} masks -> {masks_dir}")
-            return masks_dir if written else None
-
     def import_masks(self, masks_dir: str, mask_source: str = "alpha"):
         """RealityScan accepts per-image masks named ``<image>.png`` next to the
         source images. This helper copies / symlinks masks from

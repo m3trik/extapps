@@ -40,7 +40,7 @@ _RUN_MODES: List[Tuple[str, str]] = [
 
 
 class MetashapeWorkflowSlots(FramesSourceMixin, PhotogrammetryPanelSlots):
-    """Switchboard slots wired to ``metashape_workflow.ui``."""
+    """The Metashape Workflow panel."""
 
     HELP_SPEC = {
         "title": "Metashape Workflow",
@@ -65,6 +65,8 @@ class MetashapeWorkflowSlots(FramesSourceMixin, PhotogrammetryPanelSlots):
     }
 
     UI_NAME = "metashape_workflow"
+    RUN_TOOLTIP = "Run the Metashape pipeline headless in the local metashape.exe."
+    TEMPLATE_TOOLTIP = "Pipeline run mode (full pipeline, align-only, or refine-only)."
     LOG_TAG = "metashape_workflow"
 
     ENGINE_LABEL = "Metashape"

@@ -25,7 +25,7 @@ import os
 import traceback
 from typing import Callable, List, Optional
 
-from qtpy import QtCore, QtGui, QtWidgets
+from qtpy import QtGui, QtWidgets
 from uitk import ParamPanelSlots
 
 from ._shared_params import PREPROCESS_MASTER_KEY, PREPROCESSING_KNOB_KEYS
@@ -54,6 +54,12 @@ class PhotogrammetryPanelSlots(ParamPanelSlots):
     MODE_DESC: dict = {}
 
     PRESETS_ROOT = None  # semantic presets supply their own dirs via the store
+
+    # --- the window (subclasses add RUN_TOOLTIP and TEMPLATE_TOOLTIP) --------
+    UI_WIDTH = 360
+    RUN_LABEL = "Run Workflow"
+    LOG_TOOLTIP = "Workflow log. Click linked paths to open them in the file explorer."
+    LOG_MIN_HEIGHT = 120
 
     def __init__(self, switchboard, **kwargs):
         self._initial_name: str = kwargs.get("project_name", "") or ""
@@ -222,36 +228,11 @@ class PhotogrammetryPanelSlots(ParamPanelSlots):
     def _insert_top_row(self, label, placeholder, tooltip, initial, buttons):
         """Build a labeled line-edit row (+ optional buttons), insert at top.
         Returns the line edit."""
-        layout = self.ui.grp_process.layout()
-        row = QtWidgets.QWidget(self.ui.grp_process)
-        hbox = QtWidgets.QHBoxLayout(row)
-        hbox.setContentsMargins(0, 0, 0, 0)
-        hbox.setSpacing(2)
-
-        lbl = QtWidgets.QLabel(label, row)
-        lbl.setMinimumWidth(self.LABEL_MIN_WIDTH)
-        lbl.setAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
-
-        edit = QtWidgets.QLineEdit(row)
-        edit.setPlaceholderText(placeholder)
-        edit.setMinimumHeight(19)
-        edit.setMaximumHeight(19)
-        edit.setToolTip(tooltip)
-        if initial:
-            edit.setText(initial)
-
-        hbox.addWidget(lbl)
-        hbox.addWidget(edit, 1)
+        row = self.label_row(label)
+        edit = row.add_line(placeholder, tooltip, initial)
         for text, handler in buttons:
-            btn = QtWidgets.QPushButton(text, row)
-            btn.setMinimumHeight(19)
-            btn.setMaximumHeight(19)
-            if text == "...":
-                btn.setFixedWidth(22)
-            btn.clicked.connect(handler)
-            hbox.addWidget(btn)
-
-        layout.insertWidget(0, row)
+            row.add_button(text, handler)
+        self.ui.grp_process.layout().insertWidget(0, row.widget)
         return edit
 
     def resolved_project_name(self) -> str:

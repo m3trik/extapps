@@ -7,7 +7,7 @@ Usage:
     python tests/run_tests.py profile slots   # scoped run (badge refused)
     python tests/run_tests.py --list          # list test modules
     python tests/run_tests.py --no-badge      # run, never stamp
-    python tests/run_tests.py --log           # also write tests/temp_tests/run_tests.log
+    python tests/run_tests.py --log           # also write a log under tests/temp_tests/
 
 Why this exists at all, given CI already runs ``pytest test``: CI proves the
 suite green but publishes nothing, and ``pythontk.StatusBadge`` — the documented
@@ -37,7 +37,9 @@ from __future__ import annotations
 
 import argparse
 import io
+import os
 import sys
+import time
 from pathlib import Path
 from typing import List, Optional, Sequence, Set
 
@@ -194,8 +196,8 @@ class ExtappsTestRunner(_ExtappsTestRunnerInternal):
             modules: Module names to scope the run to (empty = the whole suite).
             update_badge: Attempt the badge stamp (still subject to the gate).
             log: Also write the captured output (the pytest report plus
-                this runner's own tally and badge line) to
-                ``tests/temp_tests/run_tests.log``.
+                this runner's own tally and badge line) to a file of this
+                run's own in ``tests/temp_tests/``; its path is printed.
             extra: Additional raw pytest arguments.
             patterns: ``-k`` filters, joined with ``or`` into pytest's own
                 ``-k`` expression (substring match on the test id, as in every
@@ -235,7 +237,8 @@ class ExtappsTestRunner(_ExtappsTestRunnerInternal):
             # for test artifacts -- the workspace AGENTS.md, "Testing".
             log_dir = TEST_DIR / "temp_tests"
             log_dir.mkdir(exist_ok=True)
-            log_path = log_dir / "run_tests.log"
+            stamp = time.strftime("%Y%m%d_%H%M%S")
+            log_path = log_dir / f"run_tests_{stamp}_{os.getpid()}.log"
             log_path.write_text(buffer.getvalue(), encoding="utf-8")
             print(f"Log written: {log_path}")
         # Defer to pytest's own exit code when the collector saw no failure:
@@ -253,7 +256,7 @@ def main() -> int:
     parser.add_argument(
         "--log",
         action="store_true",
-        help="Write tests/temp_tests/run_tests.log",
+        help="Write the run's log under tests/temp_tests/",
     )
     parser.add_argument(
         "--pytest-arg",

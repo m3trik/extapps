@@ -12,7 +12,11 @@ they all use:
   personal/site config out of source; resolved via :class:`pythontk.UserConfig`)
   and the per-engine semantic **preset** store.
 * :mod:`~extapps.photogrammetry.prep_stages` — :class:`PrepStagesMixin`
-  (dHash + sharpness curation, exposure equalization) shared by both SfM engines.
+  (dHash + sharpness curation, exposure equalization, rembg masks) shared by both
+  SfM engines.
+* ``_run_cli`` — what the ``run_combined`` command lines share: the start (profile,
+  preset, quality tier) of all four, and the options, sources and prep / mesh
+  stages of the two SfM engines.
 * :mod:`~extapps.photogrammetry._workflow_engine` — :class:`WorkflowEngine`, the
   base all five engines share: run identity + folders + QC sidecar, a logged tool
   run through ``pythontk.AppLauncher``, and ``finalize_run``. It carries

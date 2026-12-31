@@ -37,7 +37,7 @@ _RUN_MODES: List[Tuple[str, str]] = [
 
 
 class GaussianSplatWorkflowSlots(PhotogrammetryPanelSlots):
-    """Switchboard slots wired to ``gaussian_splat_workflow.ui``."""
+    """The Brush Splat Workflow panel."""
 
     HELP_SPEC = {
         "title": "Brush Splat Workflow",
@@ -60,6 +60,9 @@ class GaussianSplatWorkflowSlots(PhotogrammetryPanelSlots):
     }
 
     UI_NAME = "gaussian_splat_workflow"
+    UI_TITLE = "BRUSH SPLAT WORKFLOW"
+    RUN_TOOLTIP = "Train the gaussian splat (and optionally publish) in the local Brush install."
+    TEMPLATE_TOOLTIP = "Run mode (Train only, or Train + Publish to engine formats)."
     DOCS_URL = DOCS_BASE_URL + "docs/tools/gaussian_splat_workflow.md"
     DOCS_LABEL = "The Brush Splat Workflow guide"
     LOG_TAG = "gaussian_splat_workflow"

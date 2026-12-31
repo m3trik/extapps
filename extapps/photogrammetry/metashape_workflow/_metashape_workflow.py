@@ -752,46 +752,6 @@ class MetashapeWorkflow(WorkflowEngine, PrepStagesMixin, MeshStagesMixin):
             print("Color calibration applied.")
         self._checkpoint("calibrate_colors")
 
-    def generate_masks(
-        self,
-        source_dir: str,
-        masks_dir: Optional[str] = None,
-        model_name: str = "u2net",
-    ) -> Optional[str]:
-        """Run rembg on ``source_dir`` → write per-image alpha masks.
-
-        Returns the masks directory path (or None when rembg/PIL unavailable).
-        Suffix is ``_mask`` so it pairs with ``import_masks(template=...)``.
-        Engine call only; UI wires this before :meth:`import_masks`.
-        """
-        self._notify("generate_masks", 0.0)
-        masks_dir = masks_dir or os.path.join(self.project_path, "masks")
-        with self.qc.stage("generate_masks") as st:
-            st["source_dir"] = source_dir
-            st["masks_dir"] = masks_dir
-            st["model"] = model_name
-            if self.mock_mode:
-                print(f"[mock] generate_masks('{source_dir}', model={model_name})")
-                return masks_dir
-            try:
-                from pythontk import MaskGenerator
-            except ImportError:
-                self.qc.warn("MaskGenerator not importable (pythontk missing?)")
-                print("MaskGenerator import failed.")
-                return None
-            gen = MaskGenerator(model_name=model_name)
-            if not gen.is_available():
-                self.qc.warn(
-                    "rembg+PIL not installed; install with "
-                    "`pip install rembg pillow` to enable masks."
-                )
-                print("rembg not installed; skipping mask generation.")
-                return None
-            written = gen.generate_masks(source_dir, masks_dir)
-            st["count"] = len(written)
-            print(f"Generated {len(written)} masks -> {masks_dir}")
-            return masks_dir if written else None
-
     def generate_masks_native(self, tolerance: int = 10) -> bool:
         """Background-mask every camera with Metashape's built-in AI masking
         (``generateMasks(masking_mode=MaskingModeAI)``, 2.2+).

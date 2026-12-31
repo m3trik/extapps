@@ -1,6 +1,36 @@
 # Changelog
 
 ## 2026
+- **2026-12-24 -- Fixed: each `--log` test run writes a log of its own (`tests/run_tests.py`).** One fixed `run_tests.log` held only the run that ended last. Test (red first): `tests/test_run_tests.py`.
+- **2026-12-24 -- Changed: Map Compositor's folding log is uitk's `LogPane` (`texture_maps/compositor/compositor.ui`).** Names, saved values and look are the same. Needs the uitk whose `LogPane` has `outputMinimumHeight`.
+  - Fixed: Map Packer's `b000` had a maximum height under its minimum.
+  - Tests (red first): `tests/test_ui_files.py`.
+- **2026-12-24 -- Changed: Marmoset Scripts' engine reads the tool a script names (`marmoset_scripts/_marmoset_engine.py`, the hosts' copy).** Nothing in the panel changes. Test: `test_vendor_sync`.
+- **2026-12-24 -- Changed: seven panels open on uitk's one parameter-panel layout, and their `.ui` files are gone (Marmoset, Substance and Unity Scripts, WebXR Preview, the Gaussian splat, Metashape and RealityScan workflows).** Names, saved values and look are the same. Needs the uitk that has `ParamPanelSlots.build_ui`.
+  - Tests: `test_panel_launcher`, `test_vendor_sync`, `test_every_panel`.
+- **2026-12-23 -- Fixed: Tab goes through Map Packer's channels as R, G, B, A (`texture_maps/packer/packer.ui`).** Test (red first): `tests/test_ui_files.py`.
+- **2026-12-23 -- Changed: Substance Scripts writes its manifest through pythontk's hand-off kit (`substance_scripts/_substance_engine.py`, the hosts' copy).** Needs the pythontk that has `ScriptRunner.run_script_in_place`.
+  - Tests: `test_vendor_sync`, `test_substance_scripts_panel`.
+- **2026-12-23 -- Changed: Look Match's Difference says whether A is the same picture as B, how much of it differs or the one reason for all of it, and draws only what does (`look_match/slots.py`, on `ptk.ImageCheck`).** It was brighter against darker, so a shifted color showed as nothing. Red to yellow is lighter or another color, cyan to blue darker, magenta a pixel that is no number. A reference of another shape, or with regions drawn elsewhere on it, keeps the old picture, and the line above it says so. It is read off the UI thread: a drag no longer waits for it.
+  - Changed: a region's color is judged by one measure, tint, unless the target names others (`ptk.LookMeasures`).
+  - Fixed: an EXR or HDR reference is compared and painted on, and **Fit** runs where a render holds a stray pixel that is no number.
+  - Fixed: a region that could not be measured counted as within tolerance; it shows a dash and says why. A WebXR frame of another shape was squashed to the session's, every region then reading the wrong place; it is refused. Two sources of which one was not rendered kept the last difference on show under their names.
+  - Needs the pythontk that has `ImageCheck`.
+  - Tests (red first): `tests/test_look_match_panel.py`.
+- **2026-12-23 -- Changed: a new photogrammetry profile and the Substance manifest are written whole or not at all, and the Texture Maps converter's dry run knows an in-place overwrite behind another path (`photogrammetry/profile.py`, `substance_scripts/_substance_engine.py`, `texture_maps/converter/_converter.py`).**
+- **2026-12-23 -- A test opens every app's panel unseen and fails on anything one logs (`tests/test_every_panel.py`; `PANELS=<app>` for some).**
+- **2026-12-23 -- Changed: Marmoset, Substance and Unity Scripts share one Model File row (`_model_file_row.py` `ModelFileRow`), and Substance and Unity follow their jobs through uitk (`ParamPanelSlots.JOB_APP`).** Labels, tooltips and saved names are the same. Needs the uitk that has `label_row`.
+  - Tests (red first): `tests/test_model_file_row.py`.
+- **2026-12-23 -- Fixed: a mock RealityScan run no longer starts rembg (`photogrammetry/prep_stages.py` `PrepStagesMixin.generate_masks`).** The engine kept its own copy of the masking stage, without the mock check Metashape's had. Both now inherit one.
+  - **Changed: the four photogrammetry command lines share their start, and Metashape and RealityScan their common options, sources and prep stages (`photogrammetry/_run_cli.py`).** Every flag, default and choice is as it was. `--help` lists the shared options first, in one wording for both engines, and an unknown quality tier reads the same on all four.
+  - **Fixed: RealityScan's `--clean-min-component` help no longer advises raising it hard on specular captures**, which deletes real detail, as the tuning guide says.
+  - Tests: `tests/test_prep_stages.py`, `tests/test_run_combined.py` `RunCliTest`.
+- **2026-12-22 -- Added: the File Converter lists the conversions installed packages add (`mesh_convert/slots.py`).** Beside mayatk it converts `.blend` to `.ma`, beside blendertk `.ma` to `.blend`. The panel reads `ptk.MeshConvert.conversions()`, shows the settings of every step a conversion takes and of no other, with presets of their own, and offers what a step lacks as a download. Needs the pythontk that adds `FileConversions` (its floor is raised at release).
+  - **Changed: holding Esc stops a batch**, and the footer says what a long conversion is doing. A file that fails in any way is named and the rest go on.
+  - **Changed: the presets stand apart from the settings above them**, by the gap a menu leaves over its own controls (`mesh_convert.ui` `page_preset`).
+  - Tests: `tests/test_mesh_convert_panel.py` `TestInstalledConversions`.
+- **2026-12-22 -- Changed: the Mesh Converter is the File Converter (`mesh_convert/mesh_convert.ui`, `mesh_convert/slots.py` `HELP_SPEC`, `README.md`, `docs/tools/mesh_converter.md`).** It converts whole files, their animation, lights and materials included, and more than one kind. Its app name stays `mesh_convert`, which settings, presets and shortcuts are kept under, and its guide stays at its address, which released panels link.
+  - Tests: `tests/test_mesh_convert_panel.py`, `tests/test_panel_launcher.py`, `tests/test_guides.py`.
 - **2026-12-16 -- Changed: a program an app needs is downloaded on one click (`mesh_convert/slots.py`, `texture_maps/converter/slots.py`, `webxr_preview/slots.py`).** FBX2glTF, KTX-Software and the share tunnel's client each ask **Download** or **Not Now**, show the download in the footer and go on by themselves. A failed download has a button that opens the program's page; it was an address to copy and an OK.
 - **2026-12-16 -- Changed: the apps' questions are uitk's compact card, each button named for what it does (`look_match/slots.py`, `mesh_convert/slots.py`, `texture_maps/converter/slots.py`).** Look Match answered everything with Yes and No; Enter keeps what a delete or a replace would lose. Mesh Converter's material findings open in a window that scrolls and copies.
 - **2026-12-15 -- Changed: the Substance engine keeps the last sent mesh as a scene record (`substance_scripts/_substance_engine.py`, mirrored from mayatk; `_substance_scripts.py`).** Nothing changes here: this app has no scene, so it names a mesh file as before, and its two overrides that said so are gone (the engine's own default).

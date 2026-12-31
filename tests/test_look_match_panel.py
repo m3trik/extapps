@@ -8,6 +8,7 @@ typed, dragged and rolled into the mix table, regions are picked, proposals
 accepted, and what each gesture did is read back from the mix and the view.
 """
 
+import importlib.util
 import json
 import os
 import shutil
@@ -43,9 +44,10 @@ def _wait(predicate, seconds=20.0):
     return False
 
 
-def _session(folder: str, worker: bool = False) -> str:
+def _session(folder: str, worker: bool = False, reference: str = "reference.png") -> str:
     """A session: key (lights the left), fill (flat), glow (emission); the
     reference is the mix key 1.0 + fill 0.5; the session opens at key 0.4."""
+    reference = os.path.join(folder, reference)
     xx = np.mgrid[0:H, 0:W][1] / W
     store = ptk.LightLayers(os.path.join(folder, "layers"))
     key = np.repeat(np.exp(-((xx - 0.25) ** 2) / 0.02)[..., None], 3, 2).astype(np.float32)
@@ -66,10 +68,13 @@ def _session(folder: str, worker: bool = False) -> str:
         target={"node": "MAT_PANELS", "attr": "emissive_intensity", "scale": 3.14},
     )
     truth = ptk.LightMix({"key": {"weight": 1.0}, "fill": {"weight": 0.5}})
-    ref = (ptk.LightPredictor(store).frame(truth) * 255 + 0.5).astype(np.uint8)
-    Image.fromarray(ref).save(os.path.join(folder, "reference.png"))
+    frame = ptk.LightPredictor(store).frame(truth)
+    if ptk.ImgUtils.holds_light(reference):
+        ptk.ImgUtils.cv2_write(reference, ptk.ImgUtils.srgb_to_linear(frame)[..., ::-1])
+    else:
+        Image.fromarray((frame * 255 + 0.5).astype(np.uint8)).save(reference)
     ptk.LookTarget(
-        os.path.join(folder, "reference.png"),
+        reference,
         [
             ptk.LookRegion("left", "area", {"rect": [0.05, 0.2, 0.45, 0.8]}, measures=["mean"]),
             ptk.LookRegion("right", "area", {"rect": [0.6, 0.2, 0.95, 0.8]}, measures=["mean"]),
@@ -103,6 +108,7 @@ def _session(folder: str, worker: bool = False) -> str:
 class _PanelCase(unittest.TestCase):
     #: The session names a bake worker (Update layers).
     WORKER = False
+    REFERENCE = "reference.png"
 
     @classmethod
     def setUpClass(cls):
@@ -114,7 +120,7 @@ class _PanelCase(unittest.TestCase):
         self.temp = ptk.TempArtifacts("test_look_match_panel", policy="scoped")
         self.addCleanup(self.temp.cleanup, force=True)
         self.folder = str(self.temp.dir_path())
-        self.path = _session(self.folder, worker=self.WORKER)
+        self.path = _session(self.folder, self.WORKER, self.REFERENCE)
         self.ui = LookMatchUI()
         self.ui.resize(1100, 600)
         self.ui.show()
@@ -133,7 +139,7 @@ class _PanelCase(unittest.TestCase):
             _wait(
                 lambda: not slots._refresh_timer.isActive()
                 and not slots._quick_timer.isActive()
-                and "analyse" not in slots._tasks
+                and not {"analyse", "difference", "difference at once"} & set(slots._tasks)
                 and not slots._stale,
                 seconds,
             ),
@@ -345,7 +351,7 @@ class TestEditingTheMix(_PanelCase):
             self.assertTrue(_wait(lambda: "analyse" in self.slots._tasks, 3))
             before = self.slots.preview[12, 6].copy()
             self.cell("key", self.slots.WEIGHT).setData(QtCore.Qt.EditRole, 1.2)  # while scoring
-            _wait(lambda: False, 0.2)
+            _wait(lambda: self.slots.preview[12, 6].mean() > before.mean(), 5)  # the scores are held for 10
             self.assertGreater(self.slots.preview[12, 6].mean(), before.mean())
             release.set()
             self.settle()
@@ -424,10 +430,187 @@ class TestRegionsAndProposals(_PanelCase):
         self.assertAlmostEqual(self.slots.proposal.weight("fill"), 0.5)
         self.assertAlmostEqual(self.slots.proposal.weight("key"), 1.0, delta=0.1)
 
+    def caption(self):
+        return self.ui.cmp_view._caption_a.text()
+
+    def shown(self):
+        """The picture shown as A, as an array."""
+        image = self.ui.cmp_view._images[0].toImage().convertToFormat(QtGui.QImage.Format_RGB888)
+        rows = np.frombuffer(image.constBits(), np.uint8, image.sizeInBytes()).reshape(image.height(), -1)
+        return rows[:, : image.width() * 3].reshape(image.height(), image.width(), 3).astype(int)
+
+    def show_difference(self, a="preview", b="reference"):
+        for mode in ("Split", "Difference"):  # the panel opens in the mode it was left in
+            self.ui.cmb_mode.setCurrentIndex(self.ui.cmb_mode.findText(mode))
+        for combo, key in ((self.ui.cmb_a, a), (self.ui.cmb_b, b)):
+            combo.setCurrentIndex(combo.findData(key))
+        self.settle()
+
     def test_difference_mode_shows_one_picture(self):
-        self.ui.cmb_mode.setCurrentIndex(self.ui.cmb_mode.findText("Difference"))
+        view = self.ui.cmp_view.view_a
+        view.scale(4, 4)
+        view._fitting = False  # framed by the user, on some place
+        view.centerOn(8, 6)
+        framed = view.view_state()
+        self.show_difference()
         self.assertEqual(self.ui.cmp_view.mode(), "a")
-        self.assertIn("against", self.ui.cmp_view._caption_a.text())
+        self.assertEqual(view.view_state(), framed)  # still on that place
+        self.assertTrue(self.caption().startswith("Preview against Reference: "), self.caption())
+        self.assertIn("% of the picture", self.caption())  # how much of it, not only that it differs
+        self.assertIn("image.differs", self.ui.cmp_view.toolTip())  # and where, in the report's words
+        shown = self.shown()
+        self.assertEqual(shown.shape[:2], (H, W))  # what the regions are drawn over
+        blue, red = shown[..., 2] - shown[..., 0], shown[..., 0] - shown[..., 2]
+        self.assertGreater(blue[:, : W // 2].max(), 150)  # the key is weaker than the reference's: darker
+        self.assertLess(red.max(), 50)
+
+    def test_the_difference_follows_the_mix_and_says_when_there_is_none(self):
+        self.show_difference()
+        before = self.caption()
+        self.cell("key", self.slots.WEIGHT).setData(QtCore.Qt.EditRole, 1.0)  # the reference's own mix
+        self.settle()
+        self.assertNotEqual(self.caption(), before)
+        self.assertEqual(self.caption(), "Preview against Reference: the same picture")
+        self.assertLess(np.ptp(self.shown(), axis=2).max(), 3)  # gray all over
+        self.cell("key", self.slots.WEIGHT).setData(QtCore.Qt.EditRole, 3.0)
+        self.settle()
+        shown = self.shown()
+        self.assertGreater((shown[..., 0] - shown[..., 2]).max(), 150)  # stronger: lighter
+        self.assertEqual(self.ui.cmp_view.mode(), "a")
+
+    def test_the_one_reason_for_all_of_it_is_what_the_line_says(self):
+        frame = self.slots.reference
+        warmer = np.clip(frame * np.float32([1, 0.93, 0.8]), 0, 1)
+        for changed, says in ((frame * np.float32(0.9), " times as bright"), (warmer, "all of it is tinted"), (frame[:, ::-1], "left to right")):
+            picture, said, details = self.slots._differs(changed, frame, (W, H), True)
+            self.assertTrue(said.endswith(says), said)
+            self.assertEqual(picture.shape, (H, W, 3))
+            self.assertIn("1 fault", details)
+
+    def test_the_line_and_its_tooltip_agree_while_a_slider_moves(self):
+        """The line said "differs", the report under it "ok"."""
+        frame = self.slots.reference
+        for size in ((W, H), (W // 2, H // 2)):
+            _, said, details = self.slots._differs(frame * np.float32(0.8), frame, size, False)
+            self.assertTrue(said.startswith("differs in 1 place, "), said)
+            self.assertIn("1 fault", details)
+
+    def test_a_picture_that_holds_no_number_is_never_the_same(self):
+        """All of it, a third of it, or infinitely bright: the line read "the same picture"."""
+        torn = self.slots.reference.copy()
+        torn[4:12, 4:28] = np.nan
+        magenta = np.array(ptk.ImageCheck.NO_NUMBER)
+        for changed, says, spoilt in (
+            (torn, "192 pixels hold no number", 192),
+            (torn * np.nan, "768 pixels hold no number", 768),
+            (torn * 0 + np.inf, "768 pixels hold no number", 768),
+        ):
+            for whole in (True, False):
+                picture, said, _ = self.slots._differs(changed, self.slots.reference, (W, H), whole)
+                self.assertEqual(said, says)
+                self.assertEqual((picture == magenta).all(axis=2).sum(), spoilt)
+        self.show_difference()
+        self.slots.preview = torn
+        self.slots._show_compare()
+        self.settle()
+        self.assertEqual(self.caption(), "Preview against Reference: 192 pixels hold no number")
+
+    def test_fit_runs_though_a_pixel_of_no_number_lies_in_the_frame(self):
+        """In no region: the frame's own measures refused it, and the panel has no weight for those."""
+        layers = self.slots.match.layers
+        key = layers.load("key").copy()
+        key[0, 0] = np.nan
+        layers.add("key", key, replace=True, spec=layers.info("key")["spec"])
+        before = self.slots.match
+        self.assertTrue(self.slots.open_session(self.path))
+        self.assertTrue(_wait(lambda: self.slots.match is not before), "the session never loaded")
+        self.settle()
+        self.cell("key", self.slots.FREE).setCheckState(QtCore.Qt.Checked)
+        menu = self.ui.b_fit.option_box.menu
+        menu.chk_fit_selected.setChecked(False)
+        menu.spn_fit_tolerance.setValue(0.0)
+        menu.spn_fit_regularize.setValue(0.0)
+        self.ui.b_fit.click()
+        self.assertTrue(_wait(lambda: self.slots.proposal is not None, 20), self.ui.footer.statusText())
+        self.assertAlmostEqual(self.slots.proposal.weight("key"), 1.0, delta=0.1)
+
+    def test_a_drag_compares_at_once_and_an_older_answer_never_replaces_a_newer(self):
+        """The whole comparison takes seconds where all differs: a drag begun
+        meanwhile shows its own, and the one from before it is dropped."""
+        self.show_difference()
+        import threading
+
+        real, release, started = self.slots._differs, threading.Event(), threading.Event()
+
+        def slow(a, b, size, whole):
+            if whole:
+                started.set()
+                release.wait(10)
+            return real(a, b, size, whole)
+
+        with mock.patch.object(self.slots, "_differs", side_effect=slow):
+            self.slots.preview = self.slots.preview.copy()  # an analysis landed: the whole one begins
+            self.slots._show_compare()
+            self.assertTrue(started.wait(5))
+            old = self.caption()
+            self.slots.match.mix = self.slots.match.mix.with_weights({"key": 1.0})
+            self.slots._quick_refresh()  # a drag
+            self.assertTrue(_wait(lambda: self.caption() != old, 5), "the drag waited for the older one")
+            during = self.caption()
+            release.set()
+            self.assertTrue(_wait(lambda: "difference" not in self.slots._tasks, 10))
+            self.assertEqual(self.caption(), during)
+
+    def test_once_a_drag_pauses_the_whole_difference_stays(self):
+        """However late the quick one of the same picture comes."""
+        self.show_difference()
+
+        def told(a, b, size, whole):
+            time.sleep(0 if whole else 0.3)
+            return np.zeros((H, W, 3), np.uint8), "whole" if whole else "quick", ""
+
+        with mock.patch.object(self.slots, "_differs", side_effect=told):
+            self.slots._quick_refresh()
+            self.slots._quick_refresh()  # asked again while the first is read
+            self.slots._show_compare()
+            self.settle()
+        self.assertEqual(self.caption(), "Preview against Reference: whole")
+
+    def test_a_reference_of_other_geometry_is_not_held_against_pixel_by_pixel(self):
+        """A photo from about the same place: the difference tells brighter and
+        darker, and says that it is no more than that."""
+        self.settle()
+        with mock.patch.object(ptk.LookTarget, "one_geometry", return_value=False) as asked:
+            self.show_difference()
+            asked.assert_called_with(tuple(self.slots.size))
+            self.assertIn("not the same geometry", self.caption())
+            self.assertIn("pixel by pixel", self.ui.cmp_view.toolTip())
+            self.assertEqual(self.shown().shape[:2], (H, W))
+            mix = self.ui.cmb_b.itemData(self.ui.cmb_b.count() - 1)
+            self.show_difference(b=mix)  # two of our own frames always show the same
+            self.assertNotIn("geometry", self.caption())
+        self.assertEqual(self.ui.cmp_view._labels[1], "")
+
+    def test_a_difference_with_a_frame_not_rendered_says_so(self):
+        self.show_difference()
+        self.show_difference(a="webxr")
+        self.assertIn("none rendered", self.caption())
+        self.assertEqual(self.shown().max(), 0)  # never the last difference under these names
+        self.ui.cmb_mode.setCurrentIndex(self.ui.cmb_mode.findText("Side by side"))
+        self.assertEqual(self.ui.cmp_view.toolTip(), "")
+
+    def test_a_region_not_measured_says_why(self):
+        self.slots.match.target.regions.append(
+            ptk.LookRegion("sliver", "area", {"rect": [0.5, 0.5, 0.5, 0.5]}, measures=["mean"])
+        )
+        self.slots._schedule_refresh()
+        self.settle()
+        table = self.ui.tbl_regions
+        row = next(i for i in range(table.rowCount()) if table.item(i, 1).text() == "sliver")
+        self.assertEqual(table.item(row, 0).text(), "-")
+        self.assertIn("not measured: ", table.item(row, 0).toolTip())
+        self.assertIn("of 2 regions", self.ui.lbl_headline.text())
+        self.assertNotIn("nan", self.ui.lbl_headline.toolTip())
 
 
 class TestEditingRegions(_PanelCase):
@@ -789,11 +972,33 @@ class TestWebXr(_PanelCase):
             self.settle()
             self.assertIn("an earlier mix", self.ui.lbl_trust.text())
             self.ui.b_render.click()  # the viewer is up: no second start
-            self.assertTrue(_wait(lambda: asked.count("exact") == 2))
+            self.assertTrue(_wait(lambda: asked.count("exact") == 2 and "render" not in self.slots._tasks))
             spawn.assert_called_once()
             self.slots.stop_service()
         self.assertEqual(asked[-1], "stop")
         process.wait.assert_called()
+
+
+    def test_a_frame_of_another_shape_is_refused(self):
+        """Squashed to the session's, every region would read the wrong place."""
+
+        class _Client:
+            def invoke(self_, op, timeout=None, **request):
+                if op == "exact":
+                    Image.new("RGB", (W, W)).save(request["out"])
+                return {}
+
+        process = mock.Mock()
+        process.poll.return_value = None
+        with mock.patch.object(ptk.LookCapture, "spawn", return_value=(process, "http://127.0.0.1:5999/")), mock.patch.object(
+            ptk.LookCapture, "client", return_value=_Client()
+        ), mock.patch.object(self.slots, "_show_failure") as failed:
+            self.ui.b_render.click()
+            self.assertTrue(_wait(lambda: failed.called))
+            self.assertIn("another shape", str(failed.call_args.args[1]))
+            self.assertNotIn("webxr", self.slots.frames)
+            self.assertNotIn("render", self.slots._tasks)
+            self.slots.stop_service()
 
 
 class TestTheViewerService(_PanelCase):
@@ -862,6 +1067,35 @@ class TestTheViewerService(_PanelCase):
             self.slots.service = None
         self.assertEqual(url, "http://127.0.0.1:5994/")
         self.assertEqual(calls, [self.path, other])
+
+
+@unittest.skipUnless(importlib.util.find_spec("cv2"), "cv2 not installed")
+class TestAReferenceOfLight(_PanelCase):
+    """A session whose reference is an EXR: what it is held to and painted on is its file."""
+
+    REFERENCE = "reference.exr"
+
+    caption, show_difference = TestRegionsAndProposals.caption, TestRegionsAndProposals.show_difference
+
+    def test_it_is_compared_pixel_by_pixel(self):
+        self.show_difference()
+        self.assertIn("% of the picture", self.caption())
+        self.cell("key", self.slots.WEIGHT).setData(QtCore.Qt.EditRole, 1.0)  # the reference's own mix
+        self.settle()
+        self.assertEqual(self.caption(), "Preview against Reference: the same picture")
+
+    def test_it_can_be_painted_on(self):
+        with self.answer(confirm=True), mock.patch.object(type(self.slots), "_reveal") as shown:
+            self.slots.b_paint()
+            shown.assert_called_once()
+        self.assertTrue(os.path.isfile(os.path.join(self.folder, "ref_markers.png")))
+
+    def test_one_that_is_gone_says_so(self):
+        self.slots.match.target.reference = os.path.join(self.folder, "gone.exr")
+        with self.answer(confirm=True), mock.patch.object(type(self.slots), "_reveal") as shown:
+            self.slots.b_paint()
+            shown.assert_not_called()
+        self.assertIn("gone.exr", self.ui.footer.statusText())
 
 
 if __name__ == "__main__":

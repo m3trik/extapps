@@ -31,7 +31,7 @@
 
 - **[WebXR Preview](https://github.com/m3trik/extapps/blob/main/docs/tools/webxr_preview.md)** (`webxr_preview`): shows a scene, or an FBX, GLB or USD file, in a browser or an XR headset, live.
 - **[Look Match](https://github.com/m3trik/extapps/blob/main/docs/tools/look_match.md)** (`look_match`): lights a baked scene to match a reference image.
-- **[Mesh Converter](https://github.com/m3trik/extapps/blob/main/docs/tools/mesh_converter.md)** (`mesh_convert`): converts FBX, CAD (STEP, IGES), USD and GLB files to GLB or FBX in batches.
+- **[File Converter](https://github.com/m3trik/extapps/blob/main/docs/tools/mesh_converter.md)** (`mesh_convert`): converts FBX, CAD (STEP, IGES), USD and GLB files to GLB or FBX in batches.
 
 ## Install and run
 

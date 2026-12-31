@@ -69,7 +69,7 @@
        </font>
       </property>
       <property name="text">
-       <string>MESH CONVERTER</string>
+       <string>FILE CONVERTER</string>
       </property>
      </widget>
     </item>
@@ -273,19 +273,40 @@
      </widget>
     </item>
     <item>
-     <widget class="ComboBox" name="cmb_preset">
-      <property name="minimumSize">
-       <size>
-        <width>0</width>
-        <height>19</height>
-       </size>
-      </property>
-      <property name="maximumSize">
-       <size>
-        <width>16777215</width>
-        <height>19</height>
-       </size>
-      </property>
+     <widget class="QWidget" name="page_preset" native="true">
+      <layout class="QVBoxLayout" name="layout_preset">
+       <property name="spacing">
+        <number>1</number>
+       </property>
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>12</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+       <item>
+        <widget class="ComboBox" name="cmb_preset">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>19</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>19</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+      </layout>
      </widget>
     </item>
     <item>

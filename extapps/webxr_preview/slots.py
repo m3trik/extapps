@@ -109,9 +109,18 @@ class _Scene:
 
 
 class WebXrPreviewSlots(ParamPanelSlots):
-    """Switchboard slots wired to ``webxr_preview.ui``."""
+    """The WebXR Preview panel."""
 
     UI_NAME = "webxr_preview"
+    UI_WIDTH = 340
+    RUN_LABEL = "Push to Preview"
+    RUN_TOOLTIP = "Build the deliverable and publish it to the live preview page."
+    TEMPLATE_TOOLTIP = (
+        "Where the geometry comes from. The host scopes appear when a DCC opened this panel; File on Disk "
+        "is always available."
+    )
+    LOG_TOOLTIP = "Preview log. Click linked paths to open them in the file explorer."
+    LOG_MIN_HEIGHT = 110
     #: Saved data: the folder the panel's presets have always been kept in.
     PRESETS_ROOT = Path("extapps/webxr_preview")
     LOG_TAG = "webxr_preview"
@@ -643,13 +652,8 @@ class WebXrPreviewSlots(ParamPanelSlots):
 
         spec = self.params_module.PARAMS["SOURCE_FILE"]
         group = self._param_group
-        container = QtWidgets.QWidget(group)
-        hbox = QtWidgets.QHBoxLayout(container)
-        hbox.setContentsMargins(0, 0, 0, 0)
-        hbox.setSpacing(2)
-        label = QtWidgets.QLabel("", container)
-        label.setMinimumWidth(self.LABEL_MIN_WIDTH)
-        label.setAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+        row = self.label_row("", group)
+        container, label = row.widget, row.label
         field = self.sb.KindFactory.make_widget(spec, container)
         self._scene_serial += 1
         field.setObjectName(f"param_scene_{self._scene_serial}")
@@ -660,9 +664,8 @@ class WebXrPreviewSlots(ParamPanelSlots):
         remove.setObjectName(f"btn_remove_scene_{self._scene_serial}")
         remove.setFixedSize(19, 19)
         remove.setToolTip("Remove this scene: its page stops and its link closes.")
-        hbox.addWidget(label)
-        hbox.addWidget(field, 1)
-        hbox.addWidget(remove)
+        row.add(field)
+        row.add(remove, 0)
 
         layout = group.layout()
         anchor = (

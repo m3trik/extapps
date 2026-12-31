@@ -36,7 +36,7 @@ _RUN_MODES: List[Tuple[str, str]] = [
 
 
 class RealityscanWorkflowSlots(FramesSourceMixin, PhotogrammetryPanelSlots):
-    """Switchboard slots wired to ``realityscan_workflow.ui``.
+    """The RealityScan Workflow panel.
 
     Note the class name casing — Switchboard resolves a UI's slots by
     title-casing each underscore part of the UI base name
@@ -66,6 +66,8 @@ class RealityscanWorkflowSlots(FramesSourceMixin, PhotogrammetryPanelSlots):
     }
 
     UI_NAME = "realityscan_workflow"
+    RUN_TOOLTIP = "Run the RealityScan pipeline headless in the local install."
+    TEMPLATE_TOOLTIP = "Pipeline run mode."
     DOCS_URL = DOCS_BASE_URL + "docs/tools/realityscan_workflow.md"
     DOCS_LABEL = "The RealityScan Workflow guide"
     LOG_TAG = "realityscan_workflow"

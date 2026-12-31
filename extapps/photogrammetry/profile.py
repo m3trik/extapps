@@ -27,11 +27,10 @@ this module is import-safe in the headless Metashape (Python 3.9, no Qt) context
 from __future__ import annotations
 
 import copy
-import json
 import os
 from typing import Callable, List, Optional, Sequence
 
-from pythontk import PresetStore, UserConfig
+from pythontk import FileUtils, PresetStore, UserConfig
 
 PROFILE_NAME = "photogrammetry"
 PROFILE_PACKAGE = "extapps"
@@ -400,14 +399,10 @@ class Profile(_ProfileInternal):
         target = path or str(UserConfig.path_for(PROFILE_NAME, PROFILE_PACKAGE))
         if os.path.exists(target) and not force:
             return target
-        parent = os.path.dirname(target)
-        if parent:
-            os.makedirs(parent, exist_ok=True)
         profile = dict(
             EXAMPLE_PROFILE, scratch_root=str(UserConfig.cache_dir("photogrammetry"))
         )
-        with open(target, "w", encoding="utf-8") as fh:
-            json.dump(profile, fh, indent=4)
+        FileUtils.write_json(target, profile, indent=4)
         return target
 
     @staticmethod

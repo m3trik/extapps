@@ -118,6 +118,14 @@ jobs:
           ref: dev
           path: pythontk
 
+      # The panels' base classes: a method that moved up into one is inherited,
+      # and without uitk beside it the check reads it as removed.
+      - uses: actions/checkout@v4
+        with:
+          repository: m3trik/uitk
+          ref: dev
+          path: uitk
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:

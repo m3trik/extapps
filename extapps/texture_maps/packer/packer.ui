@@ -168,37 +168,22 @@ Unpack: split a packed texture back into its per-channel maps (each channel's se
          <property name="bottomMargin">
           <number>0</number>
          </property>
-         <item row="2" column="1">
-          <widget class="ComboBox" name="cmbB">
-           <property name="sizePolicy">
-            <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-             <horstretch>0</horstretch>
-             <verstretch>0</verstretch>
-            </sizepolicy>
-           </property>
-           <property name="minimumSize">
-            <size>
-             <width>0</width>
-             <height>19</height>
-            </size>
-           </property>
+         <item row="0" column="0">
+          <widget class="QLabel" name="lblR">
            <property name="maximumSize">
             <size>
-             <width>16777215</width>
-             <height>19</height>
+             <width>18</width>
+             <height>16777215</height>
             </size>
            </property>
-           <property name="toolTip">
-            <string>Specify the map to pack to the Blue Channel.</string>
+           <property name="font">
+            <font>
+             <weight>75</weight>
+             <bold>true</bold>
+            </font>
            </property>
-           <property name="maxVisibleItems">
-            <number>30</number>
-           </property>
-           <property name="sizeAdjustPolicy">
-            <enum>QComboBox::AdjustToContentsOnFirstShow</enum>
-           </property>
-           <property name="frame">
-            <bool>false</bool>
+           <property name="text">
+            <string>R</string>
            </property>
           </widget>
          </item>
@@ -236,37 +221,22 @@ Unpack: split a packed texture back into its per-channel maps (each channel's se
            </property>
           </widget>
          </item>
-         <item row="3" column="1">
-          <widget class="ComboBox" name="cmbA">
-           <property name="sizePolicy">
-            <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-             <horstretch>0</horstretch>
-             <verstretch>0</verstretch>
-            </sizepolicy>
-           </property>
-           <property name="minimumSize">
-            <size>
-             <width>0</width>
-             <height>19</height>
-            </size>
-           </property>
+         <item row="1" column="0">
+          <widget class="QLabel" name="lblG">
            <property name="maximumSize">
             <size>
-             <width>16777215</width>
-             <height>19</height>
+             <width>18</width>
+             <height>16777215</height>
             </size>
            </property>
-           <property name="toolTip">
-            <string>Specify the map to pack to the Alpha Channel.</string>
+           <property name="font">
+            <font>
+             <weight>75</weight>
+             <bold>true</bold>
+            </font>
            </property>
-           <property name="maxVisibleItems">
-            <number>30</number>
-           </property>
-           <property name="sizeAdjustPolicy">
-            <enum>QComboBox::AdjustToContentsOnFirstShow</enum>
-           </property>
-           <property name="frame">
-            <bool>false</bool>
+           <property name="text">
+            <string>G</string>
            </property>
           </widget>
          </item>
@@ -304,44 +274,6 @@ Unpack: split a packed texture back into its per-channel maps (each channel's se
            </property>
           </widget>
          </item>
-         <item row="0" column="0">
-          <widget class="QLabel" name="lblR">
-           <property name="maximumSize">
-            <size>
-             <width>18</width>
-             <height>16777215</height>
-            </size>
-           </property>
-           <property name="font">
-            <font>
-             <weight>75</weight>
-             <bold>true</bold>
-            </font>
-           </property>
-           <property name="text">
-            <string>R</string>
-           </property>
-          </widget>
-         </item>
-         <item row="1" column="0">
-          <widget class="QLabel" name="lblG">
-           <property name="maximumSize">
-            <size>
-             <width>18</width>
-             <height>16777215</height>
-            </size>
-           </property>
-           <property name="font">
-            <font>
-             <weight>75</weight>
-             <bold>true</bold>
-            </font>
-           </property>
-           <property name="text">
-            <string>G</string>
-           </property>
-          </widget>
-         </item>
          <item row="2" column="0">
           <widget class="QLabel" name="lblB">
            <property name="maximumSize">
@@ -361,6 +293,40 @@ Unpack: split a packed texture back into its per-channel maps (each channel's se
            </property>
           </widget>
          </item>
+         <item row="2" column="1">
+          <widget class="ComboBox" name="cmbB">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+             <horstretch>0</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>19</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>16777215</width>
+             <height>19</height>
+            </size>
+           </property>
+           <property name="toolTip">
+            <string>Specify the map to pack to the Blue Channel.</string>
+           </property>
+           <property name="maxVisibleItems">
+            <number>30</number>
+           </property>
+           <property name="sizeAdjustPolicy">
+            <enum>QComboBox::AdjustToContentsOnFirstShow</enum>
+           </property>
+           <property name="frame">
+            <bool>false</bool>
+           </property>
+          </widget>
+         </item>
          <item row="3" column="0">
           <widget class="QLabel" name="lblA">
            <property name="maximumSize">
@@ -377,6 +343,40 @@ Unpack: split a packed texture back into its per-channel maps (each channel's se
            </property>
            <property name="text">
             <string>A</string>
+           </property>
+          </widget>
+         </item>
+         <item row="3" column="1">
+          <widget class="ComboBox" name="cmbA">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+             <horstretch>0</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>19</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>16777215</width>
+             <height>19</height>
+            </size>
+           </property>
+           <property name="toolTip">
+            <string>Specify the map to pack to the Alpha Channel.</string>
+           </property>
+           <property name="maxVisibleItems">
+            <number>30</number>
+           </property>
+           <property name="sizeAdjustPolicy">
+            <enum>QComboBox::AdjustToContentsOnFirstShow</enum>
+           </property>
+           <property name="frame">
+            <bool>false</bool>
            </property>
           </widget>
          </item>
@@ -540,7 +540,7 @@ Pack Anyway: always pack; a missing channel stores its map type's absent value (
           <property name="maximumSize">
            <size>
             <width>16777215</width>
-            <height>19</height>
+            <height>30</height>
            </size>
           </property>
           <property name="toolTip">

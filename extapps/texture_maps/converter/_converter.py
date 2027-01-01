@@ -479,9 +479,7 @@ class MapConverter:
         # Naming what gets clobbered is the main thing a dry run is asked for:
         # with no modifier and no archive folder the source is overwritten,
         # which the (identical) path alone states only implicitly.
-        clobbers = os.path.normcase(os.path.normpath(target)) == os.path.normcase(
-            os.path.normpath(texture_path)
-        )
+        clobbers = FileUtils.is_same_file(target, texture_path)
         note = (
             " (overwrites the original in place)" if clobbers and not old_folder else ""
         )

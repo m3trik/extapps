@@ -24,15 +24,13 @@ Scene Exporter panel would export it, and copied into the project.
 
 - **A script runs in the editor you have open**, never a batch Unity or the command line, as one undo step named
   after it.
-- **A script that does not compile never enters your project.** Unity compiles a changed script on its own first,
-  into `Library/`; only one that compiles is written into `Assets/M3trikScripts`. Should Unity close in between, it
-  puts the project back as it was on its next open.
+- **A script that does not compile never enters your project.** Should Unity close mid-run, the project is put back
+  as it was on its next open.
 - **Your editor by your hand.** The connection is a small embedded package (`com.m3trik.unity-scripts`, in the
   project's `Packages/`): it works offline, needs no git and travels with the project. **Tools ▸ M3trik Scripts ▸
   Pause** stops it for that project, and an editor in batch mode serves only when started with
   `-m3trikScriptsServe`, so a build or a CI run never takes a script by accident.
-- **A script compiles once per project.** It reads its rows' values by key at run time; nothing is substituted into
-  its source.
+- **A changed row recompiles nothing.** A script compiles once per project and reads its rows' values as it runs.
 
 ## How it behaves
 

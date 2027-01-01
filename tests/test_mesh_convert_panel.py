@@ -1,6 +1,6 @@
 #!/usr/bin/python
 # coding=utf-8
-"""Tests for the standalone Mesh Converter panel (``mesh_convert``): From and To, listed from the engine's own
+"""Tests for the standalone File Converter panel (``mesh_convert``): From and To, listed from the engine's own
 tables, each source's settings and presets, one Convert over the engine's route between them, and the door a
 host's import row converts a CAD file through.
 
@@ -29,8 +29,14 @@ TestSandbox.activate()
 class _PanelCase(unittest.TestCase):
     """The panel, built once and shown offscreen; each test starts from the defaults."""
 
+    #: What installed packages add: none, whatever this computer has.
+    INSTALLED = ()
+
     @classmethod
     def setUpClass(cls):
+        installed = mock.patch.object(ptk.FileConversions, "installed", return_value=list(cls.INSTALLED))
+        installed.start()
+        cls.addClassCleanup(installed.stop)
         from qtpy.QtWidgets import QApplication
 
         from extapps.mesh_convert.launcher import MeshConvertUI
@@ -147,8 +153,21 @@ class TestTheConversions(_PanelCase):
         self.assertEqual((button.minimumHeight(), button.maximumHeight()), (2 * row, 2 * row))
         self.assertIs(button.parentWidget(), self.ui.central_widget)
 
+    def test_the_presets_stand_apart_as_a_menus_own_controls_do(self):
+        """USER 2026-12-22: "add a space ... to separate it, just like we do in the menu for the menu controls"."""
+        def edges(widget):
+            top = widget.mapTo(self.ui, widget.rect().topLeft()).y()
+            return top, top + widget.height()
+
+        self._settle()
+        last = edges(self.ui.chk_check_materials)[1]
+        preset, convert = edges(self.ui.cmb_preset), edges(self.ui.b000)
+        rows = edges(self.ui.chk_overwrite)[0] - edges(self.ui.chk_draco)[1]
+        self.assertEqual(preset[0] - last, 12 + rows)  # uitk's style: a menu's group of controls, 12 px down
+        self.assertEqual(convert[0] - preset[1], rows)
+
     def test_picking_a_source_shows_only_its_settings_and_presets(self):
-        row = self.ui.cmb_preset.option_box.container or self.ui.cmb_preset
+        row = self.ui.page_preset
         for source, showing in (("cad", ["cad"]), ("usd", []), ("glb", []), ("fbx", ["fbx"])):
             with self.subTest(source=source):
                 self._pick(source)
@@ -184,7 +203,7 @@ class TestTheConversions(_PanelCase):
 
     def test_the_card_tells_each_source(self):
         titles = [title for title, _ in self.slots.HELP_SPEC["sections"]]
-        self.assertEqual(titles, ["From and To", "FBX", "CAD", "USD and GLB"])
+        self.assertEqual(titles, ["From and To", "CAD", ".blend and .ma"])
         self.assertIn(ptk.CadImport.formats_label(), self.ui.header.help_html())
 
     def test_a_host_opens_the_panel_on_a_source_by_name(self):
@@ -312,8 +331,7 @@ class TestPresets(_PanelCase):
     def test_the_preset_row_sits_above_convert_not_in_the_header(self):
         self.assertFalse(getattr(self.ui.header.menu, "add_presets", False))
         layout = self.ui.central_widget.layout()
-        row = self.ui.cmb_preset.option_box.container or self.ui.cmb_preset
-        self.assertEqual(layout.indexOf(row) + 1, layout.indexOf(self.ui.b000))
+        self.assertEqual(layout.indexOf(self.ui.page_preset) + 1, layout.indexOf(self.ui.b000))
 
     def test_each_source_lists_its_own_presets(self):
         presets = self.ui.presets
@@ -485,6 +503,267 @@ class TestConvertUsdAndGlb(_PanelCase):
             self.slots.b000(self.ui.b000)
         fbx.assert_called_once_with(glb, overwrite=True)
         offered.assert_not_called()  # nothing to install
+
+
+class _Part:
+    """What a conversion lacks and could download, as ``ptk.ChildPackages`` is one."""
+
+    package, SIZE, agreed = "half_a_toolkit", "about 6 MB", False
+
+    def __init__(self):
+        self.fetchable, self.fetched, self.fails = True, 0, None
+
+    def fetch(self):
+        self.fetched += 1
+        if self.fails:
+            raise self.fails
+        self.fetchable = False
+
+
+class _Package:
+    """A package that adds two conversions of scenes, each the other's way back."""
+
+    calls, lacking, outcome = [], [], None
+    #: Raised where it is asked what it lacks.
+    puzzled = None
+
+    @classmethod
+    def lacks(cls):
+        if cls.puzzled:
+            raise cls.puzzled
+        return list(cls.lacking)
+
+    @classmethod
+    def _made(cls, name, extension):
+        def run(src, dst=None, *, progress=None, **options):
+            cls.calls.append((name, os.path.basename(src), options))
+            if cls.outcome:
+                cls.outcome(src, progress)
+            return dst or os.path.splitext(src)[0] + extension
+
+        return run
+
+    @classmethod
+    def table(cls):
+        rig = {"key": "rig", "kind": "choice", "label": "Rig", "default": "keep", "tooltip": "What becomes of a rig.",
+               "choices": [("Keep it", "keep", "As it is"), ("Bake it", "bake", "To keys")]}
+        overwrite = {"key": "overwrite", "kind": "bool", "label": "Overwrite Existing", "default": False, "tooltip": "Replace it."}
+        return ptk.ConversionTable(
+            {"one": ptk.FileFormat("One", (".one", ".oneb")), "two": ptk.FileFormat("Two", (".two",)),
+             "three": ptk.FileFormat("Three", (".three",))},
+            (
+                ptk.ConversionStep("one", "two", "one_to_two", run=cls._made("one_to_two", ".two"), settings=(rig, overwrite),
+                                   lacks=cls.lacks),
+                ptk.ConversionStep("two", "one", "two_to_one", run=cls._made("two_to_one", ".one"), settings=(rig, overwrite)),
+                ptk.ConversionStep("two", "three", "two_to_three", run=cls._made("two_to_three", ".three"), settings=(overwrite,)),
+            ),
+        )
+
+
+class TestInstalledConversions(_PanelCase):
+    """A conversion an installed package adds: listed, set up and run with no code of the panel's for it."""
+
+    INSTALLED = (_Package.table(),)
+
+    def setUp(self):
+        super().setUp()
+        _Package.calls, _Package.lacking, _Package.outcome, _Package.puzzled = [], [], None, None
+        self.slots._kept.clear()
+        self.slots._offers.clear()
+        self._pick("one", "two")
+
+    def _row(self, method, key):
+        return getattr(self.ui, f"{method}_{key}")
+
+    def test_from_and_to_list_it_after_the_engines_own(self):
+        sources = [self.ui.cmb_from.itemData(i) for i in range(self.ui.cmb_from.count())]
+        self.assertEqual(sources, [*ptk.MeshConvert.sources(), "one", "two"])
+        to = self.ui.cmb_to
+        self.assertEqual([to.itemData(i) for i in range(to.count()) if to.model().item(i).isEnabled()], ["two", "three"])
+
+    def test_its_settings_show_as_rows_of_the_panels_own_kind(self):
+        rig, overwrite = self._row("one_to_two", "rig"), self._row("one_to_two", "overwrite")
+        self.assertEqual((rig.current_text_prefix, rig.currentText(), rig.currentData()), ("Rig:  ", "Keep it", "keep"))
+        self.assertEqual((overwrite.text(), overwrite.isChecked()), ("Overwrite Existing", False))
+        for row in (rig, overwrite):
+            self.assertEqual((row.minimumHeight(), row.maximumHeight()), (self.ui.cmb_from.minimumHeight(),) * 2)
+            self.assertTrue(row.toolTip())
+        self.assertEqual(self._pages(), ["one_to_two"])
+        self.assertTrue(self.ui.page_fbx.isHidden())
+        self._pick("fbx")
+        self.assertEqual(self._pages(), [])
+
+    def _pages(self):
+        """The steps whose settings are on screen."""
+        steps = ("one_to_two", "two_to_one", "two_to_three")
+        return [step for step in steps if not getattr(self.ui, f"page_{step}").isHidden()]
+
+    def test_every_setting_a_conversion_uses_is_on_screen_and_no_other(self):
+        """2026-12-22: a tick on another page went into a longer route unseen, and replaced a file."""
+        for source, target, shown in (
+            ("one", "three", ["one_to_two", "two_to_three"]),
+            ("two", "three", ["two_to_three"]),
+            ("two", "one", ["two_to_one"]),
+        ):
+            with self.subTest(source=source, target=target):
+                self._pick(source, target)
+                self.assertEqual(self._pages(), shown)
+                self.assertEqual(sorted(self.slots.step_options(self.slots.conversions.route(source, target))), shown)
+
+    def test_a_preset_holds_what_any_conversion_of_its_files_uses(self):
+        self.assertEqual(
+            self.slots._fields_from("one"),
+            ("one_to_two_rig", "one_to_two_overwrite", "two_to_three_overwrite"),
+        )
+
+    def test_convert_runs_it_with_what_its_rows_hold(self):
+        paths = [self._file("a.one"), self._file("b.oneb")]
+        rig = self._row("one_to_two", "rig")
+        self.addCleanup(rig.setCurrentIndex, 0)
+        rig.setCurrentIndex(1)
+        with self._picks(*paths):
+            self.slots.b000(self.ui.b000)
+        chosen = {"rig": "bake", "overwrite": False}
+        self.assertEqual(_Package.calls, [("one_to_two", "a.one", chosen), ("one_to_two", "b.oneb", chosen)])
+
+    def test_each_direction_keeps_its_own_settings(self):
+        self._row("one_to_two", "overwrite").setChecked(True)
+        self.addCleanup(self._row("one_to_two", "overwrite").setChecked, False)
+        self.assertEqual(self.slots.step_options(self.slots.conversions.route("two", "one")), {"two_to_one": {"rig": "keep", "overwrite": False}})
+
+    def test_a_setting_is_there_the_next_time_the_panel_opens(self):
+        from extapps.mesh_convert.launcher import MeshConvertUI
+
+        self._row("two_to_one", "rig").setCurrentIndex(1)
+        self._settle()
+        again = MeshConvertUI()
+        self.addCleanup(again.deleteLater)
+        again.show()
+        self._settle()
+        self.addCleanup(self._row("two_to_one", "rig").setCurrentIndex, 0)
+        self.assertEqual(again.two_to_one_rig.currentData(), "bake")
+
+    def test_a_preset_holds_its_rows(self):
+        presets = self.ui.presets
+        rig = self._row("one_to_two", "rig")
+        rig.setCurrentIndex(1)
+        presets.save("Baked")
+        self.addCleanup(presets.delete, "Baked")
+        rig.setCurrentIndex(0)
+        presets.load("Baked")
+        self.addCleanup(rig.setCurrentIndex, 0)
+        self.assertEqual(rig.currentData(), "bake")
+        self._pick("cad")
+        self.assertNotIn("Baked", self.ui.presets.list())
+
+    def test_what_it_lacks_is_offered_and_downloaded_once_agreed(self):
+        part = _Part()
+        _Package.lacking = [part]
+        with self._picks(self._file("a.one")), mock.patch.object(self.slots.sb, "message_box", return_value="Download") as asked:
+            self.slots.b000(self.ui.b000)
+        self.assertIn("about 6 MB", asked.call_args_list[0].args[0])
+        self.assertIn("One to Two", asked.call_args_list[0].args[0])
+        self.assertEqual((part.fetched, len(_Package.calls)), (1, 1))
+
+    def test_a_download_declined_converts_nothing(self):
+        part = _Part()
+        _Package.lacking = [part]
+        with self._picks(self._file("a.one")), mock.patch.object(self.slots.sb, "message_box", return_value="Not Now"):
+            self.slots.b000(self.ui.b000)
+        self.assertEqual((part.fetched, _Package.calls), (0, []))
+
+    def test_an_update_that_does_not_download_leaves_the_copy_here_in_use(self):
+        """Agreed to for an earlier release: its copy still converts, and no second try is made."""
+        part = _Part()
+        part.agreed, part.fails = True, RuntimeError("no connection")
+        _Package.lacking = [part]
+        with mock.patch.object(self.slots.sb, "message_box") as asked, self.assertLogs(self.slots.logger, "WARNING") as said:
+            for name in ("a.one", "b.one"):
+                with self._picks(self._file(name)):
+                    self.slots.b000(self.ui.b000)
+        asked.assert_not_called()
+        self.assertIn("no connection", said.output[0])
+        self.assertEqual((part.fetched, len(_Package.calls)), (1, 2))
+
+    def test_a_package_that_cannot_say_what_it_lacks_still_converts(self):
+        _Package.puzzled = OSError("no drive")
+        self.addCleanup(self.slots._offers.clear)
+        with self._picks(self._file("a.one")), self.assertLogs(self.slots.logger, "WARNING") as said:
+            self._pick("fbx")
+            self._pick("one", "two")
+            self.slots.b000(self.ui.b000)
+        self.assertIn("no drive", said.output[0])
+        self.assertEqual(len(_Package.calls), 1)
+
+    def test_a_file_that_fails_in_any_way_is_named_and_the_rest_convert(self):
+        def fails(src, _progress):
+            if src.endswith("a.one"):
+                raise KeyError("another package's own error")
+
+        _Package.outcome = fails
+        with self._picks(self._file("a.one"), self._file("b.one")), self.assertLogs(self.slots.logger, "ERROR") as said:
+            self.slots.b000(self.ui.b000)
+        self.assertEqual([name for _step, name, _options in _Package.calls], ["a.one", "b.one"])
+        self.assertIn("a.one", said.output[0])
+
+    def test_its_progress_moves_the_bar_within_its_file(self):
+        seen = []
+
+        def works(_src, progress):
+            self.assertTrue(progress(1, 2, "halfway"))
+            bar = self.ui.footer.progress_bar
+            seen.append((bar.value() / bar.maximum(), self.ui.footer._status_text))
+
+        _Package.outcome = works
+        with self._picks(self._file("a.one"), self._file("b.one")):
+            self.slots.b000(self.ui.b000)
+        self.assertEqual([share for share, _text in seen], [0.25, 0.75])
+        self.assertIn("halfway", seen[0][1])
+
+    def test_a_tick_with_no_numbers_leaves_the_bar_where_it_is(self):
+        """A step's output between two of its marks (2026-12-22: every real scene conversion failed on the first)."""
+        seen = []
+
+        def works(_src, progress):
+            for tick in ((1, 2, "halfway"), (None, None, "still going"), (None, None, None), ()):
+                self.assertTrue(progress(*tick))
+                seen.append((self.ui.footer.progress_bar.value(), self.ui.footer._status_text))
+
+        _Package.outcome = works
+        with self._picks(self._file("a.one")):
+            self.slots.b000(self.ui.b000)
+        self.assertEqual(seen, [(50, "1/1: halfway"), (50, "1/1: still going"), (50, "1/1: still going"), (50, "1/1: still going")])
+
+    def test_a_cancel_stops_the_batch(self):
+        def cancels(_src, _progress):
+            raise ptk.OperationCancelled("stopped")
+
+        _Package.outcome = cancels
+        with self._picks(self._file("a.one"), self._file("b.one")):
+            self.slots.b000(self.ui.b000)
+        self.assertEqual(len(_Package.calls), 1)
+        self.assertTrue(self.ui.b000.isEnabled())
+
+    def test_esc_stops_the_batch_and_says_where(self):
+        """Held as a file converts (its step is told to stop) or as one ends."""
+        def asks(_src, progress):
+            if not progress(1, 2, "halfway"):
+                raise ptk.OperationCancelled("stopped")
+
+        for outcome, converted in ((asks, 0), (None, 1)):
+            with self.subTest(converted=converted):
+                _Package.calls, _Package.outcome = [], outcome
+                bar = mock.MagicMock()
+                bar.return_value.__enter__.return_value = lambda *_: False
+                with self._picks(self._file("a.one"), self._file("b.one")), mock.patch.object(self.slots.sb, "progress", bar):
+                    with self.assertLogs(self.slots.logger, "INFO") as said:
+                        self.slots.b000(self.ui.b000)
+                self.assertEqual(len(_Package.calls), 1)
+                self.assertTrue([line for line in said.output if "Stopped" in line], said.output)
+                self.assertIn(f"{converted}/2 succeeded", said.output[-1])
+
+    def test_converts_tooltip_says_where_each_file_goes(self):
+        self.assertIn("each becomes Two, beside it", self.ui.b000.toolTip())
 
 
 class TestOpenCascadeOffer(_PanelCase):

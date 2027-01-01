@@ -32,6 +32,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from qtpy import QtCore  # noqa: E402
 from qtpy.QtWidgets import QApplication  # noqa: E402
 
+from uitk import ParamPanelSlots  # noqa: E402
 from uitk.testing import TestSandbox  # noqa: E402
 
 # A direct `python tests/test_panel_launcher.py` loads no conftest: the panels
@@ -114,18 +115,37 @@ class TestRoster(unittest.TestCase):
                 self.assertIsNot(cls, PanelLauncher)
 
     def test_each_launcher_derives_its_panel_and_slots(self):
-        """``<Tool>UI`` -> the ``<app>.ui`` beside its ``launcher.py``, named for
-        its entry point (the stem users' settings live under), and the Slots
-        class its package's ``DEFAULT_INCLUDE["slots"]`` names."""
+        """``<Tool>UI`` -> its window, named for its entry point (what users'
+        settings live under), and the Slots class its package's
+        ``DEFAULT_INCLUDE["slots"]`` names. The window is the ``<app>.ui`` beside
+        its ``launcher.py``, or the parameter panels' one layout, which the
+        Slots class brings."""
+        shared = set()
         for name, cls in sorted(launchers().items()):
             with self.subTest(app=name):
                 package, app, folder = cls._tool()
                 self.assertEqual(app, name)
                 self.assertEqual(cls.__module__, f"{package}.launcher")
-                self.assertTrue(os.path.isfile(os.path.join(folder, f"{app}.ui")))
                 slots = cls._slots_class(package)
+                if issubclass(slots, ParamPanelSlots):
+                    shared.add(name)
+                    self.assertEqual(slots.UI_NAME, app)
+                own = os.path.isfile(os.path.join(folder, f"{app}.ui"))
+                self.assertNotEqual(own, name in shared)
                 self.assertEqual(slots.__module__, f"{package}.slots")
                 self.assertTrue(slots.__name__.endswith("Slots"), slots.__name__)
+        self.assertEqual(
+            shared,
+            {
+                "gaussian_splat_workflow",
+                "marmoset_scripts",
+                "metashape_workflow",
+                "realityscan_workflow",
+                "substance_scripts",
+                "unity_scripts",
+                "webxr_preview",
+            },
+        )
 
     def test_maya_hides_the_panels_it_serves_with_its_own_bridges(self):
         """Substance / Marmoset stay gated out of Maya: tentacle serves its own
@@ -214,8 +234,8 @@ class TestWindowChrome(unittest.TestCase):
         self.assertEqual(ui.windowTitle(), f"Metashape Workflow v{extapps.__version__}")
 
     def test_the_panels_keep_their_saved_names(self) -> None:
-        """A user's settings live under the window's name -- the ``.ui`` stem --
-        and its presets under the folder the panels were published with."""
+        """A user's settings live under the window's name -- the app's -- and its
+        presets under the folder the panels were published with."""
         ui = self._build("metashape_workflow")
         self.assertEqual(ui.objectName(), "metashape_workflow")
         self.assertEqual(PanelLauncher.PRESETS_FOLDER[0], "extapps")

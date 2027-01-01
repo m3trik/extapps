@@ -21,13 +21,13 @@ from __future__ import annotations
 import os
 import traceback
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import List, Tuple
 
 import pythontk as ptk
-from qtpy import QtCore, QtWidgets
 from uitk import ParamPanelSlots
 
 from extapps import DOCS_BASE_URL
+from extapps._model_file_row import ModelFileRow
 
 from . import parameters as _params
 from ._marmoset_scripts import MarmosetScripts
@@ -37,28 +37,21 @@ from ._marmoset_scripts import MarmosetScripts
 #: a script that reads one (``__KEY__``) needs that host, so it is not listed.
 HOST_ROWS = ("BAKE_SOURCE_SET",)
 
-# Toolbag-importable model formats offered in the file picker.
-_MODEL_FILE_TYPES = [
-    "*.fbx",
-    "*.obj",
-    "*.usd",
-    "*.usdc",
-    "*.usda",
-    "*.abc",
-    "*.gltf",
-    "*.glb",
-    "*.ply",
-]
-
 
 class MarmosetScriptsSlots(ParamPanelSlots):
-    """Switchboard slots wired to ``marmoset_scripts.ui``.
+    """The Marmoset Scripts panel.
 
     Picks a model file, then launches Toolbag with the chosen script and mode
     via :class:`MarmosetScripts`.
     """
 
     UI_NAME = "marmoset_scripts"
+    UI_WIDTH = 340
+    RUN_LABEL = "Run in Marmoset"
+    RUN_TOOLTIP = "Launch Marmoset Toolbag and run the chosen script on the model file."
+    TEMPLATE_TOOLTIP = "Pick a script: import (the model only), lookdev (plus a sky and framing), or one of your own."
+    LOG_TOOLTIP = "Script log. Click linked paths to open them in the file explorer."
+    LOG_MIN_HEIGHT = 110
     #: Saved data: the panel's presets (the former ``extapps/marmoset_workflow``
     #: folder's carry in once, ``_panel_launcher.RENAMED_FROM``).
     PRESETS_ROOT = Path("extapps/marmoset_scripts")
@@ -103,10 +96,17 @@ class MarmosetScriptsSlots(ParamPanelSlots):
     }
 
     def __init__(self, switchboard, **kwargs):
-        self._initial_model: str = kwargs.get("model_path", "") or ""
-        self._model_edit: Optional[QtWidgets.QLineEdit] = None
         super().__init__(switchboard)
-        self._build_model_row()
+        #: What the script runs on: this panel's analog of a DCC selection.
+        self._model = ModelFileRow(
+            self,
+            placeholder="(pick an FBX / OBJ / USD / glTF mesh to import)",
+            tooltip="Model file the script runs on in Toolbag (FBX, OBJ, USD, Alembic, "
+            "glTF, or a polygon-mesh PLY). Note: Gaussian-splat PLYs are not "
+            "meshes and won't render in Toolbag.",
+            title="Select a model file to run a Marmoset script on:",
+            path=kwargs.get("model_path", "") or "",
+        )
 
     # ------------------------------------------------------------------
     # Required base-class hooks
@@ -155,82 +155,18 @@ class MarmosetScriptsSlots(ParamPanelSlots):
         return 0
 
     # ------------------------------------------------------------------
-    # Model-file row (this panel's analog of a DCC selection)
+    # The Model File row
     # ------------------------------------------------------------------
 
-    def _build_model_row(self) -> None:
-        """Insert a 'Model File' line edit + browse at the top of grp_process."""
-        layout = self.ui.grp_process.layout()
-
-        row = QtWidgets.QWidget(self.ui.grp_process)
-        hbox = QtWidgets.QHBoxLayout(row)
-        hbox.setContentsMargins(0, 0, 0, 0)
-        hbox.setSpacing(2)
-
-        label = QtWidgets.QLabel("Model File:", row)
-        label.setMinimumWidth(self.LABEL_MIN_WIDTH)
-        label.setAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
-
-        edit = QtWidgets.QLineEdit(row)
-        edit.setPlaceholderText("(pick an FBX / OBJ / USD / glTF mesh to import)")
-        edit.setMinimumHeight(19)
-        edit.setMaximumHeight(19)
-        edit.setToolTip(
-            "Model file the script runs on in Toolbag (FBX, OBJ, USD, Alembic, "
-            "glTF, or a polygon-mesh PLY). Note: Gaussian-splat PLYs are not "
-            "meshes and won't render in Toolbag."
-        )
-        if self._initial_model:
-            edit.setText(self._initial_model)
-
-        browse = QtWidgets.QPushButton("...", row)
-        browse.setFixedWidth(22)
-        browse.setMinimumHeight(19)
-        browse.setMaximumHeight(19)
-        browse.clicked.connect(self._pick_model)
-
-        hbox.addWidget(label)
-        hbox.addWidget(edit, 1)
-        hbox.addWidget(browse)
-
-        layout.insertWidget(0, row)
-        self._model_edit = edit
-
-    def _start_dir(self) -> str:
-        cur = self.resolved_model_path()
-        if cur:
-            return os.path.dirname(cur)
-        return str(Path.home())
-
-    def _pick_model(self) -> None:
-        try:
-            paths = self.sb.file_dialog(
-                file_types=_MODEL_FILE_TYPES,
-                title="Select a model file to run a Marmoset script on:",
-                start_dir=self._start_dir(),
-                allow_multiple=False,
-            )
-        except Exception:  # noqa: BLE001
-            paths = None
-        if not paths:
-            return
-        chosen = paths[0] if isinstance(paths, (list, tuple)) else paths
-        if chosen and self._model_edit is not None:
-            self._model_edit.setText(chosen)
-
     def resolved_model_path(self) -> str:
-        if self._model_edit is None:
-            return ""
-        return self._model_edit.text().strip()
+        return self._model.path
 
     def set_model_path(self, path: str) -> None:
         """Pre-fill the Model File field (e.g. a host exported the current selection to it).
 
         Public hand-off point for a host that drives this panel. (Blender no
         longer does: it has a native Marmoset Bridge panel of its own.)"""
-        self._initial_model = path or ""
-        if self._model_edit is not None:
-            self._model_edit.setText(self._initial_model)
+        self._model.set_path(path)
 
     # ------------------------------------------------------------------
     # b000 -- the run

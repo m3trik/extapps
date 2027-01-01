@@ -312,7 +312,7 @@
           <item>
            <widget class="ComboBox" name="cmb_mode">
             <property name="toolTip">
-             <string>How A and B are compared. Split: drag the line. Blink: hold Space for B. Difference: red where A is brighter, blue where darker.</string>
+             <string>How A and B are compared. Split: drag the line. Blink: hold Space for B. Difference: where A is not the picture B is, from red to yellow where it is lighter or of another color, from blue to cyan where it is darker.</string>
             </property>
            </widget>
           </item>

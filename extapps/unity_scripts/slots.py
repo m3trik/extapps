@@ -30,35 +30,22 @@ from pathlib import Path
 from typing import Optional
 
 import pythontk as ptk
-from qtpy import QtCore, QtWidgets
 from uitk import ParamPanelSlots
 
 from extapps import DOCS_BASE_URL
+from extapps._model_file_row import ModelFileRow
 
 from . import parameters as _params
 from .unity_connection import UnityConnection
 from .unity_deliverer import UnityDeliverer
 
 
-# Unity-importable model formats offered in the file picker.
-_MODEL_FILE_TYPES = [
-    "*.fbx",
-    "*.obj",
-    "*.usd",
-    "*.usdc",
-    "*.usda",
-    "*.abc",
-    "*.gltf",
-    "*.glb",
-    "*.ply",
-]
-
 #: Console message types read as the panel's log levels.
 _CONSOLE_LEVELS = {"Error": "error", "Exception": "error", "Assert": "error", "Warning": "warning"}
 
 
 class UnityScriptsSlots(ParamPanelSlots):
-    """Switchboard slots wired to ``unity_scripts.ui`` via :class:`ParamPanelSlots`.
+    """The Unity Scripts panel.
 
     Runs the selected script in the Unity project, after delivering its Source
     (a model file, or the scope of the scene of a host that injected its
@@ -66,6 +53,18 @@ class UnityScriptsSlots(ParamPanelSlots):
     """
 
     UI_NAME = "unity_scripts"
+    UI_WIDTH = 360
+    RUN_LABEL = "Run in Unity"
+    RUN_TOOLTIP = (
+        "Run the selected script in the Unity project. A script that takes an asset gets the Source first: "
+        "the model file as it is, or the scene's Scope exported by the Scene Exporter, copied into Assets/."
+    )
+    TEMPLATE_TOOLTIP = (
+        "The script to run in Unity: the built-ins and your own. Its menu copies one to your scripts folder "
+        "to edit, and opens that folder."
+    )
+    LOG_TOOLTIP = "What the script and Unity reported. Click linked paths to open them in the file explorer."
+    LOG_MIN_HEIGHT = 110
     PRESETS_ROOT = Path("extapps/unity_scripts")
     #: Saved data: the template folders the panel's presets were kept under
     #: before it ran scripts (the Unity Workflow's, the Unity Bridge's), and
@@ -76,6 +75,7 @@ class UnityScriptsSlots(ParamPanelSlots):
     #: ``<tag>_model`` and their recent lists) keep the spelling they shipped
     #: under, from when the panel was the Unity Workflow.
     LOG_TAG = "unity_workflow"
+    JOB_APP = "Unity"
     TEMPLATE_EXTENSION = UnityDeliverer.TEMPLATE_EXTENSION
 
     # The required path row IS the Unity project (folder with Assets/).
@@ -133,17 +133,20 @@ class UnityScriptsSlots(ParamPanelSlots):
         self._engine = kwargs.get("engine", None)
         self._host_bridge = None
         self._registry = _params.Parameters
-        self._initial_model: str = kwargs.get("model_path", "") or ""
-        self._model_edit: Optional[QtWidgets.QLineEdit] = None
-        self._model_row: Optional[QtWidgets.QWidget] = None
-        self._model_label: Optional[QtWidgets.QLabel] = None
-        #: The script waiting on Unity: ``(connection, job id, script)``, or None.
-        self._running = None
+        self._model: Optional[ModelFileRow] = None  # built below, read while the rows are
         self._cancel_asked = False
         #: A host just injected its engine: open on Current Scene once.
         self._prefer_scene = False
         super().__init__(switchboard)
-        self._build_model_row()
+        self._model = ModelFileRow(
+            self,
+            placeholder="(pick an FBX / OBJ / USD / glTF mesh to send)",
+            tooltip="Model file copied into the Unity project (FBX, OBJ, USD, Alembic,\n"
+            "glTF, or a polygon-mesh PLY), as exported: nothing is re-exported.",
+            title="Select a model file to send to Unity:",
+            path=kwargs.get("model_path", "") or "",
+            saved_as=f"{self.LOG_TAG}_model",
+        )
         source = self._param_widgets["SOURCE"]
         # By VALUE, not position: the list is script- and host-dependent, so a
         # stored index means a different source in each.
@@ -230,8 +233,8 @@ class UnityScriptsSlots(ParamPanelSlots):
         self.add_param_rows()
         # A host row's label can widen the label column; the Model File row,
         # built from it before, follows.
-        if self._model_label is not None:
-            self._model_label.setMinimumWidth(self.LABEL_MIN_WIDTH)
+        if self._model is not None:
+            self._model.label.setMinimumWidth(self.LABEL_MIN_WIDTH)
         if self._engine is not None and previous is None:
             self._prefer_scene = True
 
@@ -304,9 +307,9 @@ class UnityScriptsSlots(ParamPanelSlots):
     def _refresh_param_visibility(self) -> None:
         """The rows, and the Model File row: shown for a file copied in."""
         super()._refresh_param_visibility()
-        if self._model_row is not None:
+        if self._model is not None:
             self.sb.FieldVisibility.set_widget_visible(
-                self._model_row, self._active_source() == _params.FILE_SOURCE
+                self._model.widget, self._active_source() == _params.FILE_SOURCE
             )
 
     def _host(self):
@@ -459,90 +462,12 @@ class UnityScriptsSlots(ParamPanelSlots):
             self.install_connection()
 
     # ------------------------------------------------------------------ Model File row
-    def _build_model_row(self) -> None:
-        """Insert a 'Model File' row (option-box: recent history + browse) at the top.
-
-        The edit is parented into the row layout (with stretch) before the option
-        box wraps it, so the wrapping container fills the row (see
-        ``ParamPanelSlots._build_output_dir_row`` for the rationale).
-        """
-        layout = self.ui.grp_process.layout()
-
-        row = QtWidgets.QWidget(self.ui.grp_process)
-        hbox = QtWidgets.QHBoxLayout(row)
-        hbox.setContentsMargins(0, 0, 0, 0)
-        hbox.setSpacing(2)
-
-        label = QtWidgets.QLabel("Model File:", row)
-        label.setMinimumWidth(self.LABEL_MIN_WIDTH)
-        label.setAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
-
-        edit = QtWidgets.QLineEdit(row)
-        edit.setObjectName(f"{self.LOG_TAG}_model")
-        edit.setPlaceholderText("(pick an FBX / OBJ / USD / glTF mesh to send)")
-        edit.setMinimumHeight(19)
-        edit.setMaximumHeight(19)
-        edit.setToolTip(
-            "Model file copied into the Unity project (FBX, OBJ, USD, Alembic,\n"
-            "glTF, or a polygon-mesh PLY), as exported: nothing is re-exported."
-        )
-        if self._initial_model:
-            edit.setText(self._initial_model)
-
-        hbox.addWidget(label)
-        hbox.addWidget(edit, 1)
-
-        edit.option_box.recent(
-            settings_key=f"{self.LOG_TAG}_model_recent",
-            auto_record=True,
-            display_format="auto",
-        )
-        edit.option_box.set_action(
-            callback=self._pick_model,
-            icon="folder",
-            tooltip="Browse for a model file",
-            settings_key=False,
-        )
-
-        layout.insertWidget(0, row)
-        self._model_edit = edit
-        self._model_row = row
-        self._model_label = label
-
-    def _model_start_dir(self) -> str:
-        cur = self.resolved_model_path()
-        if cur:
-            return os.path.dirname(cur)
-        return str(Path.home())
-
-    def _pick_model(self) -> None:
-        try:
-            paths = self.sb.file_dialog(
-                file_types=_MODEL_FILE_TYPES,
-                title="Select a model file to send to Unity:",
-                start_dir=self._model_start_dir(),
-                allow_multiple=False,
-            )
-        except Exception:  # noqa: BLE001
-            paths = None
-        if not paths:
-            return
-        chosen = paths[0] if isinstance(paths, (list, tuple)) else paths
-        if chosen and self._model_edit is not None:
-            self._model_edit.setText(chosen)
-            self._record_recent(self._model_edit, chosen)
-
     def resolved_model_path(self) -> str:
-        if self._model_edit is None:
-            return ""
-        return self._model_edit.text().strip()
+        return self._model.path
 
     def set_model_path(self, path: str) -> None:
         """Pre-fill the Model File field (public hand-off point for hosts)."""
-        self._initial_model = path or ""
-        if self._model_edit is not None:
-            self._model_edit.setText(self._initial_model)
-            self._record_recent(self._model_edit, self._initial_model)
+        self._model.set_path(path)
 
     # ------------------------------------------------------------------ b000 -- run
     def b000(self) -> None:
@@ -628,39 +553,22 @@ class UnityScriptsSlots(ParamPanelSlots):
     def _watch(self, connection: UnityConnection, job: str, script: str):
         """Wait for Unity's answer off the UI thread (a changed script compiles
         first: seconds), then report it. The panel and its host stay live."""
-        label = UnityDeliverer.label(script)
-        footer = getattr(self.ui, "footer", None)
 
-        def done() -> None:
-            self._running = None
+        def conclude(task) -> str:
             try:
                 record = task.result()
             except Exception as error:  # noqa: BLE001 -- said in the panel, the panel stays up
-                if footer is not None:
-                    footer.finish_progress(f"{label}: no answer from Unity.")
                 self.panel_log(str(error), "error")
-                return
-            ok = self.report(record, connection.project)
-            if footer is not None:
-                footer.finish_progress(f"{label}: {'done' if ok else 'failed'} in Unity.")
+                return "no answer from Unity."
+            return f"{'done' if self.report(record, connection.project) else 'failed'} in Unity."
 
-        self._running = (connection, job, script)
         self._cancel_asked = False
-        try:
-            if footer is not None:
-                footer.start_progress(text=f"{label}: running in Unity…")
-            task = self.sb.BackgroundTask(
-                lambda: connection.wait(job, cancelled=lambda: self._cancel_asked), "unity-script"
-            )
-            task.when_done(self.ui, done)
-        except Exception:
-            # Nothing follows the job now: the panel must not go on waiting for
-            # it, nor its footer say it is running.
-            self._running = None
-            if footer is not None:
-                footer.finish_progress(f"{label}: queued in Unity, not followed.")
-            raise
-        return task
+        return self._follow_job(
+            (connection, job, script),
+            UnityDeliverer.label(script),
+            lambda: connection.wait(job, cancelled=lambda: self._cancel_asked),
+            conclude,
+        )
 
     def report(self, record: dict, project: str) -> bool:
         """Log what Unity answered (:meth:`UnityConnection.outcome`): the script's

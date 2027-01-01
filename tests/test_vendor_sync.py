@@ -172,7 +172,6 @@ EXTAPPS_ONLY = {
     "_marmoset_scripts.py",
     "launcher.py",
     "slots.py",
-    "marmoset_scripts.ui",
 }
 
 
@@ -225,7 +224,6 @@ SUBSTANCE_EXTAPPS_ONLY = {
     "_substance_scripts.py",
     "launcher.py",
     "slots.py",
-    "substance_scripts.ui",
 }
 
 
@@ -285,6 +283,7 @@ MARMOSET_ENGINE_DIRS = ("templates", "marmoset_rpc")
 MARMOSET_DCC_HALF = (
     "__init__.py",
     "_marmoset_bridge.py",
+    "marmoset_bake.py",
     "manifest.py",  # mayatk-only tool manifest
 )
 

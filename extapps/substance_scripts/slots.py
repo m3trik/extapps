@@ -25,10 +25,10 @@ from pathlib import Path
 from typing import List, Optional, Tuple
 
 import pythontk as ptk
-from qtpy import QtCore, QtWidgets
 from uitk import ParamPanelSlots
 
 from extapps import DOCS_BASE_URL
+from extapps._model_file_row import ModelFileRow
 
 from . import parameters as _params
 from ._substance_scripts import SubstanceScripts
@@ -39,7 +39,7 @@ HOST_ROWS = ("SCOPE", "CARRIER", "BAKE_SOURCE_SET", "PAINTER_INCLUDE_TEXTURES", 
 
 
 class SubstanceScriptsSlots(ParamPanelSlots):
-    """Switchboard slots wired to ``substance_scripts.ui``.
+    """The Substance Scripts panel.
 
     Runs the chosen script in Painter through :class:`SubstanceScripts`, on the
     Mesh File (a script on a mesh) or a project, and follows its job there off
@@ -47,9 +47,19 @@ class SubstanceScriptsSlots(ParamPanelSlots):
     """
 
     UI_NAME = "substance_scripts"
+    UI_WIDTH = 340
+    RUN_LABEL = "Run in Painter"
+    RUN_TOOLTIP = "Run the chosen script in Substance Painter: on the mesh file, or on a project."
+    TEMPLATE_TOOLTIP = (
+        "Pick a script: New Project (from a mesh file), Update Mesh, a bake or an export on a project, or "
+        "one of your own."
+    )
+    LOG_TOOLTIP = "Script log. Click linked paths to open them in the file explorer."
+    LOG_MIN_HEIGHT = 110
     #: Saved data: the panel's presets, per script.
     PRESETS_ROOT = Path("extapps/substance_scripts")
     LOG_TAG = "substance_scripts"
+    JOB_APP = "Painter"
     TRANSIENT_OUTPUT_MODES = (ptk.SEND_TO, ptk.ROUND_TRIP)
     OUTPUT_DIR_TOOLTIP = (
         "Directory a script's own files fall back to (its ``OUTPUT_DIR``).\n\n"
@@ -91,12 +101,19 @@ class SubstanceScriptsSlots(ParamPanelSlots):
     }
 
     def __init__(self, switchboard, **kwargs):
-        self._initial_mesh: str = kwargs.get("mesh_path", "") or ""
-        self._mesh_edit: Optional[QtWidgets.QLineEdit] = None
-        self._running = None  # the send whose job the panel follows
-        self._starting = False  # a send waiting on Painter (starting, opening the project)
         super().__init__(switchboard)
-        self._build_mesh_row()
+        #: What a script on a mesh runs on: this panel's analog of a DCC selection.
+        self._mesh = ModelFileRow(
+            self,
+            label="Mesh File:",
+            placeholder="(the mesh for New Project / Update Mesh)",
+            tooltip="The mesh a script on a mesh runs on (FBX, OBJ, Alembic, glTF, PLY, "
+            "USD): New Project makes a project from it, Update Mesh reloads it "
+            "in the Painter whose project was made from it.",
+            title="Select a mesh file for the script:",
+            file_types=SubstanceScripts.mesh_types(),
+            path=kwargs.get("mesh_path", "") or "",
+        )
         self.refresh_painters()
 
     # ------------------------------------------------------------------
@@ -140,70 +157,19 @@ class SubstanceScriptsSlots(ParamPanelSlots):
         super()._on_template_changed()
         self.refresh_painters()
 
+    def _on_job_ended(self) -> None:
+        self.refresh_painters()
+
     # ------------------------------------------------------------------
-    # The Mesh File row (this panel's analog of a DCC selection)
+    # The Mesh File row
     # ------------------------------------------------------------------
-
-    def _build_mesh_row(self) -> None:
-        """Insert a 'Mesh File' line edit + browse at the top of grp_process."""
-        layout = self.ui.grp_process.layout()
-        row = QtWidgets.QWidget(self.ui.grp_process)
-        hbox = QtWidgets.QHBoxLayout(row)
-        hbox.setContentsMargins(0, 0, 0, 0)
-        hbox.setSpacing(2)
-
-        label = QtWidgets.QLabel("Mesh File:", row)
-        label.setMinimumWidth(self.LABEL_MIN_WIDTH)
-        label.setAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
-
-        edit = QtWidgets.QLineEdit(row)
-        edit.setPlaceholderText("(the mesh for New Project / Update Mesh)")
-        edit.setMinimumHeight(19)
-        edit.setMaximumHeight(19)
-        edit.setToolTip(
-            "The mesh a script on a mesh runs on (FBX, OBJ, Alembic, glTF, PLY, "
-            "USD): New Project makes a project from it, Update Mesh reloads it "
-            "in the Painter whose project was made from it."
-        )
-        if self._initial_mesh:
-            edit.setText(self._initial_mesh)
-        browse = QtWidgets.QPushButton("...", row)
-        browse.setFixedWidth(22)
-        browse.setMinimumHeight(19)
-        browse.setMaximumHeight(19)
-        browse.clicked.connect(self._pick_mesh)
-
-        hbox.addWidget(label)
-        hbox.addWidget(edit, 1)
-        hbox.addWidget(browse)
-        layout.insertWidget(0, row)
-        self._mesh_edit = edit
-
-    def _pick_mesh(self) -> None:
-        current = self.resolved_mesh_path()
-        try:
-            paths = self.sb.file_dialog(
-                file_types=SubstanceScripts.mesh_types(),
-                title="Select a mesh file for the script:",
-                start_dir=os.path.dirname(current) if current else str(Path.home()),
-                allow_multiple=False,
-            )
-        except Exception:  # noqa: BLE001
-            paths = None
-        if not paths:
-            return
-        chosen = paths[0] if isinstance(paths, (list, tuple)) else paths
-        if chosen and self._mesh_edit is not None:
-            self._mesh_edit.setText(chosen)
 
     def resolved_mesh_path(self) -> str:
-        return "" if self._mesh_edit is None else self._mesh_edit.text().strip()
+        return self._mesh.path
 
     def set_mesh_path(self, path: str) -> None:
         """Pre-fill the Mesh File field (a host hands it a file it exported)."""
-        self._initial_mesh = path or ""
-        if self._mesh_edit is not None:
-            self._mesh_edit.setText(self._initial_mesh)
+        self._mesh.set_path(path)
 
     # ------------------------------------------------------------------
     # Painters
@@ -219,13 +185,6 @@ class SubstanceScriptsSlots(ParamPanelSlots):
             widget.restore_by = "data"
             self._set_param_choices("PAINTER", SubstanceScripts.painter_choices())
 
-    def cancel_script(self) -> None:
-        """Ask Painter to stop the script this panel is following."""
-        if self._running is None:
-            self.bridge.logger.info("No script is running in Painter.")
-            return
-        self.bridge.cancel(self._running)
-
     # ------------------------------------------------------------------
     # b000 -- the run
     # ------------------------------------------------------------------
@@ -237,15 +196,7 @@ class SubstanceScriptsSlots(ParamPanelSlots):
             self.bridge.logger.warning("No script chosen. Pick one from the dropdown above.")
             return None
         template, mode = pair
-        if self._starting:
-            self.bridge.logger.warning("Painter is still starting or opening the project: Run again once the script is queued.")
-            return None
-        if self._running is not None:
-            # The panel follows one job: a second would take its place, and
-            # Cancel Script would reach the wrong one.
-            self.bridge.logger.warning(
-                "A script is still running in Painter: Run again when it ends, or stop it first (Cancel Script)."
-            )
+        if self._job_in_flight():
             return None
         meta = SubstanceScripts.parse_template(SubstanceScripts.template_path(template))
         mesh = None
@@ -280,48 +231,4 @@ class SubstanceScriptsSlots(ParamPanelSlots):
         except Exception:
             self.bridge.logger.error("Engine raised:\n" + traceback.format_exc())
             return None
-        if result and result.get("pending"):
-            self._starting = True  # until _queued
-            return None  # Painter is starting or opening the project: _queued follows
         return self._queued(result, label)
-
-    def _in_background(self, work, then):
-        """The engine's waits (a launched Painter serving, a project opening)
-        off the UI thread; *then* gets what *work* returned, on it."""
-        task = self.sb.BackgroundTask(work, "substance-deliver")
-        task.when_done(self.ui, lambda: then(task.result()))
-
-    def _queued(self, result, label):
-        """Follow the queued script's job, when there is one."""
-        self._starting = False
-        if result and result.get("job"):
-            return self._watch(result, label)
-        return None
-
-    def _watch(self, result, label):
-        """Follow the job off the UI thread (the engine's ``follow`` says
-        nothing there), then say how it ended, on the UI thread."""
-        footer = getattr(self.ui, "footer", None)
-        task = self.sb.BackgroundTask(lambda: SubstanceScripts.follow(result), "substance-script")
-
-        def done() -> None:
-            if self._running is result:
-                self._running = None
-            status = self.bridge.conclude(task, job=result.get("job"))
-            if footer is not None:
-                footer.finish_progress(f"{label}: {status.get('state', 'failed')} in Painter.")
-            self.refresh_painters()
-
-        self._running = result
-        try:
-            if footer is not None:
-                footer.start_progress(text=f"{label}: running in Painter…")
-            task.when_done(self.ui, done)
-        except Exception:
-            # Nothing follows the job now: the panel must not go on waiting for
-            # it, nor its footer say it is running.
-            self._running = None
-            if footer is not None:
-                footer.finish_progress(f"{label}: queued in Painter, not followed.")
-            raise
-        return task

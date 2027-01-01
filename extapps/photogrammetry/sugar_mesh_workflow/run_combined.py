@@ -26,68 +26,34 @@ Roots + tuning defaults come from the photogrammetry **profile** (see
 """
 from __future__ import annotations
 
-import argparse
 import os
 import sys
 
 from ._sugar_mesh import SugarMeshWorkflow
-from ..profile import Profile, QUALITY_TIERS
+from .._run_cli import RunCli
 
 
+@RunCli.entry
 def main(argv=None) -> int:
-    for _s in (sys.stdout, sys.stderr):
-        try:
-            _s.reconfigure(encoding="utf-8", errors="replace")
-        except Exception:
-            pass
-
-    # Pre-parse --profile so the active profile can supply argparse defaults;
-    # explicit CLI flags below still override the profile values.
-    pre = argparse.ArgumentParser(add_help=False)
-    pre.add_argument("--profile", default=None,
-                     help="Path to a photogrammetry profile JSON. Default: "
-                          "$PHOTOGRAMMETRY_PROFILE / user-config / packaged.")
-    pre.add_argument("--init-profile", action="store_true",
-                     help="Write an editable example profile to the user-config "
-                          "location (or --profile path) and exit.")
-    pre.add_argument("--quality", choices=QUALITY_TIERS, default=None,
-                     help="Quality preset (profile default if omitted): draft / "
-                          "balanced / max → SuGaR refinement time short/medium/long; "
-                          "explicit --sugar-refinement-time wins.")
-    pre.add_argument("--preset", default=None,
-                     help="Opt-in run template from the shared preset store. Lays "
-                          "its SuGaR knobs (regularization, refinement_time, "
-                          "surface_level, high_poly) over the defaults; explicit "
-                          "flags still win. See the tuning guide.")
-    preargs, _ = pre.parse_known_args(argv)
-    if preargs.init_profile:
-        ready = Profile.init_user_profile(preargs.profile)
-        print(f"Profile ready at: {ready}  (edit it, or point --profile / "
-              "$PHOTOGRAMMETRY_PROFILE elsewhere; existing files are left intact)")
-        return 0
-    prof = Profile.get_profile(preargs.profile)
+    cli = RunCli(
+        "sugar",
+        argv,
+        quality_help="Quality preset (profile default if omitted): draft / "
+                     "balanced / max → SuGaR refinement time short/medium/long; "
+                     "explicit --sugar-refinement-time wins.",
+        preset_help="Opt-in run template from the shared preset store. Lays "
+                    "its SuGaR knobs (regularization, refinement_time, "
+                    "surface_level, high_poly) over the defaults; explicit "
+                    "flags still win. See the tuning guide.",
+    )
+    prof, preset = cli.profile, cli.preset
     sugar_cfg = prof.get("sugar", {})
-    try:
-        preset = Profile.get_preset(preargs.preset, "sugar")
-    except ValueError as e:
-        print(f"error: {e}", file=sys.stderr)
-        return 2
-    if preset:
-        print(f"[preset] '{preargs.preset}' applied over defaults "
-              f"(explicit flags still override).")
     # Quality preset -> SuGaR refinement time (short/medium/long = 2k/7k/15k iters).
     # A --preset's refinement_time overrides the quality-derived value.
-    quality = preargs.quality or prof.get("quality", "balanced")
-    if quality not in QUALITY_TIERS:
-        # argparse validates only CLI-passed values — a typo'd profile quality
-        # would otherwise KeyError.
-        print(f"error: unknown quality {quality!r} (from profile); expected "
-              f"one of {list(QUALITY_TIERS)}.", file=sys.stderr)
-        return 2
-    refinement_time = {"draft": "short", "balanced": "medium", "max": "long"}[quality]
+    refinement_time = {"draft": "short", "balanced": "medium", "max": "long"}[cli.quality()]
     refinement_time = preset.get("refinement_time", refinement_time)
 
-    p = argparse.ArgumentParser(description=__doc__, parents=[pre])
+    p = cli.parser(__doc__)
     p.add_argument("--colmap-dir", required=True,
                    help="COLMAP dataset dir (images/ + sparse/0/), e.g. from "
                         "Metashape's --export-colmap. Use a CAPPED export.")

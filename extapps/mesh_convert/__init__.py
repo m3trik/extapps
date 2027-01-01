@@ -1,6 +1,6 @@
 # !/usr/bin/python
 # coding=utf-8
-"""Batch-convert FBX files to binary glTF (GLB) with FBX2glTF.
+"""Batch-convert FBX, CAD (STEP, IGES), USD and GLB files to GLB or FBX.
 
 Engine logic lives in :mod:`pythontk.file_utils.mesh_convert`; this
 package holds only the Switchboard panel and launcher.

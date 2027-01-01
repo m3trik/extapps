@@ -25,7 +25,7 @@ classifiers = [
 # holds them to every name the apps call.
 # No host and no tentacle: extapps is a product nothing imports, and it imports
 # neither (tests/test_imports.py).
-dependencies = ["pythontk>=0.32.0", "uitk>=1.15.0", "qtpy"]
+dependencies = ["pythontk>=0.33.0", "uitk>=1.16.0", "qtpy"]
 
 # mesh pulls pythontk's PyMeshLab extra: it backs only the photogrammetry
 # mesh stages (measure / refine / bake via pythontk.MeshOps). Without it the
@@ -51,8 +51,8 @@ extapps = "extapps.__main__:HUB.run"
 # discovers and registers them with hosts -- tentacle's menus in Maya and
 # Blender open each BY NAME (`external_app.launch("converter")`) -- with no
 # host-side knowledge. Group ``.in_process`` declares the preferred launch mode
-# (parented under the host's Qt loop). Each name is the app's .ui stem, which
-# users' settings are saved under.
+# (parented under the host's Qt loop). Each name is the app's window: its .ui stem,
+# or its Slots class's UI_NAME, which users' settings are saved under.
 #
 # Bracketed extras are entry-point tags read by ExternalAppHandler:
 #   * plain tokens  -> semantic browser-filter tags.
@@ -89,13 +89,13 @@ substance_workflow = "extapps.substance_scripts:SubstanceScriptsUI"
 # CODE_STANDARD section 0 (Parts): this package's parts, top first. A module may
 # import its own part or any part below it; "a | b" makes peers of one rank.
 # Checked by m3trik/scripts/check_layers.py. Every app is a peer that depends
-# only on the one panel launcher and, for the photogrammetry apps, the shared
-# photogrammetry parts (profile, stages, runners, panel slots); apps never
-# import each other.
+# only on the shared panel parts (the one launcher, the model file row) and, for
+# the photogrammetry apps, the shared photogrammetry parts (profile, stages,
+# runners, panel slots); apps never import each other.
 order = [
     "photogrammetry/gaussian_splat_workflow | photogrammetry/metashape_workflow | photogrammetry/realityscan_workflow | photogrammetry/sugar_mesh_workflow | look_match | marmoset_scripts | mesh_convert | substance_scripts | texture_maps | unity_scripts | webxr_preview",
     "photogrammetry",
-    "_panel_launcher",
+    "_model_file_row | _panel_launcher",
 ]
 
 [tool.setuptools.dynamic]

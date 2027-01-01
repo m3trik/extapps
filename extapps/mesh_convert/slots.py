@@ -1,16 +1,18 @@
 # !/usr/bin/python
 # coding=utf-8
-"""Mesh Converter: batch-convert FBX, CAD (STEP, IGES), USD and GLB files to
-GLB or FBX.
+"""File Converter: batch-convert FBX, CAD (STEP, IGES), USD and GLB files to
+GLB or FBX, and whatever installed packages add.
 
-A standalone panel (``launcher.py``) over pythontk's :class:`MeshConvert`,
-whose tables are the one statement of what converts to what
-(``MeshConvert.FORMATS``, ``STEPS``): the From combobox lists what it reads,
-the To combobox what From's files can become, and Convert runs the engine's
-route between them (``MeshConvert.convert``). A host that opens it (Scene >
-Tools) hands it a start folder, the FBX files behind the selected references
-and its own way to install a package, and converts a CAD file it imports
-through :meth:`MeshConvertSlots.cad_to_glb`.
+A standalone panel (``launcher.py``) over one planner
+(``MeshConvert.conversions``): pythontk's own conversions and each table a
+package declares by an entry point (``ptk.FileConversions.GROUP``). The From
+combobox lists what it reads, the To combobox what From's files can become, and
+Convert runs the route between them. A package's conversion states its settings
+as data, drawn here as a page of rows, so adding one changes nothing in this
+panel, and no code here names one. A host that opens it (Scene > Tools) hands
+it a start folder, the FBX files behind the selected references and its own way
+to install a package, and converts a CAD file it imports through
+:meth:`MeshConvertSlots.cad_to_glb`.
 
 Only From's settings show, with its own presets: a CAD file's detail is stated
 as the mesh is measured (the deviation from the exact surfaces, in mm, and the
@@ -19,7 +21,7 @@ angle between facets), and Hero, Standard and Realtime are its named pairs.
 
 import html
 import os
-from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Set, Tuple
 
 import pythontk as ptk
 
@@ -27,7 +29,7 @@ from extapps import DOCS_BASE_URL
 
 
 class MeshConvertSlots(ptk.LoggingMixin):
-    """Switchboard slots for the Mesh Converter UI.
+    """Switchboard slots for the File Converter UI.
 
     HOLDS the conversion engine (:class:`pythontk.MeshConvert`) as
     ``self.engine`` rather than inheriting it: the panel is wiring, and the
@@ -37,8 +39,8 @@ class MeshConvertSlots(ptk.LoggingMixin):
     """
 
     HELP_SPEC = {
-        "title": "Mesh Converter",
-        "body": "Convert mesh files, one or many.",
+        "title": "File Converter",
+        "body": "Convert files to another format, one or many.",
         "sections": [
             (
                 "From and To",
@@ -48,9 +50,10 @@ class MeshConvertSlots(ptk.LoggingMixin):
                     "<b>From</b> is what the files are, <b>To</b> what each becomes: "
                     "<b>FBX</b> to GLB; <b>CAD</b> and <b>USD</b> to GLB or FBX; <b>GLB</b> to FBX.",
                     "Only From's settings show, with its own <b>Presets</b>.",
+                    "Each lands beside its file; CAD in a <b>_cad</b> folder, with an assembly record.",
+                    "A first run offers what it needs.",
                 ],
             ),
-            ("FBX", ["Each <b>.glb</b> lands beside its FBX; the first run offers FBX2glTF."]),
             (
                 "CAD",
                 [
@@ -58,24 +61,30 @@ class MeshConvertSlots(ptk.LoggingMixin):
                     # holds it to the engine's table (CadImport.formats_label).
                     "Reads STEP (.step, .stp) and IGES (.iges, .igs).",
                     "<b>Deviation</b>: mm from the exact surfaces; several (<b>0.005, 0.1</b>) are LODs.",
-                    "<b>Angle</b>: the largest turn between facets: one, or one per deviation.",
+                    "<b>Angle</b>: the largest turn between facets.",
                     "<b>Refine to Deviation</b> remeshes a part past it, finer.",
-                    "Each converts into a <b>_cad</b> folder beside it, with an assembly record.",
-                    "<b>Presets</b>: Hero, Standard, Realtime and your own.",
-                    "The first run offers OpenCascade.",
+                    "<b>Presets</b>: Hero, Standard and Realtime.",
                 ],
             ),
-            ("USD and GLB", ["Each converts beside it; USD's first run offers usd-core."]),
+            (
+                ".blend and .ma",
+                [
+                    "Each to the other, where its toolkit is installed.",
+                    "<b>If Rigged</b>: what becomes of constraints, IK and drivers.",
+                    "An existing file is kept unless <b>Overwrite Existing</b> is on.",
+                ],
+            ),
         ],
         "notes": [
-            "In Maya or Blender, the header menu's <b>From FBX references</b> converts the selected references' files.",
+            "In Maya or Blender, <b>From FBX references</b> (header menu) converts the selected references.",
         ],
     }
     #: The named profile a blank Deviation or Angle takes: the engine's default.
     CAD_DEFAULT_PROFILE = "standard"
-    #: Each source format's settings (a ``MeshConvert.FORMATS`` name): the
-    #: fields its page, ``page_<format>``, shows and a preset of it holds. A
-    #: format with none (USD, GLB) shows no page and no presets.
+    #: The settings of each engine step that has some, by the format it reads (a
+    #: ``MeshConvert.FORMATS`` name): the fields on its page of the .ui,
+    #: ``page_<format>``. A step a package adds brings its own
+    #: (:meth:`_build_setting_rows`); one with none (USD, GLB) shows no page.
     PRESET_FIELDS = {
         "fbx": ("chk_draco", "chk_overwrite", "chk_check_materials"),
         "cad": ("txt_cad_deviation", "txt_cad_angle", "cmb_cad_up", "chk_cad_verify"),
@@ -105,9 +114,20 @@ class MeshConvertSlots(ptk.LoggingMixin):
         self.logger.setLevel("INFO")
         #: The conversion engine this panel drives (held, not inherited).
         self.engine = ptk.MeshConvert()
+        #: What converts to what: the engine's own and what installed packages add.
+        self.conversions = self.engine.conversions()
+        #: The rows drawn for a step's settings: ``{step method: {key: widget}}``.
+        self._setting_rows: Dict[str, Dict[str, Any]] = {}
+        #: Each step's page of settings and the fields on it: ``{step method: (page, names)}``.
+        self._pages: Dict[str, Tuple[Any, Tuple[str, ...]]] = {}
+        #: What each step's tooltip says it would download, once asked
+        #: (:meth:`_lacks`): cleared when a download changes it.
+        self._offers: Dict[str, List[str]] = {}
+        #: The parts whose update failed, their older copies in use: not tried again.
+        self._kept: Set[str] = set()
         self.ui = self.sb.loaded_ui.mesh_convert
-        #: Which source's settings show (uitk ``FieldVisibility``, bound to
-        #: From once the panel is built: :meth:`_initialize_ui`).
+        #: Which steps' settings show (uitk ``FieldVisibility``), a mode per
+        #: conversion: :meth:`_initialize_ui`, :meth:`_route_changed`.
         self._fields = None
         #: The source format whose presets the preset combo lists.
         self._preset_source: Optional[str] = None
@@ -167,10 +187,10 @@ class MeshConvertSlots(ptk.LoggingMixin):
 
     # ------------------------------------------------------------ From and To
     def _label(self, name: str) -> str:
-        return self.engine.FORMATS[name].label
+        return self.conversions.formats[name].label
 
     def _extensions(self, name: str) -> str:
-        return ", ".join(self.engine.FORMATS[name].extensions)
+        return ", ".join(self.conversions.formats[name].extensions)
 
     def _list_formats(self, widget, names: Sequence[str], prefix: str) -> None:
         """Fill *widget* with *names*, each by its label, its name the data a
@@ -182,10 +202,10 @@ class MeshConvertSlots(ptk.LoggingMixin):
         widget.current_text_prefix = prefix
 
     def cmb_from_init(self, widget) -> None:
-        """From: the formats the engine converts from (``MeshConvert.sources``)."""
+        """From: the formats converted from (``FileConversions.sources``)."""
         from qtpy import QtCore
 
-        sources = self.engine.sources()
+        sources = self.conversions.sources()
         self._list_formats(widget, sources, "From:  ")
         for name in sources:
             widget.setItemData(widget.findData(name), self._extensions(name), QtCore.Qt.ToolTipRole)
@@ -198,9 +218,9 @@ class MeshConvertSlots(ptk.LoggingMixin):
         )
 
     def cmb_to_init(self, widget) -> None:
-        """To: the formats the engine converts to (``MeshConvert.targets``);
+        """To: the formats converted to (``FileConversions.targets``);
         those From's files cannot become are disabled (:meth:`_source_changed`)."""
-        targets = self.engine.targets()
+        targets = self.conversions.targets()
         self._list_formats(widget, targets, "To:  ")
         widget.setToolTip(
             ptk.TooltipFormat.fmt(
@@ -211,8 +231,8 @@ class MeshConvertSlots(ptk.LoggingMixin):
                         self._label(name),
                         "from " + ", ".join(
                             self._label(source)
-                            for source in self.engine.sources()
-                            if name in self.engine.targets(source)
+                            for source in self.conversions.sources()
+                            if name in self.conversions.targets(source)
                         ),
                     )
                     for name in targets
@@ -228,19 +248,100 @@ class MeshConvertSlots(ptk.LoggingMixin):
     def _initialize_ui(self) -> None:
         """Cross-widget wiring, once every widget is built and restored: the
         presets, From's settings and the routes From allows."""
+        self._build_setting_rows()
         presets = self.ui.presets
         presets.scope = "explicit"
         self._carry_presets_by_source(presets)
         self._preset_context(self.source)
-        row = presets.wire_combo(self.ui.cmb_preset, placeholder="Preset…") or self.ui.cmb_preset
+        presets.wire_combo(self.ui.cmb_preset, placeholder="Preset…")
         self._fields = self.sb.FieldVisibility()
-        for source in self.engine.sources():
-            shown = [getattr(self.ui, f"page_{source}"), row] if source in self.PRESET_FIELDS else []
-            self._fields.define(source, shown)
-        self._fields.bind(self.ui.cmb_from)
+        for source in self.conversions.sources():
+            for target in self.conversions.targets(source):
+                steps = [step.method for step in self.conversions.route(source, target)]
+                pages = [self._pages[step][0] for step in steps if step in self._pages]
+                self._fields.define(f"{source}>{target}", [*pages, self.ui.page_preset] if pages else [])
         self.ui.cmb_from.currentIndexChanged.connect(self._source_changed)
-        self.ui.cmb_to.currentIndexChanged.connect(self._describe_convert)
+        self.ui.cmb_to.currentIndexChanged.connect(self._route_changed)
         self._source_changed()
+
+    def _build_setting_rows(self) -> None:
+        """Note the page each engine step has in the .ui, and draw one for each step
+        that states what a person chooses (``ConversionStep.settings``), its rows
+        above the presets."""
+        from qtpy import QtWidgets
+
+        like = self.ui.page_cad
+        column = self._layout_holding(like)
+        place = column.indexOf(like)
+        for step in self.conversions.steps:
+            if step.run is None and step.source in self.PRESET_FIELDS:
+                self._pages[step.method] = (getattr(self.ui, f"page_{step.source}"), self.PRESET_FIELDS[step.source])
+            if not step.settings:
+                continue
+            page = QtWidgets.QWidget(like.parentWidget())
+            page.setObjectName(f"page_{step.method}")
+            inside = QtWidgets.QVBoxLayout(page)
+            inside.setSpacing(like.layout().spacing())
+            inside.setContentsMargins(like.layout().contentsMargins())
+            place += 1
+            column.insertWidget(place, page)
+            self.ui.register_widget(page)
+            rows = self._setting_rows[step.method] = {}
+            for setting in step.settings:
+                row = rows[setting["key"]] = self._setting_row(setting, page)
+                # Saved data: the name its value and its presets are kept under.
+                row.setObjectName(f"{step.method}_{setting['key']}")
+                row.setFixedHeight(self.ui.cmb_from.minimumHeight())
+                row.setToolTip(ptk.TooltipFormat.fmt(title=setting["label"], body=setting.get("tooltip", "")))
+                inside.addWidget(row)
+                self.ui.register_widget(row)
+            self._pages[step.method] = (page, tuple(row.objectName() for row in rows.values()))
+
+    def _fields_from(self, source: str) -> Tuple[str, ...]:
+        """The settings of every step a file of *source* may go through: what a
+        preset of it holds."""
+        steps = {
+            step.method for target in self.conversions.targets(source) for step in self.conversions.route(source, target)
+        }
+        return tuple(name for step, (_page, names) in self._pages.items() if step in steps for name in names)
+
+    @staticmethod
+    def _layout_holding(widget) -> Any:
+        """The layout *widget* sits in directly."""
+        layouts = [widget.parentWidget().layout()]
+        while layouts:
+            layout = layouts.pop()
+            if layout.indexOf(widget) >= 0:
+                return layout
+            layouts += filter(None, (layout.itemAt(i).layout() for i in range(layout.count())))
+        raise LookupError(f"{widget.objectName()} is in no layout")
+
+    @staticmethod
+    def _setting_row(setting: Mapping[str, Any], parent) -> Any:
+        """The widget of one setting, named on itself as the panel's other rows are:
+        a checkbox for a ``"bool"``, a combobox for a ``"choice"``."""
+        from qtpy import QtCore, QtWidgets
+        from uitk import ComboBox
+
+        if setting["kind"] == "bool":
+            row = QtWidgets.QCheckBox(setting["label"], parent)
+            row.setChecked(bool(setting["default"]))
+            return row
+        if setting["kind"] != "choice":
+            raise ValueError(f"Setting {setting['key']}: no row for a {setting['kind']!r}.")
+        row = ComboBox(parent)
+        for index, (label, value, tooltip) in enumerate(setting["choices"]):
+            row.addItem(label, value)
+            row.setItemData(index, tooltip, QtCore.Qt.ToolTipRole)
+        row.setCurrentIndex(row.findData(setting["default"]))
+        row.restore_by = "data"
+        row.current_text_prefix = f"{setting['label']}:  "
+        return row
+
+    @staticmethod
+    def _row_value(row) -> Any:
+        """What a row drawn by :meth:`_setting_row` holds."""
+        return row.isChecked() if hasattr(row, "isChecked") else row.currentData()
 
     @property
     def source(self) -> str:
@@ -256,7 +357,7 @@ class MeshConvertSlots(ptk.LoggingMixin):
         """Let To offer what From's files can become (its first, where it
         named another), and the presets be From's."""
         source, to = self.source, self.ui.cmb_to
-        reached = self.engine.targets(source)
+        reached = self.conversions.targets(source)
         model = to.model()
         for index in range(to.count()):
             item = model.item(index) if hasattr(model, "item") else None
@@ -265,14 +366,16 @@ class MeshConvertSlots(ptk.LoggingMixin):
         if reached and to.currentData() not in reached:
             to.setCurrentIndex(to.findData(reached[0]))
         self._preset_context(source)
-        self._describe_convert()
+        self._route_changed()
 
-    def _describe_convert(self, *_) -> None:
-        """Convert's tooltip: the route it runs, where each file goes, and
+    def _route_changed(self, *_) -> None:
+        """Show the settings of the steps From and To take, all of them and no
+        other's, and say what Convert does: its route, where each file goes and
         what a first run offers to install."""
-        if self.target not in self.engine.targets(self.source):
-            return
-        route = self.engine.route(self.source, self.target)
+        if self.target not in self.conversions.targets(self.source):
+            return  # From moved, and To follows (:meth:`_source_changed`)
+        self._fields.mode = f"{self.source}>{self.target}"
+        route = self.conversions.route(self.source, self.target)
         where = (
             "into a folder beside it, its name plus _cad, with a mesh per part and a record of the assembly"
             if route[0].folder
@@ -284,6 +387,9 @@ class MeshConvertSlots(ptk.LoggingMixin):
                 offers.append("FBX2glTF")
             if step.requires:
                 offers.append(getattr(ptk, step.requires).DISTRIBUTION)
+            if step.method not in self._offers:
+                self._offers[step.method] = [part.package for part in self._lacks(step)]
+            offers += self._offers[step.method]
         self.ui.b000.setToolTip(
             ptk.TooltipFormat.fmt(
                 title="Convert",
@@ -296,15 +402,15 @@ class MeshConvertSlots(ptk.LoggingMixin):
         """Show a source format's settings: From set to it.
 
         Parameters:
-            name: A format the engine converts from (``MeshConvert.sources``):
-                ``"fbx"``, ``"cad"``, ``"usd"`` or ``"glb"``.
+            name: A format converted from (``FileConversions.sources``):
+                ``"fbx"``, ``"cad"``, ``"usd"``, ``"glb"`` or one a package adds.
 
         Raises:
-            ValueError: *name* is no format the engine converts from.
+            ValueError: *name* is no format converted from.
         """
         index = self.ui.cmb_from.findData(name)
         if index < 0:
-            sources = ", ".join(self.engine.sources())
+            sources = ", ".join(self.conversions.sources())
             raise ValueError(f"No conversion from '{name}': {sources}.")
         self.ui.cmb_from.setCurrentIndex(index)
 
@@ -327,13 +433,13 @@ class MeshConvertSlots(ptk.LoggingMixin):
             root.mkdir(parents=True, exist_ok=True)
             marker.write_text("", encoding="utf-8")
         except OSError as error:  # a preset left behind never blocks the panel
-            self.logger.debug(f"Mesh Converter presets not carried: {error}")
+            self.logger.debug(f"File Converter presets not carried: {error}")
 
     def _preset_context(self, source: str) -> None:
         """Point the presets at *source*'s: its folder, its built-ins, its
         fields. A source with no settings leaves them be (its page and the
         preset row are hidden)."""
-        fields = self.PRESET_FIELDS.get(source)
+        fields = self._fields_from(source)
         if not fields or source == self._preset_source:
             return
         presets = self.ui.presets
@@ -370,14 +476,14 @@ class MeshConvertSlots(ptk.LoggingMixin):
                     "is wired up: falling back to file dialog."
                 )
             paths = self.sb.file_dialog(
-                file_types=[f"*{ext}" for ext in self.engine.FORMATS[source].extensions],
+                file_types=[f"*{ext}" for ext in self.conversions.formats[source].extensions],
                 title=title,
                 start_dir=self.source_dir,
                 allow_multiple=True,
             )
             paths = list(paths or [])
 
-        valid = [p for p in paths if p and os.path.isfile(p) and self.engine.format_of(p) == source]
+        valid = [p for p in paths if p and os.path.isfile(p) and self.conversions.format_of(p) == source]
         label = self._label(source)
         for missing in (p for p in paths if p not in valid):
             self.logger.warning(f"Skipping (not an existing {label} file): {missing}")
@@ -415,20 +521,69 @@ class MeshConvertSlots(ptk.LoggingMixin):
         session; missing, it is offered for install (:meth:`ensure_package`)."""
         return self.ensure_package(ptk.CadImport, "CAD to GLB")
 
+    def _lacks(self, step: Any) -> List[Any]:
+        """What *step* could download to run here (``ConversionStep.lacks``). One
+        that cannot say lacks nothing: its own run says what stops it."""
+        if step.lacks is None:
+            return []
+        try:
+            return list(step.lacks())
+        except Exception as error:  # another package's code: whatever it raises
+            self.logger.warning(f"What {step.method} lacks is not known: {type(error).__name__}: {error}")
+            return []
+
+    def ensure_part(self, part: Any, feature: str) -> bool:
+        """True when *part*, something a conversion lacks (``ConversionStep.lacks``),
+        is on this computer: downloaded on the person's word, which one given for
+        an earlier release of it still is. That release's copy serves where its
+        successor does not download.
+
+        Parameters:
+            part: What could be downloaded, as ``ptk.ChildPackages`` is.
+            feature: What needs it, as the offer names it (``"USD to FBX"``).
+        """
+        if part.package in self._kept or not part.fetchable:
+            return True
+        self._offers.clear()
+        if part.agreed:
+            try:
+                with self.sb.progress(text=f"Updating {part.package}"):
+                    part.fetch()
+            except (RuntimeError, OSError) as error:
+                self.logger.warning(f"{part.package} was not updated, so the copy here is used: {error}")
+                self._kept.add(part.package)
+            return True
+
+        def resolve(required=False, auto_install=False, prompt=None):
+            if not required:
+                return None
+            if not prompt(
+                f"{feature} needs {part.package}, which is not on this computer.\n"
+                f"Download it once, {part.SIZE}? It goes in a folder of its own and is installed in no application."
+            ):
+                raise FileNotFoundError(f"{feature} needs {part.package}.")
+            part.fetch()
+            return True
+
+        return bool(self.sb.tool_offer(part.package).settle(resolve))
+
     def _route_ready(self, route: Sequence[Any], feature: str) -> bool:
-        """Whether every step of *route* can run: FBX2glTF and each step's
-        Python package present, or installed on the person's word."""
+        """Whether every step of *route* can run: FBX2glTF, each step's Python
+        package and what else it lacks present, or fetched on the person's word."""
         for step in route:
             if step.method == "fbx_to_glb" and not self._ensure_binary_or_offer_download():
                 return False
             if step.requires and not self.ensure_package(getattr(ptk, step.requires), feature):
                 return False
+            if not all(self.ensure_part(part, feature) for part in self._lacks(step)):
+                return False
         return True
 
     def step_options(self, route: Sequence[Any]) -> Dict[str, Dict[str, Any]]:
         """The panel's settings for each step of *route*, as
-        ``MeshConvert.convert`` takes them: the FBX page's switches for
-        FBX2glTF, the CAD page's levels (:meth:`cad_options`). A file a step
+        ``FileConversions.convert`` takes them: the FBX page's switches for
+        FBX2glTF, the CAD page's levels (:meth:`cad_options`), and what the rows
+        drawn for a step hold (:meth:`_build_setting_rows`). A file a step
         writes again is replaced, as a CAD file's folder is; the FBX page's
         Overwrite Existing alone keeps an older GLB.
 
@@ -450,14 +605,17 @@ class MeshConvertSlots(ptk.LoggingMixin):
             options["cad_to_glb"] = self.cad_options()
         if "gltf_to_fbx" in methods:
             options["gltf_to_fbx"] = {"overwrite": True}
+        for method in methods & set(self._setting_rows):
+            rows = self._setting_rows[method]
+            options.setdefault(method, {}).update({key: self._row_value(row) for key, row in rows.items()})
         return options
 
     def b000(self, widget) -> None:
         """Convert: the selected files of From's format to To's, by the
-        engine's route, with From's settings."""
+        route between them, with From's settings."""
         source, target = self.source, self.target
         route_name = f"{self._label(source)} to {self._label(target)}"
-        route = self.engine.route(source, target)
+        route = self.conversions.route(source, target)
         paths = self._source_paths(source, f"Select {self._label(source)} file(s) to convert to {self._label(target)}:")
         if not paths:
             return
@@ -471,8 +629,8 @@ class MeshConvertSlots(ptk.LoggingMixin):
         check = source == "fbx" and target == "glb" and self.ui.chk_check_materials.isChecked()
         all_findings: List[Tuple[str, List[Dict[str, str]]]] = []
 
-        def convert(path: str) -> None:
-            out_path = self.engine.convert(path, target, **options)
+        def convert(path: str, progress: Callable[..., bool]) -> None:
+            out_path = self.conversions.convert(path, target, progress=progress, **options)
             self.logger.result(out_path)
             if check:
                 self._check_materials(out_path, all_findings)
@@ -504,13 +662,15 @@ class MeshConvertSlots(ptk.LoggingMixin):
             )
 
     def _convert_each(
-        self, widget, paths: Sequence[str], convert: Callable[[str], Any]
+        self, widget, paths: Sequence[str], convert: Callable[[str, Callable[..., bool]], Any]
     ) -> int:
-        """Run ``convert(path)`` over *paths* behind the footer's progress bar.
+        """Run ``convert(path, progress)`` over *paths* behind the footer's
+        progress bar, *progress* moving it within the file's own share.
 
         *widget* (the tool's button) is disabled meanwhile, so a second click
         cannot start a second batch. A file that fails is named in the log and
-        the rest go on; the next file dialog starts where the first file is.
+        the rest go on; holding Esc stops the batch. The next file dialog starts
+        where the first file is.
 
         Returns:
             How many converted.
@@ -518,18 +678,29 @@ class MeshConvertSlots(ptk.LoggingMixin):
         widget.setEnabled(False)
         total, ok_count = len(paths), 0
         try:
-            with self.sb.progress(total=total, text=f"Converting 0/{total}") as update:
+            with self.sb.progress(total=total * 100, text=f"Converting 0/{total}") as update:
                 for i, path in enumerate(paths):
                     self.logger.info(f"Converting: {path} ..")
+
+                    def within(done=None, of=None, said=None, i=i) -> bool:
+                        # A tick with no numbers or no words leaves the bar or the text as it is.
+                        at = int((i + min(done / of, 1)) * 100) if done is not None and of else None
+                        return update(at, f"{i + 1}/{total}: {said}" if said else None)
+
                     try:
-                        convert(path)
+                        convert(path, within)
                         ok_count += 1
+                    except ptk.OperationCancelled:
+                        self.logger.warning(f"Stopped at {path}.")
+                        break
                     except FileExistsError as exc:
-                        self.logger.warning(f"Skipped (exists, overwrite=False): {exc}")
-                    except (RuntimeError, OSError, ValueError) as exc:
-                        self.logger.error(f"Error converting {path}: {exc}")
-                    update(i + 1, f"Converted {i + 1}/{total}: {os.path.basename(path)}")
-            self.logger.info(f"Mesh Converter: {ok_count}/{total} succeeded.")
+                        self.logger.warning(f"Skipped (exists, Overwrite Existing is off): {exc}")
+                    except Exception as exc:  # a step may be another package's: whatever it raises
+                        self.logger.error(f"Error converting {path}: {type(exc).__name__}: {exc}")
+                    if not update((i + 1) * 100, f"Converted {i + 1}/{total}: {os.path.basename(path)}") and i + 1 < total:
+                        self.logger.warning(f"Stopped after {path}.")
+                        break
+            self.logger.info(f"File Converter: {ok_count}/{total} succeeded.")
         finally:
             widget.setEnabled(True)
         self.source_dir = ptk.FileUtils.format_path(paths[0], "path")

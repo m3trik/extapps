@@ -42,8 +42,16 @@ Part of [extapps](../../README.md): `extapps look_match`.
   reads 10-15% darker in the preview, and a layer's specular scale shows only in a WebXR render. The line under the
   picture also says when a WebXR frame is from an earlier mix, a layer from an older save of the scene, or the
   template GLB older than the scene.
-- **Render in WebXR** starts a capture service of this panel's own on a port the OS picks, never one already running.
-  The first render takes minutes while the template loads; the service ends with the panel.
+- **Difference** shows A held against B: gray where they are the same picture, from red to yellow where A is lighter or
+  of another color, from blue to cyan where it is darker. The line above it says how much differs, or the one reason for
+  all of it (*all of it is 1.2 times as bright*), and its tooltip where. Magenta marks pixels that are no number.
+  A reference of another shape, or with a region drawn at another place than on the render, cannot be compared pixel by
+  pixel: the line says so, and red and blue then only tell which areas are brighter and darker. Nothing else gives away
+  a photo or another camera: of such a reference, go by the regions.
+- **A region that could not be measured** shows a dash, and its tooltip why (nothing of it is left to measure, or
+  the render or the reference holds a pixel in it that is no number). **Solve** and **Fit** refuse it, and name it.
+- **Render in WebXR** starts a capture service of this panel's own. The first render takes minutes while the template
+  loads; the service ends with the panel.
 - **Update layers (N)** appears when the session names a bake worker and N layers were baked from an older save of
   the scene. It bakes them again in a Maya it starts minimized, which closes a few minutes after the last layer; the
   mix and the undo history stay.

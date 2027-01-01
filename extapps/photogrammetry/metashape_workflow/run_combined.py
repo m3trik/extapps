@@ -35,7 +35,6 @@ import argparse
 import json
 import os
 import sys
-from typing import Optional
 
 # Machine-readable result line a ``--prep-only`` run prints last (parsed by the
 # panel's MetashapeRunner to feed the prepared dir into the metashape.exe
@@ -64,11 +63,11 @@ if __package__ in (None, ""):
     from extapps.photogrammetry.metashape_workflow._metashape_workflow import (
         MetashapeWorkflow,
     )
-    from extapps.photogrammetry.profile import (IMAGE_EXTS, Profile, QUALITY_TIERS)
+    from extapps.photogrammetry._run_cli import SfmRunCli
     from extapps.photogrammetry.prep_stages import PrepStagesMixin
 else:
     from ._metashape_workflow import MetashapeWorkflow
-    from ..profile import (IMAGE_EXTS, Profile, QUALITY_TIERS)
+    from .._run_cli import SfmRunCli
     from ..prep_stages import PrepStagesMixin
 
 
@@ -95,40 +94,6 @@ def _mask_dir(masks_root: str, index: int, source_dir: str) -> str:
     return os.path.join(
         masks_root, f"{index:02d}_{os.path.basename(os.path.normpath(source_dir))}"
     )
-
-
-def _apply_prep_stages(mp, args, sources):
-    """Curate + equalize *sources* per the CLI flags; returns the (possibly
-    replaced) source dirs. Shared by the normal pipeline and ``--prep-only``
-    so the two paths cannot drift. The stages themselves degrade gracefully
-    (cv2 missing → loud warning + pass-through), so this is safe to call in
-    any interpreter."""
-    if not args.skip_curate:
-        sources = mp.curate_input_set(
-            sources,
-            hash_threshold=args.curate_hash_threshold,
-            sharpness_floor=args.curate_sharpness_floor,
-            sharpness_floor_percentile=(
-                args.curate_sharpness_percentile
-                if args.curate_sharpness_percentile > 0 else None
-            ),
-            min_sharpness_fraction_of_median=args.curate_min_sharpness_frac,
-            keep_per_cluster=args.keep_per_cluster,
-        )
-
-    if not args.skip_equalize and len(sources) > 1:
-        sources = mp.equalize_exposures(
-            sources,
-            strength=args.equalize_strength,
-            reference_strategy=args.equalize_reference,
-        )
-    elif not args.skip_equalize:
-        print(
-            "[equalize] skipped: single capture - cross-set exposure matching "
-            "needs >=2 captures; re-encoding a lone set only risks SfM feature "
-            "quality for no benefit (Metashape calibrates color internally)."
-        )
-    return sources
 
 
 def _pregenerate_masks(sources, project_dir) -> int:
@@ -177,16 +142,9 @@ def _run_prep_only(args, sources, project_dir) -> int:
 
     QC lands in its own ``<name>_prep_qc.json`` sidecar (the engine run's
     ``<name>_qc.json`` would otherwise overwrite it)."""
-    mp = MetashapeWorkflow(
-        project_path=project_dir,
-        name=f"{args.name}_prep",
-        mock_mode=True,  # prep stages are SDK-free; never touch Metashape here
-        gate_mode=args.gate_mode,
-        checkpoint_each_stage=False,
-        save_project=False,
-    )
+    mp = SfmRunCli.file_workflow(MetashapeWorkflow, args, project_dir, "prep")
     try:
-        sources = _apply_prep_stages(mp, args, sources)
+        sources = SfmRunCli.run_prep_stages(mp, args, sources)
         masks = _pregenerate_masks(sources, project_dir) if args.use_masks else 0
     except Exception as e:
         print(f"\nPrep failed: {e}", file=sys.stderr)
@@ -200,27 +158,6 @@ def _run_prep_only(args, sources, project_dir) -> int:
     return 0
 
 
-def _run_mesh_stages(mp, args, model_path=None) -> Optional[str]:
-    """CLI-args adapter over ``MeshStagesMixin.run_mesh_stages`` (the shared
-    pipeline-order composition). Each stage self-skips with a QC ``fallback``
-    marker when pymeshlab or its input is missing — which is exactly what
-    happens inside metashape.exe's bundled Python, so the real work runs via
-    ``--post-only`` under the panel venv instead (mirroring the
-    ``--prep-only`` split, in the other direction).
-
-    Returns the furthest-derived mesh path. That is NOT the advertised
-    ``<name>.obj``: each stage writes a derived file (``_clean``, then
-    ``_refined``), so the caller has to name the real deliverable rather
-    than leave it unreported beside the untouched export."""
-    return mp.run_mesh_stages(
-        model_path=model_path,
-        remesh_target_pct=args.mesh_remesh_pct,
-        decimate_target_faces=args.mesh_decimate_faces,
-        bake_texture_size=args.bake_vertex_color,
-        lod_levels=args.mesh_lod_levels,
-    )
-
-
 def _run_post_only(args, project_dir) -> int:
     """``--post-only``: run ONLY the PyMeshLab mesh stages on the already-
     exported model, in *this* interpreter, then exit.
@@ -232,14 +169,7 @@ def _run_post_only(args, project_dir) -> int:
 
     QC lands in its own ``<name>_post_qc.json`` sidecar (the engine run's
     ``<name>_qc.json`` is already finalized by the time this runs)."""
-    mp = MetashapeWorkflow(
-        project_path=project_dir,
-        name=f"{args.name}_post",
-        mock_mode=True,  # mesh stages are file-level; never touch Metashape here
-        gate_mode=args.gate_mode,
-        checkpoint_each_stage=False,
-        save_project=False,
-    )
+    mp = SfmRunCli.file_workflow(MetashapeWorkflow, args, project_dir, "post")
     # The suffixed QC name shifts _default_model_path; aim at the real export.
     model_path = os.path.join(project_dir, f"{args.name}.obj")
     # The workflow above is mock-constructed purely to keep the Metashape SDK
@@ -255,7 +185,9 @@ def _run_post_only(args, project_dir) -> int:
         mp.finalize_run(success=False)
         return 1
     try:
-        final_mesh = _run_mesh_stages(mp, args, model_path=model_path)
+        final_mesh = mp.run_mesh_stages(
+            model_path=model_path, **SfmRunCli.mesh_options(args)
+        )
     except Exception as e:
         print(f"\nMesh post-processing failed: {e}", file=sys.stderr)
         mp.finalize_run(success=False)
@@ -269,83 +201,44 @@ def _run_post_only(args, project_dir) -> int:
     return 0
 
 
+@SfmRunCli.entry
 def main(argv=None) -> int:
-    # Windows consoles default to cp1252; pipeline status lines and paths
-    # may contain non-ASCII. Force UTF-8 so a stray char never aborts a run.
-    for _stream in (sys.stdout, sys.stderr):
-        try:
-            _stream.reconfigure(encoding="utf-8", errors="replace")
-        except Exception:
-            pass
-
-    # Pre-parse --profile so the active profile can supply argparse defaults;
-    # explicit CLI flags below still override the profile values.
-    pre = argparse.ArgumentParser(add_help=False)
-    pre.add_argument("--profile", default=None,
-                     help="Path to a photogrammetry profile JSON. Default: "
-                          "$PHOTOGRAMMETRY_PROFILE / user-config / packaged.")
-    pre.add_argument("--init-profile", action="store_true",
-                     help="Write an editable example profile to the user-config "
-                          "location (or --profile path) and exit.")
-    pre.add_argument("--quality", choices=QUALITY_TIERS, default=None,
-                     help="Reconstruction quality preset (profile default if "
-                          "omitted): draft (fast) / balanced / max (highest). Sets "
-                          "align+depth downscale and mesh density; explicit "
-                          "--align-downscale / --depth-downscale / --face-count win.")
-    pre.add_argument("--preset", default=None,
-                     help="Opt-in run template from the profile's 'presets' (e.g. "
-                          "specular_metal). Lays a difficult environment's tuned "
-                          "knobs (align/depth downscale, depth filter, face count, "
-                          "masking) over the defaults; explicit flags still win. "
-                          "Omit for plain defaults. See the tuning guide.")
-    preargs, _ = pre.parse_known_args(argv)
-    if preargs.init_profile:
-        ready = Profile.init_user_profile(preargs.profile)
-        print(f"Profile ready at: {ready}  (edit it, or point --profile / "
-              "$PHOTOGRAMMETRY_PROFILE elsewhere; existing files are left intact)")
-        return 0
-    prof = Profile.get_profile(preargs.profile)
-    cur = prof.get("curate", {})
-    eq = prof.get("equalize", {})
+    cli = SfmRunCli(
+        "metashape",
+        argv,
+        quality_help="Reconstruction quality preset (profile default if "
+                     "omitted): draft (fast) / balanced / max (highest). Sets "
+                     "align+depth downscale and mesh density; explicit "
+                     "--align-downscale / --depth-downscale / --face-count win.",
+        preset_help="Opt-in run template from the profile's 'presets' (e.g. "
+                    "specular_metal). Lays a difficult environment's tuned "
+                    "knobs (align/depth downscale, depth filter, face count, "
+                    "masking) over the defaults; explicit flags still win. "
+                    "Omit for plain defaults. See the tuning guide.",
+    )
+    prof, preset = cli.profile, cli.preset
     rec = prof.get("reconstruct", {})
-    try:
-        preset = Profile.get_preset(preargs.preset, "metashape")
-    except ValueError as e:
-        print(f"error: {e}", file=sys.stderr)
-        return 2
-    if preset:
-        print(f"[preset] '{preargs.preset}' applied over defaults "
-              f"(explicit flags still override).")
     # Quality preset -> per-engine knobs (1 = highest-res align/depth; HighFaceCount).
     # A --preset may override any of these specific knobs (it wins over --quality's
     # derived value but loses to an explicit per-knob flag).
-    quality = preargs.quality or preset.get("quality") or prof.get("quality", "balanced")
-    if quality not in QUALITY_TIERS:
-        # argparse validates only CLI-passed values — a typo'd quality in a
-        # preset/profile would otherwise KeyError.
-        print(f"error: unknown quality {quality!r} (from preset/profile); "
-              f"expected one of {list(QUALITY_TIERS)}.", file=sys.stderr)
-        return 2
-    _tier_knobs = {
+    qp = {
         "draft":    {"align": 4, "depth": 4, "faces": "low"},
         "balanced": {"align": 2, "depth": 2, "faces": "medium"},
         "max":      {"align": 1, "depth": 1, "faces": "high"},
-    }
-    qp = _tier_knobs[quality]
+    }[cli.quality(preset.get("quality"))]
     qp = {
         "align": preset.get("align_downscale", qp["align"]),
         "depth": preset.get("depth_downscale", qp["depth"]),
         "faces": preset.get("face_count", qp["faces"]),
     }
 
-    p = argparse.ArgumentParser(description=__doc__, parents=[pre])
-    p.add_argument("--input-root", default=prof["input_root"])
-    p.add_argument("--frames-dir", default=None,
-                   help="A single, already-prepared capture directory (images/). "
-                        "When given, it is used as the sole source and "
-                        "--input-root subdir discovery is skipped: the "
-                        "single-capture counterpart to --input-root (the UI panel "
-                        "passes this; multi-session CLI runs use --input-root).")
+    p = cli.parser(__doc__)
+    cli.add_arguments(
+        p,
+        decimate_note="Runs in a Python with pymeshlab (the panel chains a "
+                      "--post-only pass; inside metashape.exe it records a QC "
+                      "skip).",
+    )
     p.add_argument("--video", nargs="+", default=None, metavar="VIDEO",
                    help="One or more video files to extract source frames from "
                         "(sharpest-per-second) into a single frames dir, which is "
@@ -356,22 +249,6 @@ def main(argv=None) -> int:
                         "or run this under a normal Python; otherwise pre-extract "
                         "and pass --frames-dir.")
     p.add_argument("--output-root", default=prof["metashape_output_root"])
-    p.add_argument("--name", default="combined", help="Project basename.")
-    # Panel-saved presets snapshot every widget, including the stage toggles —
-    # honor them here so a preset replayed via --preset reproduces the panel
-    # run (preprocess_input=False is the panel's master off-switch: it skips
-    # both prep stages wholesale).
-    _preset_prep_off = not preset.get("preprocess_input", True)
-    p.add_argument("--skip-curate", action=argparse.BooleanOptionalAction,
-                   default=bool(preset.get("skip_curate", False)
-                                or _preset_prep_off),
-                   help="Skip pre-Metashape dHash + sharpness curation.")
-    p.add_argument("--curate-preview", action="store_true",
-                   help="Dry-run: report curation survivor counts per dHash "
-                        "threshold + the sharpness distribution, then exit (no "
-                        "reconstruction). Use to tune --curate-hash-threshold on "
-                        "a real set before a long run. Needs a Python with "
-                        "opencv (the panel routes this to its own venv).")
     p.add_argument("--prep-only", action="store_true",
                    help="Run ONLY the input pre-processing stages (curation, "
                         "cross-capture equalization, and - with --use-masks - "
@@ -392,10 +269,6 @@ def main(argv=None) -> int:
                         "metashape.exe's bundled Python. The panel's runner "
                         "invokes this automatically after its metashape.exe "
                         "stage exports the model.")
-    p.add_argument("--skip-equalize", action=argparse.BooleanOptionalAction,
-                   default=bool(preset.get("skip_equalize", False)
-                                or _preset_prep_off),
-                   help="Skip cross-session exposure equalization.")
     p.add_argument("--dedupe-cameras", action=argparse.BooleanOptionalAction,
                    default=bool(preset.get("dedupe_cameras", False)),
                    help="Disable near-duplicate camera poses after alignment "
@@ -428,61 +301,6 @@ def main(argv=None) -> int:
                         "features can't drive the solve. A --preset with "
                         "mask_background set turns this on by default; "
                         "--no-use-masks overrides it back off.")
-    p.add_argument("--curate-hash-threshold", type=int,
-                   default=preset.get("curate_hash_threshold",
-                                      cur.get("hash_threshold", 0)),
-                   help="dHash Hamming distance for content-dedup clustering. "
-                        "Default 0 = no dedup (blur culling still applies) - the "
-                        "right default for the primary ingest path (continuous "
-                        "video / single-pass captures), where near-identical "
-                        "frames carry exactly the small-baseline overlap SfM "
-                        "triangulates from. 5 = near-identical only; raise past "
-                        "that only for redundant static photo sets, and check "
-                        "the QC over-curation warning.")
-    p.add_argument("--curate-sharpness-floor", type=float,
-                   default=cur.get("sharpness_floor", 0.0),
-                   help="Reject any frame whose Laplacian variance is below this "
-                        "absolute floor (scene-dependent; prefer the percentile).")
-    p.add_argument("--curate-sharpness-percentile", type=float,
-                   default=preset.get("curate_sharpness_percentile",
-                                      cur.get("sharpness_percentile", 0.0)),
-                   help="Relative blur cutoff: drop frames below this percentile "
-                        "of the set's own sharpness distribution. Default 0 = "
-                        "off - a percentile cut ALWAYS removes that share of the "
-                        "set, even when every frame is sharp (video frames are "
-                        "already sharpest-per-window at extraction); the "
-                        "median-fraction guard below handles genuinely defocused "
-                        "frames. Kept identical to the RealityScan runner so both engines "
-                        "receive the same prepped input.")
-    p.add_argument("--curate-min-sharpness-frac", type=float,
-                   default=preset.get("curate_min_sharpness_frac",
-                                      cur.get("min_sharpness_fraction_of_median", 0.15)),
-                   help="Median-relative blur guard: also drop frames below this "
-                        "fraction of the survivor-median sharpness. Catches "
-                        "catastrophically defocused frames the percentile misses. "
-                        "Set 0 to disable.")
-    p.add_argument("--keep-per-cluster", type=int,
-                   default=preset.get("keep_per_cluster",
-                                      cur.get("keep_per_cluster", 1)),
-                   help="Keep top-K sharpest per dHash cluster.")
-    p.add_argument("--equalize-strength", type=float,
-                   default=preset.get("equalize_strength", eq.get("strength", 0.5)),
-                   help="Exposure-match blend 0–1. <1 preserves each frame's "
-                        "local contrast. 1.0 = full Reinhard match.")
-    p.add_argument("--equalize-reference", choices=("first", "median", "global"),
-                   default=preset.get("equalize_reference", eq.get("reference", "median")),
-                   help="Target distribution for equalization. 'median' avoids "
-                        "letting the first capture's color cast dominate.")
-    _gate_default = preset.get("gate_mode", "warn")
-    if _gate_default not in ("warn", "halt"):
-        # argparse validates only CLI-passed values, not defaults. Fail fast
-        # (like quality) instead of silently coercing to "warn" — a preset
-        # that meant "halt" must not lose its hard stop to a typo.
-        print(f"error: unknown gate_mode {_gate_default!r} (from preset); "
-              f"expected warn/halt.", file=sys.stderr)
-        return 2
-    p.add_argument("--gate-mode", choices=("warn", "halt"),
-                   default=_gate_default)
     p.add_argument("--save-project", action=argparse.BooleanOptionalAction,
                    default=bool(preset.get("save_project", False)),
                    help="Save a reopenable Metashape project (.psx + full .files: "
@@ -562,29 +380,6 @@ def main(argv=None) -> int:
                    default=preset.get("close_holes", 30),
                    help="Close mesh holes up to this percent of the total mesh "
                         "size (closeHoles). 0 disables.")
-    p.add_argument("--mesh-decimate-faces", type=int,
-                   default=preset.get("mesh_decimate_faces", 0),
-                   help="PyMeshLab curvature-weighted quadric decimation of the "
-                        "exported mesh to N faces (0 = off). Runs in a Python "
-                        "with pymeshlab (the panel chains a --post-only pass; "
-                        "inside metashape.exe it records a QC skip).")
-    p.add_argument("--mesh-remesh-pct", type=float,
-                   default=preset.get("mesh_remesh_pct", 0.0),
-                   help="PyMeshLab isotropic remesh of the exported mesh toward "
-                        "a uniform edge length, as a percent of the bbox "
-                        "diagonal (0 = off). The evenness pass before "
-                        "--mesh-decimate-faces on unevenly dense scans.")
-    p.add_argument("--bake-vertex-color", type=int,
-                   default=preset.get("bake_vertex_color", 0),
-                   help="Bake per-vertex color to an N-px texture on "
-                        "auto-generated UVs (PyMeshLab; 0 = off). For "
-                        "vertex-colored meshes with no texture pass.")
-    p.add_argument("--mesh-lod-levels", type=int, choices=range(0, 9), metavar="N",
-                   default=preset.get("mesh_lod_levels", 0),
-                   help="Write a LOD chain of the final mesh beside it, N "
-                        "levels in all (<name>_LOD0..N-1, each half the last's "
-                        "faces, measured in the QC sidecar; PyMeshLab; 0 = "
-                        "off).")
     p.add_argument("--calibrate-colors", action=argparse.BooleanOptionalAction,
                    default=bool(preset.get("calibrate_colors", False)),
                    help="Run Metashape's calibrateColors (incl. white balance) "
@@ -647,57 +442,18 @@ def main(argv=None) -> int:
                   file=sys.stderr)
             return 1
         sources = [frames_dir]
-    elif args.frames_dir:
-        # Single prepared capture: use it directly, skip subdir discovery.
-        if not os.path.isdir(args.frames_dir):
-            print(f"--frames-dir does not exist: {args.frames_dir}", file=sys.stderr)
-            return 1
-        sources = [args.frames_dir]
     else:
-        sources = Profile.discover_source_dirs(args.input_root)
-        if not sources:
-            print(f"No image-bearing subdirs under {args.input_root}", file=sys.stderr)
-            return 1
-    print(f"Discovered {len(sources)} source dir(s):")
-    for s in sources:
-        count = sum(1 for f in os.listdir(s) if f.lower().endswith(IMAGE_EXTS))
-        print(f"  - {s}  ({count} images)")
+        sources = SfmRunCli.find_sources(args)
+    SfmRunCli.print_sources(sources)
+
+    project_dir = os.path.join(args.output_root, args.name)
+    os.makedirs(project_dir, exist_ok=True)
 
     if args.prep_only:
-        project_dir = os.path.join(args.output_root, args.name)
-        os.makedirs(project_dir, exist_ok=True)
         return _run_prep_only(args, sources, project_dir)
 
     if args.curate_preview:
-        # Dry-run: report-only, no reconstruction — so use a prep-named mock
-        # host. Writing to <name>_qc.json here would clobber a previous real
-        # run's engine sidecar under the same project name; the preview is a
-        # prep artifact and shares the prep sidecar instead.
-        project_dir = os.path.join(args.output_root, args.name)
-        os.makedirs(project_dir, exist_ok=True)
-        pv = MetashapeWorkflow(
-            project_path=project_dir,
-            name=f"{args.name}_prep",
-            mock_mode=True,  # preview needs cv2, never the SDK
-            gate_mode=args.gate_mode,
-            checkpoint_each_stage=False,
-            save_project=False,
-        )
-        pv.preview_curation(
-            sources,
-            # Sweep the standard thresholds plus the user's own value (and 0,
-            # the no-dedup baseline) so the preview answers the question they
-            # are actually tuning.
-            hash_thresholds=sorted({0, 5, 8, 10, 12, 15,
-                                    args.curate_hash_threshold}),
-            sharpness_floor_percentile=(
-                args.curate_sharpness_percentile
-                if args.curate_sharpness_percentile > 0 else None
-            ),
-            min_sharpness_fraction_of_median=args.curate_min_sharpness_frac,
-            keep_per_cluster=args.keep_per_cluster,
-        )
-        pv.finalize_run(success=True)  # flush the preview stage to the sidecar
+        SfmRunCli.preview_curation(MetashapeWorkflow, args, project_dir, sources)
         return 0
 
     # Resolve texture size (curation/equalize preserve resolution, so derive
@@ -710,9 +466,6 @@ def main(argv=None) -> int:
     else:
         texture_size = int(args.texture_size)
         print(f"Texture size: {texture_size} (explicit)")
-
-    project_dir = os.path.join(args.output_root, args.name)
-    os.makedirs(project_dir, exist_ok=True)
 
     mp = MetashapeWorkflow(
         project_path=project_dir,
@@ -733,7 +486,7 @@ def main(argv=None) -> int:
     try:
         mp.create_chunk(f"{args.name} (combined)")
 
-        sources = _apply_prep_stages(mp, args, sources)
+        sources = SfmRunCli.run_prep_stages(mp, args, sources)
 
         mp.add_image_dirs(sources)
 
@@ -827,7 +580,7 @@ def main(argv=None) -> int:
         # PyMeshLab file-level stages: real work only in a Python that has
         # pymeshlab (direct venv runs); inside metashape.exe they record an
         # honest QC skip and the panel runner chains a --post-only venv pass.
-        _run_mesh_stages(mp, args)
+        mp.run_mesh_stages(**SfmRunCli.mesh_options(args))
         mp.export_qc()
         sidecar = mp.finalize_run(success=True)
         print(f"\nDone. QC sidecar: {sidecar}")

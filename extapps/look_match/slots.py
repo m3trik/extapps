@@ -85,6 +85,55 @@ class _LookMatchSlotsInternal:
         return "●"
 
     @staticmethod
+    def status_text(row: Dict[str, Any]) -> str:
+        """The same in words: which measure is furthest out, or why there is none."""
+        if row["within"] is None:
+            return f"not measured: {row['reason']}"
+        return "within tolerance" if row["within"] else f"furthest out: {row['worst']} ({row['miss']:.2f})"
+
+    @staticmethod
+    def _differs(a, b, size: Tuple[int, int], whole: bool) -> Tuple[Any, str, str]:
+        """Where frame *a* is not the picture *b* is, compared at *size*: ``(picture at the frames' own size,
+        the report's outcome, the report)``. Without *whole*, no one reason for all of it is looked for,
+        which is quicker."""
+        import numpy as np
+        from PIL import Image
+
+        own = (b.shape[1], b.shape[0])
+        if tuple(size) != own:
+            a, b = (ptk.LookTarget.display_at(frame, size) for frame in (a, b))
+        check = ptk.ImageCheck(b, linear=False)
+        report = check.compare(a, reason=whole)
+        picture = check.picture(report)
+        if picture.size != own:
+            picture = picture.resize(own, Image.Resampling.NEAREST)
+        legend = (
+            "Red to yellow: lighter, or of another color. Blue to cyan: darker. "
+            "Magenta: no number. Gray: the same."
+        )
+        return np.asarray(picture), report.outcome, f"{legend}\n\n{report}"
+
+    @staticmethod
+    def _empty(size: Tuple[int, int]) -> Any:
+        """A black picture of *size*: with none at all, the view would lose where it was zoomed to."""
+        import numpy as np
+
+        return np.zeros((size[1], size[0], 3), np.uint8)
+
+    @staticmethod
+    def _brighter(a, b) -> Tuple[Any, str, str]:
+        """The same of two frames that show the scene from elsewhere: which areas are brighter, no more."""
+        import numpy as np
+
+        return (
+            np.asarray(ptk.LookSheet().difference(a, b)),
+            "not the same geometry (red brighter, blue darker)",
+            "The reference is of another shape, or the session's regions lie at other places on it, so the two cannot "
+            "be compared pixel by pixel: red and blue only show where it is brighter or darker. The regions' scores "
+            "say how well they match.",
+        )
+
+    @staticmethod
     def brightness_text(value: Optional[float]) -> str:
         return "" if value is None else f"{value * 100:+.0f}%"
 
@@ -197,6 +246,13 @@ class LookMatchSlots(_LookMatchSlotsInternal):
         self._owners: Dict[str, List[Tuple[str, float]]] = {}
         self._tasks: Dict[str, Any] = {}  # name -> its uitk BackgroundTask
         self._saved_mixes: Dict[str, Tuple[float, Any]] = {}
+        # The difference shown: the two sources it is of, their images last read
+        # and how often those changed, and which of them the one shown is of (and
+        # whether whole), so that an older or a rougher one never replaces it.
+        self._compared: Tuple[Optional[str], Optional[str]] = (None, None)
+        self._pair, self._pairs = (None, None), 0
+        self._answered = (0, True)
+        self._ask_again: set = set()  # the differences asked for while one was read
         # Two tiers: during a drag or a wheel roll only the picture follows
         # (predicted at half size); the scores, shares and close-up follow
         # once the gesture pauses.
@@ -428,15 +484,10 @@ class LookMatchSlots(_LookMatchSlotsInternal):
         widget.toggled.connect(self._on_all_layers)
 
     def tbl_regions_init(self, widget) -> None:
-        widget.setColumnCount(len(self.REGION_COLUMNS))
-        widget.setHorizontalHeaderLabels(list(self.REGION_COLUMNS))
+        widget.set_columns(self.REGION_COLUMNS, stretch=self.REGION_NAME)
         widget.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
         widget.setSelectionMode(QtWidgets.QAbstractItemView.SingleSelection)
         widget.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
-        header = widget.horizontalHeader()
-        for column in (0, 2, 3, self.REGION_WEIGHT):
-            header.setSectionResizeMode(column, QtWidgets.QHeaderView.ResizeToContents)
-        header.setSectionResizeMode(self.REGION_NAME, QtWidgets.QHeaderView.Stretch)
         widget.setColumnHidden(self.REGION_WEIGHT, True)  # shown while editing regions
         widget.itemSelectionChanged.connect(self._on_region_selected)
         widget.cellChanged.connect(self._on_region_cell_changed)
@@ -561,6 +612,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
         self.undo.clear()
         self.proposal, self.region, self.frames = None, None, {}
         self._owners, self._saved_mixes = {}, {}
+        self._compared = (None, None)
         # Nothing is free until ticked: a fit of everything at once is what
         # misled (it traded the corner glows away to chase one rim).
         self._solo, self._mute, self._free = set(), set(), set()
@@ -950,7 +1002,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
         if big.shape[:2] != (height, width):  # an odd size: the last row or column again
             big = np.pad(big, ((0, height - big.shape[0]), (0, width - big.shape[1]), (0, 0)), mode="edge")
         self.preview = big
-        self._show_compare()
+        self._show_compare(quick=True)
 
     @staticmethod
     def _half(size: Tuple[int, int]) -> Tuple[int, int]:
@@ -1071,26 +1123,78 @@ class LookMatchSlots(_LookMatchSlotsInternal):
             return cached[1], f"Mix: {os.path.splitext(os.path.basename(path))[0]}"
         return None, ""
 
-    def _show_compare(self) -> None:
+    def _show_compare(self, quick: bool = False) -> None:
+        """A and B as the mode shows them (*quick*: a gesture runs)."""
         if self.match is None:
             return
-        a, label_a = self._source(self.ui.cmb_a.itemData(self.ui.cmb_a.currentIndex()))
-        b, label_b = self._source(self.ui.cmb_b.itemData(self.ui.cmb_b.currentIndex()))
-        mode = self.VIEW_MODES[max(0, self.ui.cmb_mode.currentIndex())][1]
         view = self.ui.cmp_view
-        if mode == "difference":
-            if a is not None and b is not None:
-                import numpy as np
-
-                diff = np.asarray(ptk.LookSheet().difference(a, b))
-                view.set_images(diff, None)
-                view.set_labels(f"{label_a} against {label_b}: red brighter, blue darker", "")
-            view.set_mode("a")
+        if self._mode() == "difference":
+            self._show_difference(quick)
         else:
+            (a, label_a), (b, label_b) = (self._source(key) for key in self._source_keys())
             view.set_images(a, b)
             view.set_labels(label_a, label_b)
-            view.set_mode(mode)
+            view.setToolTip("")
+            view.set_mode(self._mode())
+            self._compared = (None, None)
         view.set_overlays(self._overlays())
+
+    def _mode(self) -> str:
+        return self.VIEW_MODES[max(0, self.ui.cmb_mode.currentIndex())][1]
+
+    def _source_keys(self) -> Tuple[Optional[str], Optional[str]]:
+        return tuple(combo.itemData(combo.currentIndex()) for combo in (self.ui.cmb_a, self.ui.cmb_b))
+
+    def _show_difference(self, quick: bool) -> None:
+        """Where A and B differ, as one picture, read off the UI thread: at half
+        size while a gesture runs (*quick*), whole once it pauses. One of each at
+        a time; what is asked for meanwhile is read next, as it is then."""
+        view, keys = self.ui.cmp_view, self._source_keys()
+        (a, label_a), (b, label_b) = (self._source(key) for key in keys)
+        title = f"{label_a} against {label_b}"
+        if a is not self._pair[0] or b is not self._pair[1]:
+            self._pair, self._pairs = (a, b), self._pairs + 1
+        if keys != self._compared or a is None or b is None:  # what is shown is of others
+            self._compared, self._answered = keys, (self._pairs - 1, True)
+            view.set_images(self._empty(self.size), None)
+            view.set_labels(title, "")
+            view.setToolTip("")
+        view.set_mode("a")
+        asked = (self._pairs, not quick)
+        if a is None or b is None or asked <= self._answered:  # none, or as good a one is shown
+            return
+        name = "difference at once" if quick else "difference"
+        if name in self._tasks:
+            self._ask_again.add(name)
+            return
+        match, size = self.match, tuple(self.size)
+
+        def read() -> Tuple[Any, str, str]:
+            if "reference" in keys and not match.target.one_geometry(size):
+                return self._brighter(a, b)
+            return self._differs(a, b, self._half(size) if quick else size, not quick)
+
+        task = self._tasks[name] = self.sb.BackgroundTask(read, "look-match-difference")
+
+        def done() -> None:
+            self._tasks.pop(name, None)
+            again = name in self._ask_again
+            self._ask_again.discard(name)
+            if self._mode() != "difference":
+                return
+            if match is self.match and keys == self._source_keys() and asked > self._answered:
+                self._answered = asked
+                try:
+                    picture, outcome, details = task.result()
+                except Exception as error:
+                    picture, outcome, details = self._empty(size), "could not be compared", str(error)
+                view.set_images(picture, None)
+                view.set_labels(f"{title}: {outcome}", "")
+                view.setToolTip(details)
+            if again:
+                self._show_difference(quick)
+
+        task.when_done(self.ui, done, poll_ms=15)
 
     def _overlays(self) -> List[Dict[str, Any]]:
         width, height = self.size
@@ -1134,9 +1238,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
             for i, row in enumerate(rows):
                 glyph = QtWidgets.QTableWidgetItem(self.status_glyph(row))
                 glyph.setForeground(QtGui.QColor(self.STATUS_COLORS[row["within"]]))
-                glyph.setToolTip(
-                    "within tolerance" if row["within"] else f"furthest out: {row['worst']} ({row['miss']:.2f})"
-                )
+                glyph.setToolTip(self.status_text(row))
                 name = QtWidgets.QTableWidgetItem(row["region"])
                 name.setData(self.NAME_ROLE, row["region"])
                 weight = QtWidgets.QTableWidgetItem()
@@ -1497,15 +1599,16 @@ class LookMatchSlots(_LookMatchSlotsInternal):
             self._tasks.pop("render", None)
             try:
                 path = task.result()
+                if session != self.session:  # rendered for a session no longer open
+                    self.ui.footer.finish_progress("")
+                    return
+                frame = ptk.LookTarget.display_at(path, self.size, one_shape=True)
             except Exception as error:
                 self.ui.footer.finish_progress("The WebXR render failed.")
                 self._show_failure("The WebXR render failed", error)
                 return
-            if session != self.session:  # rendered for a session no longer open
-                self.ui.footer.finish_progress("")
-                return
             self.frames["webxr"] = {
-                "image": ptk.LookTarget.display_at(path, self.size),
+                "image": frame,
                 "mix": key,
                 "time": time.time(),
                 "path": path,
@@ -1663,7 +1766,7 @@ class LookMatchSlots(_LookMatchSlotsInternal):
             return
         try:
             self.match.target.paint_template(folder, side="ref")
-        except ValueError as error:  # overlapping regions on one layer
+        except (ValueError, OSError, ImportError) as error:  # regions that overlap, or a reference not to be read
             self.ui.footer.setStatusText(str(error), level="warning")
             return
         self._regions_changed("Painted: repaint ref_markers.png, save it, then Reload.")

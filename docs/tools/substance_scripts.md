@@ -24,9 +24,8 @@ scripts on the scene, through the same engine and Painter plugin.
 
 - **A script is a Python file Painter runs as written.** Its header, read without running it, gives its description
   and its rows; `args` hands it their values and its progress, cancel and report.
-- **Any number of Painters, each found by its record.** Every Painter running the plugin records its port, a token
-  and the project it holds (pythontk's `RpcInstances`), never a fixed port. Auto runs a script where it belongs, and a
-  run refuses a project that changed under it.
+- **Any number of Painters, each found by the project it holds.** Auto runs a script where it belongs, and a run
+  refuses a project that changed under it.
 - **Your Painter only by your hand.** The plugin is switched off from Painter's **Python** menu, and paused from its
   own menu (**Pause scripts**). A Painter you opened runs a script only on your Run and when it is not busy, each step one
   undo entry named for the script.
